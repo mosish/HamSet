@@ -266,6 +266,6 @@ npm start
 
 </div>
 
-[ده حرکت HamSet](docs/motion/NEXT.md) · فریم آغاز با OpenAI Image Generation، مرجع سبک [RepDB](https://repdb.co)، ویدیو با Grok Imagine از طریق [هوشا](https://hoosha.ai). [گزارش بررسی ۷۳۰ فریم](docs/motion/batch01/review.md) · فلای دمبل، پرس پا، نشر جانب و پرس سینه هالتر با پخش آفلاین چهارثانیه‌ای اضافه شدند.
+[ده حرکت HamSet](docs/motion/NEXT.md) · فریم آغاز با OpenAI Image Generation، مرجع سبک [RepDB](https://repdb.co)، ویدیو با Grok Imagine از طریق [هوشا](https://hoosha.ai). [گزارش بررسی ۷۳۰ فریم](docs/motion/batch01/review.md) · هر ده حرکت سری اول با پخش آفلاین چهارثانیه‌ای اضافه شدند.
 
 [برنامهٔ پیشنهادی ده حرکت سری دوم و معیار بررسی هر حرکت](docs/motion/batch02/plan.md)

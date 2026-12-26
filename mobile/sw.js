@@ -1,5 +1,5 @@
 const prefix = "hamset-" + self.registration.scope + "-",
-  cacheName = prefix + "e395ec41c44afc2d";
+  cacheName = prefix + "9274f285cf8c5eb2";
 const files = [
   "index.html",
   "manifest.webmanifest",
