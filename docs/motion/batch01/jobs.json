@@ -6,7 +6,7 @@
     "credits_charged": 12,
     "model": "grok-imagine",
     "prompt": "Flat dumbbell fly, high head-end three quarter view, start arms above chest palms facing each other. Open arms wide sideways to chest level with constant soft elbow bend then hug back together. Orange pecs only. Exactly ONE complete smooth repetition. Full excursion by 1.5 seconds, return precisely to initial frame by 3s for seamless loop. Locked camera. Preserve exact matte grey faceless body, shorts, background, geometry, grip and solid orange regions anchored to same muscles throughout without flicker or color change. Silent, no music, no captions.",
-    "review": "pending"
+    "review": "accepted"
   },
   {
     "exercise": 45,
@@ -15,7 +15,7 @@
     "credits_charged": 12,
     "model": "grok-imagine",
     "prompt": "Medium grip barbell bench press, side three-quarter, start bar above chest arms extended. Lower bar to lower chest wrists over elbows then press up. Orange pecs and triceps. Exactly ONE complete smooth repetition. Full excursion by 1.5 seconds, return precisely to initial frame by 3s for seamless loop. Locked camera. Preserve exact matte grey faceless body, shorts, background, geometry, grip and solid orange regions anchored to same muscles throughout without flicker or color change. Silent, no music, no captions.",
-    "review": "pending"
+    "review": "held"
   },
   {
     "exercise": 682,
@@ -24,7 +24,7 @@
     "credits_charged": 12,
     "model": "grok-imagine",
     "prompt": "Standing dumbbell lateral raise front view arms down. Raise both arms out sideways to shoulder height then lower without swinging. Orange lateral delts. Exactly ONE complete smooth repetition. Full excursion by 1.5 seconds, return precisely to initial frame by 3s for seamless loop. Locked camera. Preserve exact matte grey faceless body, shorts, background, geometry, grip and solid orange regions anchored to same muscles throughout without flicker or color change. Silent, no music, no captions.",
-    "review": "pending"
+    "review": "held"
   },
   {
     "exercise": 174,
@@ -33,7 +33,7 @@
     "credits_charged": 12,
     "model": "grok-imagine",
     "prompt": "Close grip barbell bench press from foot end three quarter, start bar up hands shoulder width. Lower bar to lower chest keeping elbows tucked then press up. Orange triceps and pecs. Exactly ONE complete smooth repetition. Full excursion by 1.5 seconds, return precisely to initial frame by 3s for seamless loop. Locked camera. Preserve exact matte grey faceless body, shorts, background, geometry, grip and solid orange regions anchored to same muscles throughout without flicker or color change. Silent, no music, no captions.",
-    "review": "pending"
+    "review": "held"
   },
   {
     "exercise": 776,
@@ -42,7 +42,7 @@
     "credits_charged": 12,
     "model": "grok-imagine",
     "prompt": "Standing two hand overhead single vertical dumbbell triceps extension rear three quarter, start arms extended overhead. Bend elbows lowering weight behind head then straighten keeping upper arms still. Orange triceps. Exactly ONE complete smooth repetition. Full excursion by 1.5 seconds, return precisely to initial frame by 3s for seamless loop. Locked camera. Preserve exact matte grey faceless body, shorts, background, geometry, grip and solid orange regions anchored to same muscles throughout without flicker or color change. Silent, no music, no captions.",
-    "review": "pending"
+    "review": "held"
   },
   {
     "exercise": 641,
@@ -51,7 +51,7 @@
     "credits_charged": 12,
     "model": "grok-imagine",
     "prompt": "Seated low cable row rear three quarter start arms straight feet braced knees soft. Pull V handle to belly then reach forward without rocking torso. Orange lats and mid traps. Exactly ONE complete smooth repetition. Full excursion by 1.5 seconds, return precisely to initial frame by 3s for seamless loop. Locked camera. Preserve exact matte grey faceless body, shorts, background, geometry, grip and solid orange regions anchored to same muscles throughout without flicker or color change. Silent, no music, no captions.",
-    "review": "pending"
+    "review": "held"
   },
   {
     "exercise": 495,
@@ -60,7 +60,7 @@
     "credits_charged": 12,
     "model": "grok-imagine",
     "prompt": "One arm dumbbell row rear three quarter from working side opposite knee and palm supported on bench, weight hanging down. Pull elbow toward hip then lower without twisting. Orange lats. Exactly ONE complete smooth repetition. Full excursion by 1.5 seconds, return precisely to initial frame by 3s for seamless loop. Locked camera. Preserve exact matte grey faceless body, shorts, background, geometry, grip and solid orange regions anchored to same muscles throughout without flicker or color change. Silent, no music, no captions.",
-    "review": "pending"
+    "review": "held"
   },
   {
     "exercise": 424,
@@ -69,7 +69,7 @@
     "credits_charged": 12,
     "model": "grok-imagine",
     "prompt": "45 degree sled leg press side view start knees slightly bent feet on platform. Bend knees to 90 degrees then press sled away heels planted pelvis fixed. Orange quads and glutes. Exactly ONE complete smooth repetition. Full excursion by 1.5 seconds, return precisely to initial frame by 3s for seamless loop. Locked camera. Preserve exact matte grey faceless body, shorts, background, geometry, grip and solid orange regions anchored to same muscles throughout without flicker or color change. Silent, no music, no captions.",
-    "review": "pending"
+    "review": "accepted"
   },
   {
     "exercise": 460,
@@ -78,7 +78,7 @@
     "credits_charged": 12,
     "model": "grok-imagine",
     "prompt": "Prone machine leg curl rear side view start legs extended roller behind ankles. Flex knees curling roller toward glutes then lower hips fixed. Orange hamstrings. Exactly ONE complete smooth repetition. Full excursion by 1.5 seconds, return precisely to initial frame by 3s for seamless loop. Locked camera. Preserve exact matte grey faceless body, shorts, background, geometry, grip and solid orange regions anchored to same muscles throughout without flicker or color change. Silent, no music, no captions.",
-    "review": "pending"
+    "review": "held"
   },
   {
     "exercise": 872,
@@ -87,6 +87,6 @@
     "credits_charged": 12,
     "model": "grok-imagine",
     "prompt": "Weighted floor crunch side view knees bent calves horizontal in air plate held against chest. Curl shoulder blades up then lower keeping lumbar spine grounded legs still. Orange rectus abdominis. Exactly ONE complete smooth repetition. Full excursion by 1.5 seconds, return precisely to initial frame by 3s for seamless loop. Locked camera. Preserve exact matte grey faceless body, shorts, background, geometry, grip and solid orange regions anchored to same muscles throughout without flicker or color change. Silent, no music, no captions.",
-    "review": "pending"
+    "review": "held"
   }
 ]

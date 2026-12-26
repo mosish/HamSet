@@ -4,7 +4,18 @@ const tutorialNames = {
   881: "لت دست‌باز از جلو",
   backSquat: "اسکوات هالتر از پشت",
 };
+const reviewedClips = {
+  230: "فلای دمبل روی نیمکت تخت",
+  424: "پرس پا زاویه‌دار",
+};
 function clipPanel(id) {
+  if (Object.hasOwn(reviewedClips,id)) {
+    return `<details class="clip-panel" ontoggle="const v=this.querySelector('video');if(this.open){v.playbackRate=.75;v.play().catch(()=>{})}else v.pause()">
+      <summary>ویدیو · ${reviewedClips[id]} · ۰٫۷۵×</summary>
+      <video muted controls playsinline loop preload="none" style="width:100%;max-height:50vh;border-radius:16px"
+        onloadedmetadata="this.defaultPlaybackRate=this.playbackRate=.75" src="${motionSources[id]}"></video>
+    </details>`;
+  }
   if (!Object.hasOwn(tutorialNames,id)) return "";
   return `<details class="clip-panel" ontoggle="readClip(this,'${id}')">
     <summary>ویدیو · ${tutorialNames[id]}</summary>
@@ -613,7 +624,7 @@ function profile() {
   let p = s.p;
   main.innerHTML =
     '<section class="narrow panel form"><h1>پروفایل</h1>' +
-    Object.keys(tutorialNames).map(clipPanel).join("") +
+    Object.keys({...reviewedClips,...tutorialNames}).map(clipPanel).join("") +
     field("name", "نام", p.name, "text") +
     '<div class="fields">' +
     [

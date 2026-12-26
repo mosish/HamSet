@@ -4,13 +4,14 @@ engine=subprocess.check_output(['node_modules/.bin/esbuild','anatomy.mjs','--bun
 
 def uri(p,mime='image/jpeg'):
  return 'data:'+mime+';base64,'+base64.b64encode(Path(p).read_bytes()).decode()
+movies={p.stem:uri(p,'video/mp4') for p in sorted(Path('media').glob('*.mp4'))}
 icons={i:Path('node_modules/lucide-static/icons/'+i+'.svg').read_text() for i in 'calendar-days history settings user-round plus chevron-left chevron-right dumbbell clock-3 chart-no-axes-column play pencil repeat-2 target flame snowflake x check pause skip-forward arrow-right circle-help sliders-horizontal list-checks timer trophy house sun moon'.split()}
 data=json.load(open('db.json'))
 del data["378"]
 for i,x in data.items():x['images']=[uri(f'media/{i}-{j}.jpg') for j in range(2)]
 css=Path('style.css').read_text().replace('hero.jpg',uri('hero.jpg'))
 for w in (400,700):css=css.replace(str(w)+'.woff2',uri(f'media/vazirmatn-arabic-{w}-normal.woff2','font/woff2'))
-Path('index.html').write_text('<!doctype html><html dir="rtl" lang="fa"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#100909"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon180.png"><title>HamSet | هم‌ست</title><style>'+css+'</style><body><header></header><main></main><dialog></dialog><script>'+engine+'</script><script>const icons='+json.dumps(icons)+',db='+json.dumps(data)+';\n'+Path('coach.js').read_text()+'\n;'+Path('app.js').read_text()+'</script></body></html>')
+Path('index.html').write_text('<!doctype html><html dir="rtl" lang="fa"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#100909"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon180.png"><title>HamSet | هم‌ست</title><style>'+css+'</style><body><header></header><main></main><dialog></dialog><script>'+engine+'</script><script>const icons='+json.dumps(icons)+',db='+json.dumps(data)+';\n'+Path('coach.js').read_text()+'\n;'+'const motionSources='+json.dumps(movies)+';'+Path('app.js').read_text()+'</script></body></html>')
 with open('index.html','a') as f:
  f.write('<!-- '+Path('media/font-license').read_text()+' '+Path('media/icons-license').read_text()+' -->')
 
