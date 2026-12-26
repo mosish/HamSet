@@ -265,3 +265,5 @@ npm start
 - [Gymok](https://dribbble.com/shots/27376121-Gymok-Gym-Trainer-Mobile-App) برای الهام بصری و [مرور Muscle Booster](https://www.youtube.com/watch?v=BH4bSyX_jms) برای مطالعه روند تمرین
 
 </div>
+
+[ده حرکت HamSet](docs/motion/NEXT.md) · فریم آغاز با OpenAI Image Generation، مرجع سبک [RepDB](https://repdb.co)، ویدیو با Grok Imagine از طریق [هوشا](https://hoosha.ai). بازبینی ویدیوها در انتظار دریافت فایل است.
