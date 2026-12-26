@@ -684,12 +684,18 @@ function showModel(el) {
     id = +el.dataset.id;
   if (!el.bound) {
     el.bound = true;
+    if (canvas.closest(".motionDeck")) {
+      canvas.onclick = () => { if (!el.moved) switchMotion(canvas,true); };
+    }
     canvas.onpointerdown = (e) => {
       canvas.setPointerCapture(e.pointerId);
+      el.moved=false;
+      el.originX=e.clientX;
       el.drag = e.clientX;
     };
     canvas.onpointermove = (e) => {
       if (canvas.hasPointerCapture(e.pointerId)) {
+        if(Math.abs(e.clientX-el.originX)>5) el.moved=true;
         el.angle = (el.angle || 0) + (e.clientX - el.drag) * 0.02;
         el.drag = e.clientX;
         el.dirty = true;
@@ -723,7 +729,7 @@ function showModel(el) {
 function animateCoach(time) {
   const node = dlg.open ? dlg : main,
     el = node.querySelector(".trainer");
-  if (el && !el.stage) {
+  if (el && !el.hidden && !el.stage) {
     let playing =
       (el.running ?? !reduced.matches) && (node === dlg || s.run?.since);
     if (el.dirty || !el.last || (playing && time - el.last >= 33)) {

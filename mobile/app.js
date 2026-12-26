@@ -88,13 +88,13 @@ const $ = (q) => document.querySelector(q),
       .replaceAll('"', "&quot;");
 const btn = (a, f, c = "", i = "") =>
     `<button type="button" class="${c}" onclick="${f}" aria-label="${esc(a.replace(/<[^>]*>/g, " ") || i)}">${ic(i)}${a}</button>`,
-  close = () => dlg.close(),
+  dismissPanel = () => dlg.close(),
   modal = (title, body) => {
     dlg.innerHTML =
       '<div class="between"><h2>' +
       title +
       "</h2>" +
-      btn("", "close()", "plain", "x") +
+      btn("", "dismissPanel()", "plain", "x") +
       "</div>" +
       body +
       "</div>";
@@ -347,7 +347,7 @@ function generate(p) {
 const completed = (d) => s.history.some((h) => h.date === key(d) && h.done);
 function go(i) {
   page = i;
-  close();
+  dismissPanel();
   render();
   scrollTo(0, 0);
 }
@@ -460,18 +460,41 @@ function sessionList(p) {
     phase(p.after, "سرد کردن")
   );
 }
-function info(id) {
-  if (page === 3 && s.run?.since) pause();
-
-  let x = db[id];
-  modal(
-    x.title,
-    `${trainer(id)}${clipPanel(id)}<p class="cue">${patterns[id].cue}</p><img class="photo" id="demo" src="${x.images[0]}"><h3 dir="ltr">${x.name}</h3><p>${mus[x.m] || "کشش و آماده‌سازی"} · ${x.needs.map((k) => eq[k]).join("، ") || "وزن بدن"}</p>${btn("نمایش مرحله بعد", "flip(" + id + ")", "wide", "repeat-2")}<details><summary>راهنمای اجرا (English)</summary><ol dir="ltr">${x.instructions.map((t) => "<li>" + esc(t) + "</li>").join("")}</ol></details>`,
-  );
+function exerciseMedia(id) {
+  if (!Object.hasOwn(reviewedClips,id)) return trainer(id) + clipPanel(id);
+  return `<section class="motionDeck">
+    <div class="motionTabs">
+      <button aria-pressed="true" onclick="switchMotion(this,false)">مدل ۳۶۰°</button>
+      <button aria-pressed="false" onclick="switchMotion(this,true)">ویدیوی هم‌ست</button>
+    </div>
+    ${trainer(id)}
+    <video hidden muted loop playsinline controls preload="none" aria-label="${reviewedClips[id]}"
+      onloadedmetadata="this.defaultPlaybackRate=this.playbackRate=.75" src="${motionSources[id]}"></video>
+  </section>`;
 }
-function flip(id) {
-  let e = $("#demo");
-  e.src = db[id].images[+(e.src === db[id].images[0])];
+function switchMotion(target, movie) {
+  const deck=target.closest(".motionDeck");
+  const model=deck.querySelector(".trainer"), video=deck.querySelector("video");
+  model.hidden=movie;
+  video.hidden=!movie;
+  deck.querySelectorAll(".motionTabs button").forEach((b,i)=>b.setAttribute("aria-pressed",String(Boolean(i)===movie)));
+  if(movie){
+    video.defaultPlaybackRate=video.playbackRate=.75;
+    video.play().catch(()=>{});
+  } else {
+    video.pause();
+    model.dirty=true;
+  }
+}
+dlg.addEventListener("close",()=>dlg.querySelectorAll("video").forEach(v=>v.pause()));
+function info(id, guide=false) {
+  if (page === 3 && s.run?.since) pause();
+  const x=db[id];
+  const instructions=x.instructions.map(t=>"<li>"+esc(t)+"</li>").join("");
+  const copy=`<p class="cue">${patterns[id].cue}</p><h3 dir="ltr">${x.name}</h3>
+    <p>${mus[x.m] || "کشش و آماده‌سازی"} · ${x.needs.map(k=>eq[k]).join("، ") || "وزن بدن"}</p>
+    <details ${guide?"open":""}><summary>راهنمای اجرا (English)</summary><ol dir="ltr">${instructions}</ol></details>`;
+  modal(x.title,(guide?"":exerciseMedia(id))+copy);
 }
 function swap(i) {
   let m = db[plan.ids[i]].m,
@@ -493,7 +516,7 @@ function replaceAt(i, id) {
   plan.ids[i] = id;
   s.plans[key(day)] = plan;
   save();
-  close();
+  dismissPanel();
   render();
 }
 function edit(k) {
@@ -678,7 +701,7 @@ function startSession() {
   beginNow();
 }
 function beginNow() {
-  close();
+  dismissPanel();
   const p = plan,
     q = [],
     timed = (id, t) => q.push({ id, t, time: 30 });
@@ -734,10 +757,10 @@ function player() {
     a = db[x.id],
     rest = r.resting,
     paused = !r.since;
-  main.innerHTML = `<section class="player center"><div class="between">${btn("", "leave()", "plain", "x")}<b>${n(r.i + 1)} از ${n(r.q.length)}</b><b id="elapsed" class="clock"></b></div><progress style="width:100%" value="${r.i}" max="${r.q.length}"></progress>${trainer(x.id)}${rest ? "" : clipPanel(x.id)}<section class="panel console stack"><div><span class="tag">${rest ? "استراحت" : x.t + (x.j ? " · ست " + n(x.j) + " از " + n(r.sets) : "")}</span><h1>${rest ? "بعدی · " : ""}${a.title}</h1><small>${a.name}</small><p class="cue">${patterns[x.id].cue}</p></div>
+  main.innerHTML = `<section class="player center"><div class="between">${btn("", "leave()", "plain", "x")}<b>${n(r.i + 1)} از ${n(r.q.length)}</b><b id="elapsed" class="clock"></b></div><progress style="width:100%" value="${r.i}" max="${r.q.length}"></progress>${rest ? trainer(x.id) : exerciseMedia(x.id)}<section class="panel console stack"><div><span class="tag">${rest ? "استراحت" : x.t + (x.j ? " · ست " + n(x.j) + " از " + n(r.sets) : "")}</span><h1>${rest ? "بعدی · " : ""}${a.title}</h1><small>${a.name}</small><p class="cue">${patterns[x.id].cue}</p></div>
  ${rest || x.time ? '<div class="timer" id="counter"></div>' : '<div class="fields">' + field("reps", "تکرار واقعی", x.reps, "number", 1) + field("kg", "وزنه (کیلوگرم)", x.kg) + "</div>"}
  ${rest ? '<div class="row" style="justify-content:center">' + btn("۱۵+ ثانیه", "adjust(15)") + btn("۱۵− ثانیه", "adjust(-15)") + "</div>" : ""}
- <div class="row">${btn(paused ? "ادامه" : "توقف", "pause()", "", paused ? "play" : "pause")}${btn("راهنما", "info(" + x.id + ")", "plain", "circle-help")}${!rest ? btn("رد کردن", "advance(false)", "plain", "skip-forward") : ""}</div>
+ <div class="row">${btn(paused ? "ادامه" : "توقف", "pause()", "", paused ? "play" : "pause")}${btn("راهنما", "info(" + x.id + ",true)", "plain", "circle-help")}${!rest ? btn("رد کردن", "advance(false)", "plain", "skip-forward") : ""}</div>
  ${paused ? "<small>تمرین متوقف شده</small>" : btn(rest ? "پایان استراحت" : x.j ? "ثبت ست" : "حرکت بعدی", "advance(true)", "primary", "check")}</section></section>`;
   if ($("#reps")) {
     $("#reps").step = "1";
@@ -804,7 +827,7 @@ function advance(ok) {
     r.resting = !!(ok && x.j && next.j);
   } else r.resting = false;
   r.until = seconds(r) + (r.resting ? r.rest : r.q[r.i].time);
-  close();
+  dismissPanel();
   player();
 }
 function tick() {

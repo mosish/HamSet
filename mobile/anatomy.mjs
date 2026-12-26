@@ -7,7 +7,7 @@ import {
   OrthographicCamera,
   HemisphereLight,
   DirectionalLight,
-  SphereGeometry,
+  SphereGeometry, LatheGeometry, Vector2,
   BoxGeometry,
   CylinderGeometry,
 } from "three";
@@ -26,10 +26,16 @@ function init() {
   renderer.setSize(1280, 720, false);
   scene = new Scene();
   camera = new OrthographicCamera(-160, 160, 90, -90, 0.1, 1000);
+  // Radius samples from proximal to distal end, normalized to the joint span.
+  const contour = radii => new LatheGeometry(radii.map((r,i)=>
+    new Vector2(r,2*i/(radii.length-1)-1)),32);
   geometry = [
     new SphereGeometry(1, 20, 16),
     new BoxGeometry(2, 2, 2),
     new CylinderGeometry(1, 1, 2, 24),
+    contour([0,.85,1,.99,.94,.88,.8,.71,.64,.59,.56,.52,0]),
+    contour([0,.82,.86,.81,.76,.78,.85,.95,1,1,.93,.62,0]),
+    contour([0,.54,.79,.92,.99,1,.98,.91,.77,.55,0]),
   ];
   scene.add(new HemisphereLight(0xfffaff, 0x73778e, 1.4));
   for (const [x, y, z, c, strength] of [
@@ -157,14 +163,14 @@ function draw(canvas, id, p, angle, frame, kind, x) {
     const color = name.startsWith("#")
       ? name
       : x.primaryMuscles.includes(name)
-        ? "#ff3320"
+        ? "#ff6729"
         : x.secondaryMuscles.includes(name)
           ? "#ffb01c"
-          : "#b4bac3";
+          : "#c2c2c4";
     if (!mats.has(color))
       mats.set(
         color,
-        new MeshStandardMaterial({ color, roughness: 0.48, metalness: 0.1 }),
+        new MeshStandardMaterial({ color, roughness: 0.89, metalness: 0 }),
       );
     if (!pool[index]) {
       let m = new Mesh(geometry[type], mats.get(color));
@@ -184,11 +190,11 @@ function draw(canvas, id, p, angle, frame, kind, x) {
   const body = (dx, dy, dz) => plus(plus(plus(hip, X, dx), up, dy), face, dz);
   const gray = "#737986",
     dark = "#292c38";
-  shape(body(0, -4, 0), body(0, 53, 0), 12, 8, gray);
-  shape(body(0, 20, 0), body(0, 54, 0), 17, 10);
+  shape(body(0, -6, 0), body(0, 56, 0), 18, 10, "", 4);
+  
   shape(body(0, -8, 0), body(0, 10, 0), 13, 9, dark);
   shape(neck, head, 5, 5);
-  shape(body(0, 57, 1), body(0, 79, 0), 8, 9);
+  shape(body(0, 57, 1), body(0, 79, 0), 8, 9, "", 5);
   shape(body(0, 57, 4), body(0, 71, 5), 6.6, 5);
   shape(body(0, 63, 10), body(0, 68, 9), 1.45, 1.8);
   for (const { sh, root, e, h, k, ank, toe, sign: s } of sides) {
@@ -201,10 +207,10 @@ function draw(canvas, id, p, angle, frame, kind, x) {
     torso([4, 32, -7], [4, 5, -7], 3.7, 3, "lower back");
     torso([12, 32, 1], [9, 6, 2], 4, 6, "abdominals");
     for (let j = 0; j < 4; j++)
-      torso([4, 36 - 7 * j, 8], [4, 29 - 7 * j, 8], 3.9, 3, "abdominals");
+      torso([4, 37 - 7 * j, 7], [4, 28 - 7 * j, 7], 4.4, 2.4, "abdominals");
     torso([6, 7, -5], [7, -10, -6], 7, 6, "glutes");
     ball(B(7.7, 66, 0), 1.7);
-    shape(sh, e, 4.7, 4.7, gray);
+    shape(sh, e, 5.4, 5.4, "", 3);
     ball(e, 3.8);
     const bulge = (a, b, offset, r, m) =>
       shape(
@@ -212,14 +218,14 @@ function draw(canvas, id, p, angle, frame, kind, x) {
         plus(mid(a, b, 0.96), offset),
         r,
         r,
-        m,
+        m, 5,
       );
     let normal = e.clone().sub(sh).cross(X).normalize();
     if (normal.length() < 0.1) normal.copy(face);
     bulge(sh, e, normal.clone().multiplyScalar(2.6), 3.7, "biceps");
     bulge(sh, e, normal.clone().multiplyScalar(-2.6), 4, "triceps");
-    ball(mid(sh, e, 0.12), 6.8, "shoulders");
-    shape(e, h, 3, 3);
+    shape(mid(sh,e,-.16),mid(sh,e,.39),6.4,6.1,"shoulders",5);
+    shape(e, h, 4.5, 4.5, "", 3);
     bulge(
       e,
       mid(e, h, 0.85),
@@ -227,8 +233,8 @@ function draw(canvas, id, p, angle, frame, kind, x) {
       4.1,
       "forearms",
     );
-    ball(h, 4);
-    shape(root, k, 7, 7, gray);
+    shape(mid(e,h,.92),mid(e,h,1.15),3.7,2.7,"",5);
+    shape(root, k, 9, 8, "", 3);
     const quad = k.clone().sub(root).cross(X).normalize();
     bulge(root, k, quad.clone().multiplyScalar(3.9), 5.7, "quadriceps");
     bulge(root, k, quad.clone().multiplyScalar(-4), 5.2, "hamstrings");
@@ -241,7 +247,7 @@ function draw(canvas, id, p, angle, frame, kind, x) {
       "abductors",
     );
     ball(k, 5);
-    shape(k, ank, 4, 4);
+    shape(k, ank, 5.6, 5, "", 3);
     const calf = ank.clone().sub(k).cross(X).normalize().multiplyScalar(-3);
     bulge(k, mid(k, ank, 0.78), calf, 5, "calves");
     ball(ank, 3);
