@@ -620,3 +620,21 @@ main:has(.player) {
   background: #140909bf;
   color: white;
 }
+.trainer canvas {
+  touch-action: pan-y;
+}
+.views {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  font-size: 12px;
+  color: #ddd;
+}
+.views button {
+  min-width: 44px;
+  padding: 0;
+  font: 22px Arial;
+  background: #ffffff12;
+  border: 1px solid #fff3;
+}

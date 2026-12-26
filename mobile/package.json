@@ -12,9 +12,11 @@
   "type": "commonjs",
   "dependencies": {
     "@fontsource/vazirmatn": "^6.0.0",
-    "lucide-static": "^1.96.0"
+    "lucide-static": "^1.96.0",
+    "three": "^0.188.0"
   },
   "devDependencies": {
+    "esbuild": "^0.28.2",
     "prettier": "^3.10.3"
   },
   "private": true

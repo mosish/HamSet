@@ -650,6 +650,7 @@ function referencePhoto(b, id) {
     pic = el.querySelector("img"),
     c = el.querySelector("canvas");
   const stage = (el.stage = ((el.stage || 0) + 1) % 3);
+  el.querySelector(".views").hidden = !!stage;
   pic.hidden = !stage;
   c.hidden = !!stage;
   if (stage) pic.src = db[id].images[stage - 1];
@@ -660,7 +661,7 @@ const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 function trainer(id) {
   const x = db[id],
     names = (arr) => arr.map((m) => muscles[m]).join("، ");
-  return `<div class="trainer" data-id="${id}"><canvas width="680" height="448" aria-label="مدل شماتیک ${x.title}"></canvas><img hidden alt="عکس مرجع ${x.title}"><button class="ref" onclick="referencePhoto(this,${id})">عکس شروع</button><div class="demoKeys"><button onclick="toggleDemo(this)" aria-label="پخش یا مکث مدل">${ic(reduced.matches ? "play" : "pause")}</button><button onclick="slowDemo(this)">1×</button></div><div class="legend"><span>اصلی · ${names(x.primaryMuscles)}</span>${x.secondaryMuscles.length ? "<span>کمکی · " + names(x.secondaryMuscles) + "</span>" : ""}</div></div>`;
+  return `<div class="trainer" data-id="${id}"><canvas width="1280" height="720" aria-label="مدل آموزشی ${x.title}"></canvas><img hidden alt="عکس مرجع ${x.title}"><button class="ref" onclick="referencePhoto(this,${id})">عکس شروع</button><div class="demoKeys"><button onclick="toggleDemo(this)" aria-label="پخش یا مکث مدل">${ic(reduced.matches ? "play" : "pause")}</button><button onclick="slowDemo(this)">1×</button></div><div class="views"><button onclick="turn(this,-1)">↶</button><span>۳D · چرخش با لمس</span><button onclick="turn(this,1)">↷</button></div><div class="legend"><span>اصلی · ${names(x.primaryMuscles)}</span>${x.secondaryMuscles.length ? "<span>کمکی · " + names(x.secondaryMuscles) + "</span>" : ""}</div></div>`;
 }
 function toggleDemo(b) {
   let el = b.closest(".trainer");
@@ -672,19 +673,68 @@ function slowDemo(b) {
   el.slow = !el.slow;
   b.textContent = el.slow ? "0.5×" : "1×";
 }
+let has3D = true;
+function turn(b, d) {
+  const el = b.closest(".trainer");
+  el.angle = (el.angle || 0) + (d * Math.PI) / 4;
+  el.dirty = true;
+}
+function showModel(el) {
+  const canvas = el.querySelector("canvas"),
+    id = +el.dataset.id;
+  if (!el.bound) {
+    el.bound = true;
+    canvas.onpointerdown = (e) => {
+      canvas.setPointerCapture(e.pointerId);
+      el.drag = e.clientX;
+    };
+    canvas.onpointermove = (e) => {
+      if (canvas.hasPointerCapture(e.pointerId)) {
+        el.angle = (el.angle || 0) + (e.clientX - el.drag) * 0.02;
+        el.drag = e.clientX;
+        el.dirty = true;
+      }
+    };
+  }
+  if (has3D) {
+    try {
+      window.renderAnatomy(
+        canvas,
+        id,
+        el.phase,
+        el.angle || 0,
+        frame,
+        patterns[id].kind,
+        db[id],
+      );
+      return;
+    } catch (error) {
+      console.warn(error);
+      has3D = false;
+    }
+  }
+  if (canvas.width !== 680) {
+    canvas.width = 680;
+    canvas.height = 448;
+    el.querySelector(".views").textContent = "مدل دوبعدی · WebGL در دسترس نیست";
+  }
+  drawCoach(canvas, id, el.phase);
+}
 function animateCoach(time) {
   const node = dlg.open ? dlg : main,
     el = node.querySelector(".trainer");
   if (el && !el.stage) {
     let playing =
       (el.running ?? !reduced.matches) && (node === dlg || s.run?.since);
-    if (!el.last || (playing && time - el.last >= 32)) {
+    if (el.dirty || !el.last || (playing && time - el.last >= 33)) {
       el.phase =
         (el.phase || 0) +
         (playing && el.last
-          ? Math.min(time - el.last, 60) * (el.slow ? 0.00085 : 0.0017)
+          ? (Math.min(time - el.last, 250) * Math.PI * 2) /
+            (el.slow ? 8000 : 4000)
           : 0);
-      drawCoach(el.querySelector("canvas"), Number(el.dataset.id), el.phase);
+      el.dirty = false;
+      showModel(el);
       el.last = time;
     }
   }
