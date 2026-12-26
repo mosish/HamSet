@@ -1,0 +1,21 @@
+{
+  "name": "hamset",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "build": "python3 build.py",
+    "test": "node --check coach.js && node --check app.js && python3 build.py",
+    "start": "python3 -m http.server 8731 --bind 127.0.0.1"
+  },
+  "keywords": [],
+  "author": "",
+  "type": "commonjs",
+  "dependencies": {
+    "@fontsource/vazirmatn": "^6.0.0",
+    "lucide-static": "^1.96.0"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.3"
+  },
+  "private": true
+}

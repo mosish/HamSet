@@ -1,0 +1,815 @@
+const $ = (q) => document.querySelector(q),
+  main = $("main"),
+  dlg = $("dialog"),
+  ic = (k) => icons[k] || "",
+  n = (a) => String(a).replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[d]),
+  esc = (a) =>
+    String(a)
+      .replaceAll("&", "&amp;")
+      .replaceAll("<", "&lt;")
+      .replaceAll('"', "&quot;");
+const btn = (a, f, c = "", i = "") =>
+    `<button type="button" class="${c}" onclick="${f}" aria-label="${esc(a.replace(/<[^>]*>/g, " ") || i)}">${ic(i)}${a}</button>`,
+  close = () => dlg.close(),
+  modal = (title, body) => {
+    dlg.innerHTML =
+      '<div class="between"><h2>' +
+      title +
+      "</h2>" +
+      btn("", "close()", "plain", "x") +
+      "</div>" +
+      body +
+      "</div>";
+    dlg.showModal();
+    dlg.scrollTop = 0;
+  };
+const days = "شنبه یکشنبه دوشنبه سه‌شنبه چهارشنبه پنجشنبه جمعه".split(" "),
+  mus = "سینه سرشانه پشت‌بازو شکم پشت جلو‌بازو چهارسر پشت‌ران باسن ساق".split(
+    " ",
+  ),
+  risks = "زانو مچ‌پا لگن شانه آرنج کمر قلبی‌عروقی".split(" "),
+  levels = ["مبتدی", "متوسط", "پیشرفته"],
+  goals = [
+    "کاهش وزن",
+    "عضله‌سازی",
+    "حفظ سلامتی",
+    "آمادگی جسمانی",
+    "تحرک بیشتر",
+  ];
+const groups = [
+    "وزنه‌های آزاد",
+    "نیمکت و رک",
+    "ایستگاه‌ها",
+    "شکم",
+    "سینه و بازو",
+    "پا",
+    "پشت",
+    "سایر",
+  ],
+  gear = [
+    "دمبل|کتل‌بل|صفحه وزنه|هالتر EZ|هالتر کمبرد|هالتر",
+    "نیمکت صاف|نیمکت شیب مثبت|نیمکت شیب منفی|فیله معکوس|رک قدرتی|میز لاری",
+    "پارالل|بارفیکس|کراس‌اور|سیم‌کش بالا|سیم‌کش پایین|اسمیت",
+    "چرخ شکم|میز شکم|کرانچ دستگاه|چرخش تنه",
+    "پرس سینه دستگاه|جلو بازو دستگاه|زیرسینه|بالاسینه|لندماین|نشر جانب|پروانه|پرس شانه|دیپ پشت بازو|پشت بازو دستگاه",
+    "پرس پا زاویه‌دار|ساق پا|هاک اسکوات|خارج ران|داخل ران|جلو ران|پرس پا افقی|پشت پا خوابیده|پشت پا نشسته|اسکوات دستگاه",
+    "بارفیکس کمکی|فیله دستگاه|ددلیفت شراگ|شراگ بدون دستگیره|قایقی|لت|تی‌بار|میز فیله",
+    "مت|صندلی|دیوار|کش دسته‌دار|کش مقاومتی|طناب|حوله|مدیسن بال|توپ تعادل|فوم رول|توپ ماساژ|PVC|بوسو|استپ|کش پیلاتس",
+  ].map((x) => x.split("|")),
+  eq = gear.flat();
+const library = [
+    [
+      [225, "پرس سینه دمبل", 0, 6],
+      [468, "پرس سینه دستگاه", 22],
+      [230, "فلای دمبل", 0, 6],
+      [580, "شنا سوئدی"],
+      [45, "پرس سینه هالتر", 5, 6, 10],
+      [716, "پرس سینه اسمیت", 17, 6],
+      [226, "پرس دمبل دست موازی", 0, 6],
+      [349, "فلای بالا سینه", 7, 0],
+      [54, "پرس بالا سینه", 7, 5, 10],
+      [201, "پرس زیر سینه", 8, 0],
+    ],
+    [
+      [247, "پرس سرشانه دمبل", 0, 7],
+      [682, "نشر جانب دمبل", 0],
+      [667, "نشر جانب نشسته", 0, 6],
+      [432, "پرس سرشانه دستگاه", 29],
+      [238, "پرس تک دست", 0],
+      [60, "پرس سرشانه هالتر", 5, 10, 7],
+    ],
+    [
+      [472, "پشت بازو دستگاه", 31],
+      [763, "کیک‌بک دمبل", 0],
+      [847, "پشت بازو سیم‌کش", 15],
+      [776, "پشت بازو بالای سر", 0],
+      [581, "شنا دست جمع و باز"],
+      [174, "پرس دست جمع", 5, 6, 10],
+      [719, "پرس دست جمع اسمیت", 17, 6],
+    ],
+    [
+      [192, "کرانچ"],
+      [551, "پلانک"],
+      [491, "کرانچ مورب"],
+      [704, "دراز و نشست"],
+      [872, "کرانچ با وزنه", 2],
+      [0, "دراز و نشست کوتاه"],
+    ],
+    [
+      [641, "قایقی نشسته", 46],
+      [881, "لت دست باز", 47],
+      [86, "پارویی دمبل", 0],
+      [495, "پارویی تک دست", 0, 6],
+      [857, "لت دست برعکس", 47],
+      [87, "پارویی دست موازی", 0],
+      [179, "لت دست جمع", 47],
+    ],
+    [
+      [227, "جلو بازو دمبل", 0],
+      [469, "جلو بازو دستگاه", 23],
+      [224, "جلو بازو تناوبی", 0],
+      [646, "جلو بازو نشسته", 0, 6],
+    ],
+    [
+      [424, "پرس پا", 32],
+      [96, "اسکوات وزن بدن"],
+      [250, "اسکوات دمبل", 0],
+      [97, "لانج راه رفتنی"],
+      [154, "اسکوات اسمیت", 17],
+      [484, "هاک اسکوات", 34],
+      [729, "اسکوات اسمیت", 17],
+      [756, "اسکوات پاشنه بالا", 2, 5, 10],
+      [555, "اسکوات پا باز", 0],
+      [306, "اسکوات جام", 1],
+    ],
+    [
+      [460, "پشت پا خوابیده", 39],
+      [659, "پشت پا نشسته", 40],
+    ],
+    [
+      [702, "پل باسن تک پا"],
+      [305, "کیک‌بک باسن"],
+      [50, "پل باسن هالتر", 5],
+    ],
+    [
+      [643, "ساق نشسته", 33],
+      [772, "ساق دمبل", 0],
+      [718, "ساق اسمیت", 17],
+      [770, "ساق ایستاده", 33],
+    ],
+  ],
+  extra = [
+    [25, "چرخش بازو"],
+    [254, "کشش پویای پشت"],
+    [255, "کشش پویای سینه"],
+    [536, "کشش بالای سر"],
+    [859, "کشش پشت"],
+    [676, "کشش شانه"],
+    [850, "کشش پشت بازو"],
+    [785, "کشش پهلو"],
+    [316, "کشش پشت ران"],
+    [652, "کشش نشسته پشت ران"],
+    [614, "ساق هالتر", 5, 10],
+    [310, "کشش ران و پشت"],
+    [490, "کرانچ مورب"],
+    [820, "سوپرمن"],
+  ];
+[...library, extra].forEach((list, m) =>
+  list.forEach(([id, title, ...needs]) =>
+    Object.assign(db[id], { title, m, needs }),
+  ),
+);
+const initial = {
+  name: "ورزشکار",
+  level: 1,
+  goal: 0,
+  days: [0, 2, 4],
+  gear: eq
+    .map((_, i) => i)
+    .filter(
+      (i) =>
+        i < 50 &&
+        ![1, 4, 9, 11, 12, 13, 15, 29, 30, 38, 42, 43, 44].includes(i),
+    ),
+  risk: [],
+  home: 0,
+  min: 60,
+  rest: 60,
+  warm: true,
+  cool: true,
+  focus: [],
+  steps: 10000,
+};
+const s = JSON.parse(localStorage.getItem("hamset1") || "null") || {
+    p: initial,
+    plans: {},
+    history: [],
+  },
+  save = () => localStorage.setItem("hamset1", JSON.stringify(s));
+const today = new Date();
+today.setHours(12, 0, 0, 0);
+const date = (d) => {
+    let t = new Date(today);
+    t.setDate(t.getDate() + d);
+    return t;
+  },
+  key = (d) => date(d).toISOString().slice(0, 10),
+  dow = (d) => (date(d).getDay() + 1) % 7,
+  fa = (d) =>
+    date(d).toLocaleDateString("fa-IR", {
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+    });
+let day = 0,
+  page = 0,
+  plan,
+  draft,
+  mode;
+const available = (m, p) =>
+  library[m]
+    .map((a) => a[0])
+    .filter(
+      (id) =>
+        db[id].needs.every(
+          (k) => p.gear.includes(k) && (!p.home || k < 6 || k >= 50),
+        ) &&
+        !p.risk.some((r) =>
+          [
+            "6789",
+            "6789",
+            "36789",
+            "0123458",
+            "01245",
+            "0123456789",
+            "0123456789",
+          ][r].includes(m),
+        ),
+    );
+function settings(d) {
+  let p = structuredClone(s.p),
+    j = p.days.slice().sort().indexOf(dow(d));
+  p.targets =
+    p.days.length < 3
+      ? [0, 4, 6, 3, 8, 1, 5, 2, 7, 9]
+      : [
+          [0, 1, 2, 3],
+          [4, 5, 3],
+          [6, 7, 8, 9],
+        ][Math.max(0, j) % 3];
+  p.targets.sort((a, b) => +p.focus.includes(b) - p.focus.includes(a));
+  p.off = j < 0;
+  return p;
+}
+function generate(p) {
+  let lists = p.targets.map((m) => available(m, p)),
+    ids = [];
+  for (let i = 0; i < 10; i++)
+    for (let l of lists) if (l[i] != null) ids.push(l[i]);
+  let sets = p.min <= 15 ? 1 : p.level + 2,
+    reps = [12, 10, 10, 12, 8][p.goal],
+    count = Math.max(
+      1,
+      Math.floor((p.min * 60 + p.rest) / (sets * (50 + p.rest) + 30)),
+    );
+  let upper = p.targets.some((i) => i < 6);
+  let warm = upper ? [25, 254, 255] : [96, 97],
+    cool = upper ? [676, 859, 850] : [316, 652];
+  if (p.risk.length) warm = cool = [];
+  return {
+    ...p,
+    sets,
+    reps,
+    ids: ids.slice(0, count),
+    before: p.warm ? warm.concat(warm) : [],
+    after: p.cool ? cool.concat(cool) : [],
+  };
+}
+const completed = (d) => s.history.some((h) => h.date === key(d) && h.done);
+function go(i) {
+  page = i;
+  close();
+  render();
+  scrollTo(0, 0);
+}
+
+function paintTheme() {
+  const light = localStorage.getItem("hamset-theme") === "day";
+  document.documentElement.dataset.theme = light ? "day" : "night";
+  $("meta[name=theme-color]").content = light ? "#fff5ed" : "#100909";
+  const b = $("#theme");
+  b.innerHTML = ic(light ? "moon" : "sun");
+  b.setAttribute("aria-label", light ? "حالت شب" : "حالت روز");
+}
+function switchTheme() {
+  localStorage.setItem(
+    "hamset-theme",
+    document.documentElement.dataset.theme === "day" ? "night" : "day",
+  );
+  paintTheme();
+}
+function chart() {
+  const points = Array.from({ length: 7 }, (_, i) =>
+    s.history
+      .filter((h) => h.date === key(i - 6))
+      .reduce((sum, h) => sum + h.log.filter((x) => x.j).length, 0),
+  );
+  const peak = Math.max(1, ...points);
+  const y = (i) => 102 - (82 * points[i]) / peak;
+  return `<section class="panel"><div class="between"><h2>۷ روز اخیر</h2><b class="accent">${n(points.reduce((a, b) => a + b))} ست</b></div>
+ <svg class="chart" viewBox="0 0 308 134" role="img" aria-label="تعداد ست روزانه"><defs><linearGradient id="bar" x2="0" y2="1"><stop stop-color="currentColor" stop-opacity=".55"/><stop offset="1" stop-color="currentColor" stop-opacity=".02"/></linearGradient></defs>
+ ${[20, 47, 74, 102].map((y) => `<path d="M0 ${y}H308" stroke="var(--line)"/>`).join("")}
+ <polyline fill="none" stroke="currentColor" stroke-width="1.6" points="${points.map((_, i) => [22 + i * 44, y(i)].join(",")).join(" ")}"/>
+ ${points.map((v, i) => `<g transform="translate(${22 + i * 44},0)"><rect x="-7" y="${y(i)}" width="14" height="${102 - y(i)}" fill="url(#bar)"/><circle cy="${y(i)}" r="3" fill="currentColor"/><text y="${y(i) - 8}">${n(v)}</text><text y="124">${date(i - 6).toLocaleDateString("fa-IR", { day: "numeric" })}</text></g>`).join("")}</svg></section>`;
+}
+function render() {
+  $("header").innerHTML =
+    `<div class="between"><div class="brand" dir="ltr"><svg viewBox="0 0 40 36"><path fill="#ff680d" d="M9 3H20L16 15H24L28 3H39L30 33H19L23 22H14L11 33H0Z"/></svg><span>Ham<i>Set</i></span></div><nav>${["برنامه من", "تاریخچه", "پروفایل"].map((a, i) => btn(a, "go(" + i + ")", page === i ? "active" : "", ["calendar-days", "history", "user-round"][i])).join("")}</nav><div class="row">${btn("", "edit(0)", "plain", "settings")}<button id="theme" onclick="switchTheme()"></button></div></div>`;
+  paintTheme();
+  if (page === 1) return historyPage();
+  if (page === 2) return profile();
+  plan = s.plans[key(day)] || generate(settings(day));
+  let p = plan,
+    start = day - dow(day),
+    week = days.map((a, i) => start + i),
+    done = week.filter(completed).length,
+    total = s.p.days.length;
+  let banner = s.run
+    ? btn("ادامه تمرین ذخیره‌شده", "resume()", "primary wide", "play")
+    : "";
+  main.innerHTML = `<div class="between"><div><h1>برنامه تمرین</h1><p class="muted">${fa(day)}</p></div>${btn("تمرین اختصاصی", "edit(1)", "primary", "plus")}</div>${banner}
+ <section class="week panel">${btn("", "selectDay(day-7)", "plain", "chevron-right")}${week.map((d, i) => btn("<small>" + days[i] + "</small>" + date(d).toLocaleDateString("fa-IR", { day: "numeric" }) + '<i class="' + (completed(d) ? "done" : s.p.days.includes(i) || s.plans[key(d)] ? "on" : "") + '"></i>', "selectDay(" + d + ")", "day " + (d === day ? "selected" : ""))).join("")}${btn("", "selectDay(day+7)", "plain", "chevron-left")}</section>
+ <div class="grid"><div class="stack"><section class="panel hero"><span class="tag">${ic(p.home ? "house" : "dumbbell")} ${p.home ? "خانه" : "باشگاه"} · ${levels[p.level]}</span><h1>${p.off ? "روز استراحت" : p.custom ? "تمرین اختصاصی" : p.targets.length > 5 ? "تمرین تمام بدن" : p.targets[0] >= 6 ? "تمرین پایین‌تنه" : "تمرین بالاتنه"}</h1>
+ <p>${p.off ? "برای جلسه بعدی آماده شو" : targets(p)}</p>
+ <div class="stats">${
+   p.off
+     ? ""
+     : [
+         ["clock-3", n(p.min) + " دقیقه"],
+         ["dumbbell", n(p.ids.length) + " حرکت"],
+         ["chart-no-axes-column", n(p.sets) + " ست"],
+       ]
+         .map(([i, t]) => "<span>" + ic(i) + t + "</span>")
+         .join("")
+ }</div>
+ <div class="row">${p.off ? btn("ساخت تمرین", "edit(1)", "primary", "plus") : p.ids.length ? btn(completed(day) ? "تمرین دوباره" : "شروع تمرین", "startSession()", "primary", "play") : btn("تنظیمات تمرین", "edit(0)", "primary")}${!p.off ? btn("", "edit(2)", "", "pencil") : ""}</div></section>
+ <section class="panel"><div class="between"><h2 class="row">${ic("target")} هدف هفتگی</h2><b class="accent">${n(done)} از ${n(total)} جلسه</b></div><div class="bars">${s.p.days.map((_, i) => '<i class="' + (i < done ? "fill" : "") + '"></i>').join("")}</div><div class="between"><small>${n(Math.min(100, Math.round((done / total) * 100)))}٪ تکمیل شده</small>${btn("تاریخچه", "go(1)", "plain", "history")}</div></section>
+ ${day ? btn("برگشت به امروز", "selectDay(0)") : ""}
+ </div><section class="panel list"><div class="between"><h2 class="row">${ic("list-checks")} حرکات جلسه</h2><small>${p.off ? "" : n(p.ids.length) + " حرکت اصلی"}</small></div>
+ ${p.off ? "<p>برای مشاهده حرکات، یک روز تمرینی را انتخاب کن.</p>" : !p.ids.length ? '<p class="notice">با محدودیت‌ها و تجهیزات فعلی حرکت سازگاری پیدا نشد. در صورت محدودیت پزشکی با متخصص مشورت کن.</p>' : sessionList(p)}</section></div>`;
+}
+function targets(p) {
+  return [...new Set(p.ids.map((id) => mus[db[id].m]))].join("، ");
+}
+function selectDay(d) {
+  day = d;
+  render();
+}
+function row(id, sub, f, act = "") {
+  return `<div class="between exercise"><button class="plain" onclick="${f}"><img class="thumb" src="${db[id].images[0]}" alt=""><span>${db[id].title}<small>${sub}</small></span></button>${act}</div>`;
+}
+function sessionList(p) {
+  const phase = (a, t, i) =>
+    a.length
+      ? "<details><summary>" +
+        t +
+        " · " +
+        n(a.length * 30) +
+        " ثانیه</summary>" +
+        a.map((id) => row(id, "۳۰ ثانیه", "info(" + id + ")")).join("") +
+        "</details>"
+      : "";
+  return (
+    (p.risk.length
+      ? '<small class="notice">فیلتر اولیه اعمال شده و گرم کردن و سرد کردن خودکار غیرفعال است. ایمنی حرکات را با متخصص بررسی کن.</small>'
+      : "") +
+    phase(p.before, "گرم کردن") +
+    p.ids
+      .map((id, i) =>
+        row(
+          id,
+          n(p.sets) +
+            " ست × " +
+            (id === 551 ? "۳۰ ثانیه" : n(p.reps) + " تکرار") +
+            " · " +
+            mus[db[id].m],
+          "info(" + id + ")",
+          btn("", "swap(" + i + ")", "", "repeat-2"),
+        ),
+      )
+      .join("") +
+    phase(p.after, "سرد کردن")
+  );
+}
+function info(id) {
+  if (page === 3 && s.run?.since) pause();
+
+  let x = db[id];
+  modal(
+    x.title,
+    `${trainer(id)}<p class="cue">${patterns[id].cue}</p><img class="photo" id="demo" src="${x.images[0]}"><h3 dir="ltr">${x.name}</h3><p>${mus[x.m] || "کشش و آماده‌سازی"} · ${x.needs.map((k) => eq[k]).join("، ") || "وزن بدن"}</p>${btn("نمایش مرحله بعد", "flip(" + id + ")", "wide", "repeat-2")}<details><summary>راهنمای اجرا (English)</summary><ol dir="ltr">${x.instructions.map((t) => "<li>" + esc(t) + "</li>").join("")}</ol></details>`,
+  );
+}
+function flip(id) {
+  let e = $("#demo");
+  e.src = db[id].images[+(e.src === db[id].images[0])];
+}
+function swap(i) {
+  let m = db[plan.ids[i]].m,
+    a = available(m, plan).filter((id) => !plan.ids.includes(id));
+  modal(
+    "جایگزین برای " + mus[m],
+    a
+      .map((id) =>
+        row(
+          id,
+          db[id].needs.map((k) => eq[k]).join("، ") || "وزن بدن",
+          "replaceAt(" + i + "," + id + ")",
+        ),
+      )
+      .join("") || "با این تجهیزات جایگزین دیگری برای این عضله پیدا نشد.",
+  );
+}
+function replaceAt(i, id) {
+  plan.ids[i] = id;
+  s.plans[key(day)] = plan;
+  save();
+  close();
+  render();
+}
+function edit(k) {
+  mode = k;
+  draft = structuredClone(
+    k === 0
+      ? s.p
+      : k === 2
+        ? plan
+        : {
+            ...settings(day),
+            targets: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+            min: 30,
+            custom: true,
+          },
+  );
+  const choices = (t, key, list, multi = false, nums = false) =>
+    "<div>" +
+    t +
+    '</div><div class="wrap">' +
+    list
+      .map((x, i) => {
+        let v = nums ? x : i;
+        return btn(
+          n(x),
+          `choose(this,'${key}',${v},${multi})`,
+          (multi ? draft[key].includes(v) : draft[key] === v) ? "selected" : "",
+        );
+      })
+      .join("") +
+    "</div>";
+  modal(
+    ["تنظیمات تمرینی", "تمرین اختصاصی", "ویرایش جلسه"][k],
+    '<div class="form">' +
+      choices("محل تمرین", "home", ["باشگاه", "خانه"]) +
+      (k === 0
+        ? choices("روزهای تمرین", "days", days, true) +
+          choices("هدف", "goal", goals) +
+          choices("اولویت عضلات", "focus", mus, true)
+        : choices("عضلات هدف", "targets", mus, true)) +
+      choices(
+        "مدت هدف (دقیقه)",
+        "min",
+        [10, 15, 20, 30, 40, 50, 60],
+        false,
+        true,
+      ) +
+      choices("سطح", "level", levels) +
+      choices(
+        "استراحت (ثانیه)",
+        "rest",
+        [15, 30, 45, 60, 90, 120],
+        false,
+        true,
+      ) +
+      ["warm", "cool"]
+        .map(
+          (a, i) =>
+            `<label><input type="checkbox" onchange="draft.${a}=this.checked" ${draft[a] ? "checked" : ""}> ${i ? "سرد" : "گرم"} کردن</label>`,
+        )
+        .join("") +
+      '<details class="equip"><summary>تجهیزات · <span id="num">' +
+      n(draft.gear.length) +
+      "</span> انتخاب شده</summary><small>در خانه فقط وزنه آزاد و وسایل جانبی لحاظ می‌شود.</small>" +
+      btn("بدون تجهیزات", "allGear(-1,false)", "wide") +
+      groups
+        .map(
+          (t, i) =>
+            "<details><summary>" +
+            t +
+            '</summary><div class="row">' +
+            btn("همه", "allGear(" + i + ",true)") +
+            btn("هیچ‌کدام", "allGear(" + i + ",false)") +
+            "</div>" +
+            gear[i]
+              .map((a) => {
+                let j = eq.indexOf(a);
+                return `<label><input data-g="${i}" value="${j}" type="checkbox" onchange="readGear()" ${draft.gear.includes(j) ? "checked" : ""}> ${a}</label>`;
+              })
+              .join("") +
+            "</details>",
+        )
+        .join("") +
+      "</details>" +
+      (k === 0
+        ? choices("محدودیت‌های جسمانی", "risk", risks, true) +
+          "<small>این داده‌ها در مرورگر ذخیره می‌شوند. تغییر تنظیمات، ویرایش جلسات تقویم را بازنشانی می‌کند. سوابق حفظ می‌شوند.</small>"
+        : "") +
+      '<p class="notice" id="err"></p>' +
+      btn(k === 1 ? "ساخت تمرین" : "ذخیره", "applyEdit()", "primary") +
+      "</div>",
+  );
+}
+function allGear(i, b) {
+  document.querySelectorAll("[data-g]").forEach((x) => {
+    if (i < 0 || x.dataset.g == i) x.checked = b;
+  });
+  readGear();
+}
+function readGear() {
+  draft.gear = [...document.querySelectorAll("[data-g]:checked")].map(
+    (e) => +e.value,
+  );
+  $("#num").textContent = n(draft.gear.length);
+}
+function choose(e, k, v, m) {
+  if (m) {
+    e.classList.toggle("selected");
+    draft[k] = draft[k].includes(v)
+      ? draft[k].filter((i) => i !== v)
+      : [...draft[k], v];
+  } else {
+    e.parentNode.querySelector(".selected")?.classList.remove("selected");
+    e.classList.add("selected");
+    draft[k] = v;
+  }
+}
+function applyEdit() {
+  if (!draft.days.length || (!draft.targets?.length && mode))
+    return ($("#err").textContent = "حداقل یک روز یا عضله انتخاب کن.");
+  if (!mode) {
+    s.p = draft;
+    s.plans = {};
+  } else {
+    let p = generate({ ...draft, off: false });
+    if (!p.ids.length)
+      return ($("#err").textContent = "حرکت سازگار با این انتخاب پیدا نشد.");
+    s.plans[key(day)] = p;
+  }
+  save();
+  go(0);
+}
+const field = (k, a, v = "", type = "number", min = 0) =>
+  `<label>${a}<input id="${k}" type="${type}" value="${esc(v)}" min="${min}" step="any"></label>`;
+function profile() {
+  let p = s.p;
+  main.innerHTML =
+    '<section class="narrow panel form"><h1>پروفایل</h1>' +
+    field("name", "نام", p.name, "text") +
+    '<div class="fields">' +
+    [
+      ["height", "قد (سانتی‌متر)"],
+      ["weight", "وزن (کیلوگرم)"],
+      ["target", "وزن هدف"],
+      ["steps", "هدف قدم روزانه"],
+    ]
+      .map(([k, a]) => field(k, a, p[k]))
+      .join("") +
+    "</div>" +
+    field("birth", "تاریخ تولد", p.birth, "date") +
+    btn("ذخیره اطلاعات", "saveProfile()", "primary") +
+    btn("تنظیمات تمرینی", "edit(0)", "", "settings") +
+    "<small>اطلاعات فقط در همین مرورگر ذخیره می‌شود.</small></section>";
+}
+function saveProfile() {
+  for (let k of ["name", "height", "weight", "target", "steps", "birth"]) {
+    let e = $("#" + k);
+    if (!e.reportValidity()) return;
+    s.p[k] = e.value.trim();
+  }
+  s.p.name ||= "ورزشکار";
+  save();
+  go(0);
+}
+const seconds = (r) =>
+    Math.floor((r.elapsed + (r.since ? Date.now() - r.since : 0)) / 1000),
+  clock = (t) =>
+    n(
+      [Math.floor(t / 60), t % 60]
+        .map((x) => String(x).padStart(2, "0"))
+        .join(":"),
+    );
+function startSession() {
+  if (s.run) return resume();
+  if (day !== 0)
+    return modal(
+      "شروع تمرین امروز",
+      "برنامه انتخابی برای امروز اجرا می‌شود و نتیجه در تاریخ امروز ثبت خواهد شد." +
+        btn("شروع", "beginNow()", "primary wide"),
+    );
+  beginNow();
+}
+function beginNow() {
+  close();
+  const p = plan,
+    q = [],
+    timed = (id, t) => q.push({ id, t, time: 30 });
+  p.before.forEach((id) => timed(id, "گرم کردن"));
+  p.ids.forEach((id) => {
+    for (let j = 1; j <= p.sets; j++)
+      q.push({
+        id,
+        t: "تمرین",
+        j,
+        time: id === 551 ? 30 : 0,
+        reps: p.reps,
+        kg:
+          s.history
+            .flatMap((h) => h.log.slice().reverse())
+            .find((x) => x.id === id)?.kg || 0,
+      });
+  });
+  p.after.forEach((id) => timed(id, "سرد کردن"));
+  s.run = {
+    date: key(0),
+    q,
+    i: 0,
+    log: [],
+    sets: p.sets,
+    rest: p.rest,
+    elapsed: 0,
+    since: Date.now(),
+    until: q[0].time,
+    resting: false,
+  };
+  player();
+}
+function resume() {
+  if (!s.run.since) s.run.since = Date.now();
+  page = 3;
+  player();
+}
+function pause() {
+  let r = s.run;
+  if (r.since) {
+    r.elapsed += Date.now() - r.since;
+    r.since = 0;
+  } else r.since = Date.now();
+  player();
+}
+function player() {
+  page = 3;
+  save();
+  $("header").hidden = true;
+  let r = s.run,
+    x = r.q[r.i],
+    a = db[x.id],
+    rest = r.resting,
+    paused = !r.since;
+  main.innerHTML = `<section class="player center"><div class="between">${btn("", "leave()", "plain", "x")}<b>${n(r.i + 1)} از ${n(r.q.length)}</b><b id="elapsed" class="clock"></b></div><progress style="width:100%" value="${r.i}" max="${r.q.length}"></progress>${trainer(x.id)}<section class="panel console stack"><div><span class="tag">${rest ? "استراحت" : x.t + (x.j ? " · ست " + n(x.j) + " از " + n(r.sets) : "")}</span><h1>${rest ? "بعدی · " : ""}${a.title}</h1><small>${a.name}</small><p class="cue">${patterns[x.id].cue}</p></div>
+ ${rest || x.time ? '<div class="timer" id="counter"></div>' : '<div class="fields">' + field("reps", "تکرار واقعی", x.reps, "number", 1) + field("kg", "وزنه (کیلوگرم)", x.kg) + "</div>"}
+ ${rest ? '<div class="row" style="justify-content:center">' + btn("۱۵+ ثانیه", "adjust(15)") + btn("۱۵− ثانیه", "adjust(-15)") + "</div>" : ""}
+ <div class="row">${btn(paused ? "ادامه" : "توقف", "pause()", "", paused ? "play" : "pause")}${btn("راهنما", "info(" + x.id + ")", "plain", "circle-help")}${!rest ? btn("رد کردن", "advance(false)", "plain", "skip-forward") : ""}</div>
+ ${paused ? "<small>تمرین متوقف شده</small>" : btn(rest ? "پایان استراحت" : x.j ? "ثبت ست" : "حرکت بعدی", "advance(true)", "primary", "check")}</section></section>`;
+  if ($("#reps")) {
+    $("#reps").step = "1";
+    $("#reps").required = true;
+  }
+  if ($("#kg"))
+    for (let k of ["reps", "kg"])
+      $("#" + k).oninput = (e) => {
+        x[k] = +e.target.value;
+        save();
+      };
+  if (paused && main.querySelector('[aria-label="رد کردن"]'))
+    main.querySelector('[aria-label="رد کردن"]').disabled = true;
+  tick();
+}
+function leave() {
+  if (s.run.since) pause();
+  modal(
+    "خروج از جلسه",
+    btn("ذخیره و خروج", "home()", "wide") +
+      btn("پایان و ثبت عملکرد", "finish()", "wide primary") +
+      btn("حذف جلسه جاری", "discard()", "wide danger"),
+  );
+}
+function discard() {
+  delete s.run;
+  save();
+  home();
+}
+function home() {
+  $("header").hidden = false;
+  go(0);
+}
+function adjust(v) {
+  s.run.until = Math.max(seconds(s.run) + 1, s.run.until + v);
+  save();
+  tick();
+}
+function advance(ok) {
+  let r = s.run,
+    x = r.q[r.i];
+  if (!r.since) return;
+  if (!r.resting) {
+    if (
+      ok &&
+      x.j &&
+      !x.time &&
+      (!$("#reps").reportValidity() ||
+        !$("#kg").reportValidity() ||
+        !Number.isInteger(x.reps) ||
+        x.reps < 1)
+    )
+      return;
+    if (ok)
+      r.log.push({
+        ...x,
+        actual: x.time
+          ? Math.min(x.time, Math.max(0, seconds(r) - r.until + x.time))
+          : 0,
+      });
+    if (++r.i === r.q.length) return finish();
+    let next = r.q[r.i];
+    if (x.j && next.id === x.id) next.kg = x.kg;
+    r.resting = !!(ok && x.j && next.j);
+  } else r.resting = false;
+  r.until = seconds(r) + (r.resting ? r.rest : r.q[r.i].time);
+  close();
+  player();
+}
+function tick() {
+  if (page !== 3 || !s.run) return;
+  let r = s.run,
+    t = seconds(r),
+    x = r.q[r.i];
+  $("#elapsed").textContent = clock(t);
+  if ($("#counter")) {
+    $("#counter").textContent = clock(Math.max(0, r.until - t));
+    if (t >= r.until && r.since) advance(true);
+  }
+}
+setInterval(tick, 500);
+function finish() {
+  let r = s.run,
+    h = {
+      date: r.date,
+      log: r.log,
+      sec: seconds(r),
+      done: r.log.length === r.q.length,
+      total: r.q.length,
+    };
+  if (h.log.length) s.history.unshift(h);
+  discard();
+  modal("گزارش جلسه", report(h));
+}
+function report(h) {
+  let a = h.log.filter((x) => x.j);
+  return (
+    "<p>" +
+    n(h.log.length) +
+    " از " +
+    n(h.total) +
+    " مرحله · <bdi>" +
+    clock(h.sec) +
+    "</bdi></p><p>" +
+    n(a.length) +
+    " ست · " +
+    n(a.reduce((b, x) => b + (x.time ? 0 : x.reps), 0)) +
+    " تکرار · " +
+    n(a.reduce((b, x) => b + (x.time ? 0 : x.reps * x.kg), 0)) +
+    " کیلوگرم حجم ثبت‌شده</p>" +
+    h.log
+      .map(
+        (x) =>
+          '<div class="between exercise">' +
+          db[x.id].title +
+          "<small>" +
+          (x.time
+            ? n(x.actual) + " ثانیه"
+            : n(x.reps) + " تکرار · " + n(x.kg) + " کیلوگرم") +
+          "</small></div>",
+      )
+      .join("")
+  );
+}
+function historyPage() {
+  main.innerHTML =
+    '<div class="narrow stack"><h1>تاریخچه تمرین</h1>' +
+    chart() +
+    (s.history
+      .map(
+        (h) =>
+          '<details class="panel"><summary>' +
+          new Date(h.date).toLocaleDateString("fa-IR") +
+          " · " +
+          (h.done ? "تکمیل شده" : "ناقص") +
+          " · <bdi>" +
+          clock(h.sec) +
+          "</bdi></summary>" +
+          report(h) +
+          "</details>",
+      )
+      .join("") ||
+      '<section class="panel">هنوز تمرینی ثبت نشده است.</section>') +
+    "</div>";
+}
+render();
+
+window.addEventListener("pagehide", () => {
+  if (s.run?.since) {
+    s.run.elapsed += Date.now() - s.run.since;
+    s.run.since = 0;
+    save();
+  }
+});
