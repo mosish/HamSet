@@ -267,3 +267,5 @@ npm start
 </div>
 
 [ده حرکت HamSet](docs/motion/NEXT.md) · فریم آغاز با OpenAI Image Generation، مرجع سبک [RepDB](https://repdb.co)، ویدیو با Grok Imagine از طریق [هوشا](https://hoosha.ai). بازبینی ویدیوها در انتظار دریافت فایل است.
+
+[برنامهٔ پیشنهادی ده حرکت سری دوم و معیار بررسی هر حرکت](docs/motion/batch02/plan.md)
