@@ -638,3 +638,8 @@ main:has(.player) {
   background: #ffffff12;
   border: 1px solid #fff3;
 }
+.clip-panel { padding: .55rem .85rem; border: 1px solid #ff782d55; border-radius: 16px; margin-block: .4rem; }
+.clip-panel summary { cursor:pointer; font-weight:700; }
+.clip-panel small,.clip-panel label { display:block; margin-block:.55rem; }
+.clip-panel input { max-width:100%; }
+.clip-panel video[hidden] {display:none}

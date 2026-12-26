@@ -1,3 +1,62 @@
+// Store only user-selected clips on this device. Never persist signed media URLs.
+const tutorialNames = {
+  247: "پرس سرشانه دمبل نشسته",
+  881: "لت دست‌باز از جلو",
+  backSquat: "اسکوات هالتر از پشت",
+};
+function clipPanel(id) {
+  if (!Object.hasOwn(tutorialNames,id)) return "";
+  return `<details class="clip-panel" ontoggle="readClip(this,'${id}')">
+    <summary>ویدیو · ${tutorialNames[id]}</summary>
+    <video hidden muted controls playsinline loop preload="metadata" style="width:100%;max-height:50vh;border-radius:16px" onloadedmetadata="this.playbackRate=.75"></video>
+    <small role="status"></small>
+    <label>انتخاب ویدیو از گوشی<input type="file" accept="video/mp4" onchange="importClip(this,'${id}')"></label>
+    <small>نمونهٔ آزمایشی · تکرار خودکار با سرعت ۰٫۷۵</small></details>`;
+}
+function tutorialStore(id,file) {
+  return new Promise((resolve,reject)=>{
+    const req=indexedDB.open("hamset-clips",1);
+    req.onupgradeneeded=()=>req.result.createObjectStore("movies");
+    req.onerror=()=>reject(req.error);
+    req.onsuccess=()=>{
+      const conn=req.result;
+      const tx=conn.transaction("movies",file?"readwrite":"readonly");
+      const store=tx.objectStore("movies");
+      const op=file?store.put(file,String(id)):store.get(String(id));
+      tx.oncomplete=()=>{conn.close();resolve(op.result)};
+      tx.onabort=()=>{conn.close();reject(tx.error)};
+    };
+  });
+}
+async function readClip(panel,id){
+  const v=panel.querySelector("video"),msg=panel.querySelector("small");
+  v.pause();
+  if(!panel.open)return;
+  try{
+    const file=await tutorialStore(id);
+    if(!panel.isConnected||!panel.open)return;
+    if(!file){msg.textContent="فایل MP4 همین حرکت را یک بار انتخاب کن.";return}
+    const url=URL.createObjectURL(file);
+    v.onerror=()=>{URL.revokeObjectURL(url);msg.textContent="پخش این فایل ممکن نیست."};
+    v.onloadeddata=()=>URL.revokeObjectURL(url);
+    v.hidden=false;v.src=url;
+    msg.textContent="ذخیره‌شده روی این دستگاه";
+    if(!reduced.matches)v.play().catch(()=>{});
+  }catch{msg.textContent="دسترسی به حافظهٔ مرورگر ممکن نیست."}
+}
+async function importClip(input,id){
+  const file=input.files[0];if(!file)return;
+  const panel=input.closest("details"),msg=panel.querySelector("small");
+  const probe=document.createElement("video"),url=URL.createObjectURL(file);
+  try{
+    await new Promise((resolve,reject)=>{probe.onloadedmetadata=resolve;probe.onerror=reject;probe.src=url});
+    if(!probe.videoWidth)throw Error();
+    await tutorialStore(id,file);
+    await readClip(panel,id);
+  }catch{msg.textContent="ذخیره نشد. فایل و فضای خالی دستگاه را بررسی کن."}
+  finally{URL.revokeObjectURL(url);input.value=""}
+}
+
 const $ = (q) => document.querySelector(q),
   main = $("main"),
   dlg = $("dialog"),
@@ -388,7 +447,7 @@ function info(id) {
   let x = db[id];
   modal(
     x.title,
-    `${trainer(id)}<p class="cue">${patterns[id].cue}</p><img class="photo" id="demo" src="${x.images[0]}"><h3 dir="ltr">${x.name}</h3><p>${mus[x.m] || "کشش و آماده‌سازی"} · ${x.needs.map((k) => eq[k]).join("، ") || "وزن بدن"}</p>${btn("نمایش مرحله بعد", "flip(" + id + ")", "wide", "repeat-2")}<details><summary>راهنمای اجرا (English)</summary><ol dir="ltr">${x.instructions.map((t) => "<li>" + esc(t) + "</li>").join("")}</ol></details>`,
+    `${trainer(id)}${clipPanel(id)}<p class="cue">${patterns[id].cue}</p><img class="photo" id="demo" src="${x.images[0]}"><h3 dir="ltr">${x.name}</h3><p>${mus[x.m] || "کشش و آماده‌سازی"} · ${x.needs.map((k) => eq[k]).join("، ") || "وزن بدن"}</p>${btn("نمایش مرحله بعد", "flip(" + id + ")", "wide", "repeat-2")}<details><summary>راهنمای اجرا (English)</summary><ol dir="ltr">${x.instructions.map((t) => "<li>" + esc(t) + "</li>").join("")}</ol></details>`,
   );
 }
 function flip(id) {
@@ -554,6 +613,7 @@ function profile() {
   let p = s.p;
   main.innerHTML =
     '<section class="narrow panel form"><h1>پروفایل</h1>' +
+    Object.keys(tutorialNames).map(clipPanel).join("") +
     field("name", "نام", p.name, "text") +
     '<div class="fields">' +
     [
@@ -655,7 +715,7 @@ function player() {
     a = db[x.id],
     rest = r.resting,
     paused = !r.since;
-  main.innerHTML = `<section class="player center"><div class="between">${btn("", "leave()", "plain", "x")}<b>${n(r.i + 1)} از ${n(r.q.length)}</b><b id="elapsed" class="clock"></b></div><progress style="width:100%" value="${r.i}" max="${r.q.length}"></progress>${trainer(x.id)}<section class="panel console stack"><div><span class="tag">${rest ? "استراحت" : x.t + (x.j ? " · ست " + n(x.j) + " از " + n(r.sets) : "")}</span><h1>${rest ? "بعدی · " : ""}${a.title}</h1><small>${a.name}</small><p class="cue">${patterns[x.id].cue}</p></div>
+  main.innerHTML = `<section class="player center"><div class="between">${btn("", "leave()", "plain", "x")}<b>${n(r.i + 1)} از ${n(r.q.length)}</b><b id="elapsed" class="clock"></b></div><progress style="width:100%" value="${r.i}" max="${r.q.length}"></progress>${trainer(x.id)}${rest ? "" : clipPanel(x.id)}<section class="panel console stack"><div><span class="tag">${rest ? "استراحت" : x.t + (x.j ? " · ست " + n(x.j) + " از " + n(r.sets) : "")}</span><h1>${rest ? "بعدی · " : ""}${a.title}</h1><small>${a.name}</small><p class="cue">${patterns[x.id].cue}</p></div>
  ${rest || x.time ? '<div class="timer" id="counter"></div>' : '<div class="fields">' + field("reps", "تکرار واقعی", x.reps, "number", 1) + field("kg", "وزنه (کیلوگرم)", x.kg) + "</div>"}
  ${rest ? '<div class="row" style="justify-content:center">' + btn("۱۵+ ثانیه", "adjust(15)") + btn("۱۵− ثانیه", "adjust(-15)") + "</div>" : ""}
  <div class="row">${btn(paused ? "ادامه" : "توقف", "pause()", "", paused ? "play" : "pause")}${btn("راهنما", "info(" + x.id + ")", "plain", "circle-help")}${!rest ? btn("رد کردن", "advance(false)", "plain", "skip-forward") : ""}</div>
