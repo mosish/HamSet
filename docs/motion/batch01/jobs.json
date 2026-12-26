@@ -15,7 +15,7 @@
     "credits_charged": 12,
     "model": "grok-imagine",
     "prompt": "Medium grip barbell bench press, side three-quarter, start bar above chest arms extended. Lower bar to lower chest wrists over elbows then press up. Orange pecs and triceps. Exactly ONE complete smooth repetition. Full excursion by 1.5 seconds, return precisely to initial frame by 3s for seamless loop. Locked camera. Preserve exact matte grey faceless body, shorts, background, geometry, grip and solid orange regions anchored to same muscles throughout without flicker or color change. Silent, no music, no captions.",
-    "review": "held"
+    "review": "user-approved"
   },
   {
     "exercise": 682,
@@ -24,7 +24,7 @@
     "credits_charged": 12,
     "model": "grok-imagine",
     "prompt": "Standing dumbbell lateral raise front view arms down. Raise both arms out sideways to shoulder height then lower without swinging. Orange lateral delts. Exactly ONE complete smooth repetition. Full excursion by 1.5 seconds, return precisely to initial frame by 3s for seamless loop. Locked camera. Preserve exact matte grey faceless body, shorts, background, geometry, grip and solid orange regions anchored to same muscles throughout without flicker or color change. Silent, no music, no captions.",
-    "review": "held"
+    "review": "user-approved"
   },
   {
     "exercise": 174,
