@@ -358,6 +358,7 @@ function generate(p) {
 const completed = (d) => s.history.some((h) => h.date === key(d) && h.done);
 function go(i) {
   page = i;
+  if (i !== 6) planfitPicker = null;
   dismissPanel();
   render();
   scrollTo(0, 0);
@@ -399,11 +400,12 @@ function render() {
       [4, "تمرین‌ها", "dumbbell"],
       [1, "پیشرفت", "chart-no-axes-column"],
       [2, "پروفایل", "user-round"],
-    ].map(([id,label,icon]) => btn(label, "go(" + id + ")", (page === id || (id === 0 && page === 5)) ? "active" : "", icon)).join("")}</nav><div class="row">${btn("", "edit(0)", "plain", "settings")}<button id="theme" onclick="switchTheme()"></button></div></div>`;
+    ].map(([id,label,icon]) => btn(label, "go(" + id + ")", (page === id || (id === 0 && page === 5) || (id === 4 && page === 6)) ? "active" : "", icon)).join("")}</nav><div class="row">${btn("", "edit(0)", "plain", "settings")}<button id="theme" onclick="switchTheme()"></button></div></div>`;
   paintTheme();
   if (page === 1) return historyPage();
   if (page === 2) return profile();
   if (page === 4) return exerciseLibrary();
+  if (page === 6) return planfitLibrary();
   plan = s.plans[key(day)] || generate(settings(day));
   if (page === 5) return sessionDetails(plan);
   let p = plan,
@@ -438,25 +440,42 @@ function render() {
  </section></div>`;
 }
 function sessionDetails(p) {
-  const equipment = [...new Set(p.ids.flatMap(id => db[id].needs))];
+  const equipment = [...new Set(p.ids.flatMap(id => {
+    const item = planfitById.get(id);
+    return item ? [planfitGear[item.equipment ?? "unspecified"]] : db[id].needs.map(key => eq[key]);
+  }))];
   main.innerHTML = `<section class="narrow stack session-detail">
     <div class="between">${btn("برنامه", "go(0)", "plain", "arrow-right")}${btn("ویرایش جلسه", "edit(2)", "plain", "pencil")}</div>
     <section class="panel hero"><h1>${p.custom ? "تمرین اختصاصی" : p.home ? "تمرین خانه" : "تمرین باشگاه"}</h1>
       <p>${targets(p)}</p><div class="stats"><span>${n(p.min)} دقیقهٔ هدف</span><span>${n(p.ids.length)} حرکت اصلی</span><span>${levels[p.level]}</span></div></section>
-    <section class="panel"><h2>تجهیزات این جلسه</h2><div class="wrap">${equipment.map(id=>'<span class="tag">'+eq[id]+'</span>').join("") || "وزن بدن"}</div></section>
-    <section class="panel list"><h2>مراحل جلسه</h2>${sessionList(p)}</section>
+    <section class="panel"><h2>تجهیزات این جلسه</h2><div class="wrap">${equipment.map(label=>'<span class="tag">'+label+'</span>').join("") || "وزن بدن"}</div></section>
+    <section class="panel list"><h2>مراحل جلسه</h2>${btn("افزودن از Planfit", "openPlanfitPicker()", "wide", "plus")}${sessionList(p)}</section>
     <div class="session-start">${btn(s.run ? "ادامه تمرین" : "شروع تمرین", "startSession()", "primary wide", "play")}</div>
   </section>`;
 }
 function targets(p) {
-  return [...new Set(p.ids.map((id) => mus[db[id].m]))].join("، ");
+  return [...new Set(p.ids.map(exerciseCategory))].join("، ");
 }
 function selectDay(d) {
   day = d;
   render();
 }
+function exerciseCategory(id) {
+  const item = planfitById.get(id);
+  return item ? planfitParts[item.part] : mus[db[id].m] || "کشش و آماده‌سازی";
+}
+function exerciseTime(id) {
+  const part = planfitById.get(id)?.part;
+  return id === 551 || part === "cardio" || part === "sports" ? 30 : 0;
+}
+function exerciseAction(id) {
+  return `info(${typeof id === "number" ? id : "'" + id + "'"})`;
+}
 function row(id, sub, f, act = "") {
-  return `<div class="between exercise"><button class="plain" onclick="${f}"><img class="thumb" src="${db[id].thumbnail}" alt=""><span>${db[id].title}<small>${sub}</small></span></button>${act}</div>`;
+  const item = planfitById.get(id);
+  const title = item ? item.name : db[id].title;
+  const preview = item ? "" : `<img class="thumb" src="${db[id].thumbnail}" alt="">`;
+  return `<div class="between exercise"><button class="plain" onclick="${f}">${preview}<span><bdi>${esc(title)}</bdi><small>${sub}</small></span></button>${act}</div>`;
 }
 function sessionList(p) {
   const phase = (a, t, i) =>
@@ -480,10 +499,10 @@ function sessionList(p) {
           id,
           n(p.sets) +
             " ست × " +
-            (id === 551 ? "۳۰ ثانیه" : n(p.reps) + " تکرار") +
+            (exerciseTime(id) ? "۳۰ ثانیه" : n(p.reps) + " تکرار") +
             " · " +
-            mus[db[id].m],
-          "info(" + id + ")",
+            exerciseCategory(id),
+          exerciseAction(id),
           btn("", "swap(" + i + ")", "", "repeat-2"),
         ),
       )
@@ -520,6 +539,11 @@ function switchMotion(target, movie) {
 dlg.addEventListener("close",()=>dlg.querySelectorAll("video").forEach(v=>v.pause()));
 function info(id, guide=false) {
   if (page === 3 && s.run?.since) pause();
+  const external = planfitById.get(id);
+  if (external) {
+    modal(esc(external.name), `<p>${exerciseCategory(id)} · ${planfitGear[external.equipment ?? "unspecified"]}</p>${planfitLinks(external)}`);
+    return;
+  }
   const x=db[id];
   const instructions=x.instructions.map(t=>"<li>"+esc(t)+"</li>").join("");
   const copy=`<p class="cue">${patterns[id].cue}</p>
@@ -528,11 +552,14 @@ function info(id, guide=false) {
   modal(x.title,(guide?"":exerciseMedia(id))+copy);
 }
 function swap(i) {
-  let m = db[plan.ids[i]].m,
-    a = available(m, plan).filter((id) => !plan.ids.includes(id));
+  const id = plan.ids[i];
+  const item = planfitById.get(id);
+  const alternatives = item ? [] : available(db[id].m, plan).filter(candidate => !plan.ids.includes(candidate));
+  const controls = btn("انتخاب از Planfit", "openPlanfitPicker(" + i + ")", "wide", "plus") +
+    (plan.ids.length > 1 ? btn("حذف از جلسه", "removeSessionExercise(" + i + ")", "wide", "x") : "");
   modal(
-    "جایگزین برای " + mus[m],
-    a
+    "ویرایش حرکت",
+    controls + (item ? planfitLinks(item) : alternatives
       .map((id) =>
         row(
           id,
@@ -540,7 +567,7 @@ function swap(i) {
           "replaceAt(" + i + "," + id + ")",
         ),
       )
-      .join("") || "با این تجهیزات جایگزین دیگری برای این عضله پیدا نشد.",
+      .join("")),
   );
 }
 function replaceAt(i, id) {
@@ -549,6 +576,13 @@ function replaceAt(i, id) {
   save();
   dismissPanel();
   render();
+}
+function removeSessionExercise(index) {
+  if (plan.ids.length <= 1) return;
+  plan.ids.splice(index, 1);
+  s.plans[key(day)] = plan;
+  save();
+  go(5);
 }
 function edit(k, section = "all") {
   mode = k;
@@ -659,6 +693,7 @@ function applyEdit() {
     s.plans = {};
   } else {
     let p = generate({ ...draft, off: false });
+    if (mode === 2) p.ids.push(...draft.ids.filter(id => planfitById.has(id)));
     if (!p.ids.length)
       return ($("#err").textContent = "حرکت سازگار با این انتخاب پیدا نشد.");
     s.plans[key(day)] = p;
@@ -670,7 +705,7 @@ const field = (k, a, v = "", type = "number", min = 0) =>
   `<label>${a}<input id="${k}" type="${type}" value="${esc(v)}" min="${min}" step="any"></label>`;
 function exerciseLibrary() {
   main.innerHTML = `<section class="narrow stack">
-    <h1>کتابخانه تمرین</h1>
+    <div class="between"><h1>کتابخانه تمرین</h1>${btn("فهرست Planfit", "go(6)", "", "dumbbell")}</div>
     <div class="panel form">
       <label>جستجوی حرکت<input id="exercise-search" type="search" placeholder="نام فارسی یا انگلیسی" oninput="filterExercises()"></label>
       <div class="fields">
@@ -706,6 +741,126 @@ function filterExercises() {
   $("#exercise-results").innerHTML = matches.map(([id,exercise]) =>
     row(id, (mus[exercise.m] || "کشش و آماده‌سازی") + (Object.hasOwn(reviewedClips,id) ? " · ویدیو" : ""), "info(" + id + ")")
   ).join("") || "<p>حرکتی پیدا نشد. فیلترها را تغییر بده.</p>";
+}
+const planfitParts = {
+  back: "پشت", lower_back: "پایین کمر", core: "میان‌تنه",
+  chest: "سینه", shoulder: "سرشانه", leg: "پا",
+  triceps: "پشت بازو", biceps: "جلو بازو", forearm: "ساعد",
+  neck: "گردن", cardio: "هوازی", sports: "ورزشی",
+};
+const planfitGear = {
+  body: "وزن بدن", normal: "عمومی", machine: "دستگاه",
+  dumbbell: "دمبل", barbell: "هالتر", band: "کش",
+  kettlebell: "کتل‌بل", pull_up_bar: "میلهٔ بارفیکس", dips_bar: "پارالل",
+  foamroller: "فوم رولر", massageball: "توپ ماساژ", unspecified: "نامشخص",
+};
+const planfitById = new Map(planfit.map(item => ["planfit:" + item.slug, item]));
+let planfitPicker = null;
+function openPlanfitPicker(index = null) {
+  planfitPicker = {day, index};
+  go(6);
+}
+function closePlanfitPicker() {
+  const destination = planfitPicker ? 5 : 4;
+  planfitPicker = null;
+  go(destination);
+}
+function addPlanfitExercise(slug, button) {
+  const id = "planfit:" + slug;
+  if (!planfitById.has(id)) return;
+  const selection = planfitPicker;
+  const selectedDay = selection?.day ?? day;
+  const session = s.plans[key(selectedDay)] || generate(settings(selectedDay));
+  if (session.ids.includes(id) && !session.off) return;
+  if (session.off) session.ids = [];
+  if (selection?.index != null) session.ids[selection.index] = id;
+  else session.ids.push(id);
+  session.custom = true;
+  session.off = false;
+  s.plans[key(selectedDay)] = session;
+  save();
+  if (selection?.index != null) {
+    closePlanfitPicker();
+    return;
+  }
+  button.disabled = true;
+  button.textContent = "اضافه شد";
+  $("#planfit-selection").textContent = fa(selectedDay) + " · " + n(session.ids.length) + " حرکت در جلسه";
+}
+function planfitLinks(item) {
+  const url = "https://planfit.ai/en/exercise/" + encodeURIComponent(item.slug);
+  return `<div class="planfit-links">
+    <a href="${url}" target="_blank" rel="noopener noreferrer">انیمیشن در Planfit</a>
+    <a href="${url}#alternatives" target="_blank" rel="noopener noreferrer">جایگزین‌ها</a>
+  </div>`;
+}
+function planfitOptions(labels) {
+  return '<option value="">همه</option>' +
+    Object.entries(labels).map(([key,label]) => `<option value="${key}">${label}</option>`).join("");
+}
+function planfitLibrary() {
+  main.innerHTML = `<section class="narrow stack">
+    <div class="between"><h1>تمرین‌های Planfit</h1>${btn(planfitPicker ? "بازگشت به جلسه" : "کتابخانهٔ هم‌ست", "closePlanfitPicker()", "plain", "arrow-right")}</div>
+    <div class="panel form">
+      <small id="planfit-selection" role="status">${planfitPicker?.index != null ? "انتخاب حرکت جایگزین" : "افزودن به جلسهٔ " + fa(day)}</small>
+      ${btn("مشاهدهٔ جلسه", "openSelectedSession()", "", "list-checks")}
+      <label>جستجوی حرکت<input id="planfit-search" type="search" placeholder="نام انگلیسی حرکت" oninput="showPlanfitResults()"></label>
+      <div class="fields">
+        <label>دسته<select id="planfit-part" onchange="showPlanfitResults()">${planfitOptions(planfitParts)}</select></label>
+        <label>تجهیزات<select id="planfit-gear" onchange="showPlanfitResults()">${planfitOptions(planfitGear)}</select></label>
+      </div>
+    </div>
+    <section class="panel list">
+      <p class="muted" id="planfit-count" role="status"></p>
+      <div id="planfit-results"></div>
+      <div id="planfit-pages" class="between"></div>
+    </section>
+  </section>`;
+  showPlanfitResults();
+}
+function openSelectedSession() {
+  const selectedDay = planfitPicker?.day ?? day;
+  const session = s.plans[key(selectedDay)] || generate(settings(selectedDay));
+  if (session.off || !session.ids.length) {
+    $("#planfit-selection").textContent = "اول یک حرکت به جلسه اضافه کن.";
+    return;
+  }
+  day = selectedDay;
+  planfitPicker = null;
+  go(5);
+}
+function showPlanfitResults(index = 0) {
+  const pageSize = 30;
+  const query = $("#planfit-search").value.trim().toLowerCase();
+  const part = $("#planfit-part").value;
+  const gearType = $("#planfit-gear").value;
+  const matches = planfit.filter(item =>
+    item.name.toLowerCase().includes(query) &&
+    (!part || item.part === part) &&
+    (!gearType || (item.equipment ?? "unspecified") === gearType)
+  );
+  const first = index * pageSize;
+  const end = Math.min(first + pageSize, matches.length);
+  $("#planfit-count").textContent = n(matches.length) + " حرکت";
+  $("#planfit-results").innerHTML = matches.slice(first,end).map(item => {
+    const selected = s.plans[key(planfitPicker?.day ?? day)];
+    const included = !selected?.off && selected?.ids.includes("planfit:" + item.slug);
+    return `<div class="planfit-result">
+      <span><strong dir="auto">${esc(item.name)}</strong><small>${planfitParts[item.part]} · ${planfitGear[item.equipment ?? "unspecified"]}</small></span>
+      <div class="stack">
+        ${planfitLinks(item)}
+        <button type="button" class="plain" onclick="addPlanfitExercise(this.dataset.slug,this)" data-slug="${esc(item.slug)}" ${included ? "disabled" : ""}>${included ? "در جلسه" : planfitPicker?.index != null ? "جایگزین کن" : "افزودن"}</button>
+      </div>
+    </div>`;
+  }).join("") || "<p>حرکتی پیدا نشد.</p>";
+  $("#planfit-pages").innerHTML = matches.length > pageSize ?
+    `${index ? btn("قبلی", "changePlanfitPage(" + (index - 1) + ")") : "<span></span>"}
+      <small>${n(first + 1)} تا ${n(end)}</small>
+      ${end < matches.length ? btn("بعدی", "changePlanfitPage(" + (index + 1) + ")") : "<span></span>"}` : "";
+}
+function changePlanfitPage(index) {
+  showPlanfitResults(index);
+  $("#planfit-count").scrollIntoView({block:"start"});
 }
 function profile() {
   const p = s.p;
@@ -771,7 +926,7 @@ function beginNow() {
         id,
         t: "تمرین",
         j,
-        time: id === 551 ? 30 : 0,
+        time: exerciseTime(id),
         reps: p.reps,
         kg:
           s.history
@@ -813,13 +968,14 @@ function player() {
   $("header").hidden = true;
   let r = s.run,
     x = r.q[r.i],
-    a = db[x.id],
+    external = planfitById.get(x.id),
+    title = external ? external.name : db[x.id].title,
     rest = r.resting,
     paused = !r.since;
-  main.innerHTML = `<section class="player center"><div class="between">${btn("", "leave()", "plain", "x")}<b>${n(r.i + 1)} از ${n(r.q.length)}</b><b id="elapsed" class="clock"></b></div><progress style="width:100%" value="${r.i}" max="${r.q.length}"></progress>${rest ? trainer(x.id) : exerciseMedia(x.id)}<section class="panel console stack"><div><span class="tag">${rest ? "استراحت" : x.t + (x.j ? " · ست " + n(x.j) + " از " + n(r.sets) : "")}</span><h1>${rest ? "بعدی · " : ""}${esc(a.title)}</h1><p class="cue">${patterns[x.id].cue}</p></div>
+  main.innerHTML = `<section class="player center"><div class="between">${btn("", "leave()", "plain", "x")}<b>${n(r.i + 1)} از ${n(r.q.length)}</b><b id="elapsed" class="clock"></b></div><progress style="width:100%" value="${r.i}" max="${r.q.length}"></progress>${external ? "" : rest ? trainer(x.id) : exerciseMedia(x.id)}<section class="panel console stack"><div><span class="tag">${rest ? "استراحت" : x.t + (x.j ? " · ست " + n(x.j) + " از " + n(r.sets) : "")}</span><h1>${rest ? "بعدی · " : ""}${esc(title)}</h1>${external ? planfitLinks(external) : `<p class="cue">${patterns[x.id].cue}</p>`}</div>
  ${rest || x.time ? '<div class="timer" id="counter"></div>' : '<div class="fields">' + field("reps", "تکرار واقعی", x.reps, "number", 1) + field("kg", "وزنه (کیلوگرم)", x.kg) + "</div>"}
  ${rest ? '<div class="row" style="justify-content:center">' + btn("۱۵+ ثانیه", "adjust(15)") + btn("۱۵− ثانیه", "adjust(-15)") + "</div>" : ""}
- <div class="row">${btn(paused ? "ادامه" : "توقف", "pause()", "", paused ? "play" : "pause")}${btn("راهنما", "info(" + x.id + ",true)", "plain", "circle-help")}${!rest ? btn("رد کردن", "advance(false)", "plain", "skip-forward") : ""}</div>
+ <div class="row">${btn(paused ? "ادامه" : "توقف", "pause()", "", paused ? "play" : "pause")}${btn("راهنما", exerciseAction(x.id).replace(/\)$/, ",true)"), "plain", "circle-help")}${!rest ? btn("رد کردن", "advance(false)", "plain", "skip-forward") : ""}</div>
  ${paused ? "<small>تمرین متوقف شده</small>" : btn(rest ? "پایان استراحت" : x.j ? "ثبت ست" : "حرکت بعدی", "advance(true)", "primary", "check")}</section></section>`;
   if ($("#reps")) {
     $("#reps").step = "1";
@@ -934,7 +1090,7 @@ function report(h) {
       .map(
         (x) =>
           '<div class="between exercise">' +
-          db[x.id].title +
+          esc(planfitById.get(x.id)?.name ?? db[x.id]?.title ?? "حرکت") +
           "<small>" +
           (x.time
             ? n(x.actual) + " ثانیه"
