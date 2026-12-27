@@ -522,9 +522,9 @@ function info(id, guide=false) {
   if (page === 3 && s.run?.since) pause();
   const x=db[id];
   const instructions=x.instructions.map(t=>"<li>"+esc(t)+"</li>").join("");
-  const copy=`<p class="cue">${patterns[id].cue}</p><h3 dir="ltr">${x.name}</h3>
+  const copy=`<p class="cue">${patterns[id].cue}</p>${guide ? "" : `<h3 dir="ltr">${esc(x.name)}</h3>`}
     <p>${mus[x.m] || "کشش و آماده‌سازی"} · ${x.needs.map(k=>eq[k]).join("، ") || "وزن بدن"}</p>
-    <details ${guide?"open":""}><summary>راهنمای اجرا (English)</summary><ol dir="ltr">${instructions}</ol></details>`;
+    <details ${guide?"open":""}><summary>راهنمای اجرا</summary><ol dir="rtl">${instructions}</ol></details>`;
   modal(x.title,(guide?"":exerciseMedia(id))+copy);
 }
 function swap(i) {

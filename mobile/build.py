@@ -8,6 +8,11 @@ movies={p.stem:uri(p,'video/mp4') for p in sorted(Path('media').glob('*.mp4'))}
 icons={i:Path('node_modules/lucide-static/icons/'+i+'.svg').read_text() for i in 'calendar-days history settings user-round plus chevron-left chevron-right dumbbell clock-3 chart-no-axes-column play pencil repeat-2 target flame snowflake x check pause skip-forward arrow-right circle-help sliders-horizontal list-checks timer trophy house sun moon'.split()}
 data=json.load(open('db.json'))
 del data["378"]
+instructions_fa = json.loads(Path("instructions.fa.json").read_text())
+if instructions_fa.keys() != data.keys() or not all(instructions_fa.values()):
+    raise ValueError("Persian instructions must cover all active exercises")
+for exercise_id, exercise in data.items():
+    exercise["instructions"] = instructions_fa[exercise_id]
 for i,x in data.items():x['images']=[uri(f'media/{i}-{j}.jpg') for j in range(2)]
 for i,x in data.items():x["thumbnail"]=uri(f"media/thumbs/{i}.webp","image/webp")
 css=Path('style.css').read_text().replace('hero.jpg',uri('hero.jpg'))
