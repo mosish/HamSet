@@ -449,7 +449,7 @@ function sessionDetails(p) {
     <section class="panel hero"><h1>${p.custom ? "تمرین اختصاصی" : p.home ? "تمرین خانه" : "تمرین باشگاه"}</h1>
       <p>${targets(p)}</p><div class="stats"><span>${n(p.min)} دقیقهٔ هدف</span><span>${n(p.ids.length)} حرکت اصلی</span><span>${levels[p.level]}</span></div></section>
     <section class="panel"><h2>تجهیزات این جلسه</h2><div class="wrap">${equipment.map(label=>'<span class="tag">'+label+'</span>').join("") || "وزن بدن"}</div></section>
-    <section class="panel list"><h2>مراحل جلسه</h2>${btn("افزودن از Planfit", "openPlanfitPicker()", "wide", "plus")}${sessionList(p)}</section>
+    <section class="panel list"><h2>مراحل جلسه</h2>${btn("افزودن حرکت", "openPlanfitPicker()", "wide", "plus")}${sessionList(p)}</section>
     <div class="session-start">${btn(s.run ? "ادامه تمرین" : "شروع تمرین", "startSession()", "primary wide", "play")}</div>
   </section>`;
 }
@@ -511,7 +511,19 @@ function sessionList(p) {
   );
 }
 function exerciseMedia(id) {
-  if (!Object.hasOwn(reviewedClips,id)) return trainer(id) + clipPanel(id);
+  const linked = planfitById.get("planfit:" + nativePlanfit[id]);
+  const hasHamSetVideo = Object.hasOwn(reviewedClips,id);
+  if (!hasHamSetVideo && !linked?.video) return trainer(id) + clipPanel(id);
+  if (!hasHamSetVideo) {
+    return `<section class="motionDeck">
+      <div class="motionTabs">
+        <button aria-pressed="true" onclick="switchMotion(this,false)">مدل ۳۶۰°</button>
+        <button aria-pressed="false" onclick="switchMotion(this,true)">ویدیوی Planfit</button>
+      </div>
+      ${trainer(id)}
+      ${planfitVideo(linked,false,true)}
+    </section>`;
+  }
   return `<section class="motionDeck">
     <div class="motionTabs">
       <button aria-pressed="true" onclick="switchMotion(this,false)">مدل ۳۶۰°</button>
@@ -529,7 +541,7 @@ function switchMotion(target, movie) {
   video.hidden=!movie;
   deck.querySelectorAll(".motionTabs button").forEach((b,i)=>b.setAttribute("aria-pressed",String(Boolean(i)===movie)));
   if(movie){
-    video.defaultPlaybackRate=video.playbackRate=.75;
+    video.defaultPlaybackRate = video.playbackRate = video.classList.contains("planfit-video") ? 1 : .75;
     video.play().catch(()=>{});
   } else {
     video.pause();
@@ -555,13 +567,14 @@ function info(id, guide=false) {
   const copy = `<p class="cue">${patterns[id].cue}</p>
     <p>${mus[x.m] || "کشش و آماده‌سازی"} · ${x.needs.map(k=>eq[k]).join("، ") || "وزن بدن"}</p>
     <details ${guide ? "open" : ""}><summary>راهنمای اجرا</summary>${instructionList(x.instructions)}</details>`;
-  modal(x.title, (guide ? "" : exerciseMedia(id)) + copy);
+  const linked = planfitById.get("planfit:" + nativePlanfit[id]);
+  modal(x.title, (guide ? "" : exerciseMedia(id)) + copy + (linked ? planfitLinks(linked) : ""));
 }
 function swap(i) {
   const id = plan.ids[i];
   const item = planfitById.get(id);
   const alternatives = item ? [] : available(db[id].m, plan).filter(candidate => !plan.ids.includes(candidate));
-  const controls = btn("انتخاب از Planfit", "openPlanfitPicker(" + i + ")", "wide", "plus") +
+  const controls = btn("انتخاب از کتابخانه", "openPlanfitPicker(" + i + ")", "wide", "plus") +
     (plan.ids.length > 1 ? btn("حذف از جلسه", "removeSessionExercise(" + i + ")", "wide", "x") : "");
   modal(
     "ویرایش حرکت",
@@ -709,45 +722,10 @@ function applyEdit() {
 }
 const field = (k, a, v = "", type = "number", min = 0) =>
   `<label>${a}<input id="${k}" type="${type}" value="${esc(v)}" min="${min}" step="any"></label>`;
-function exerciseLibrary() {
-  main.innerHTML = `<section class="narrow stack">
-    <div class="between"><h1>کتابخانه تمرین</h1>${btn("فهرست Planfit", "go(6)", "", "dumbbell")}</div>
-    <div class="panel form">
-      <label>جستجوی حرکت<input id="exercise-search" type="search" placeholder="نام فارسی یا انگلیسی" oninput="filterExercises()"></label>
-      <div class="fields">
-        <label>عضله<select id="exercise-muscle" onchange="filterExercises()">
-          <option value="">همه</option>${mus.map((label,i)=>`<option value="${i}">${label}</option>`).join("")}
-          <option value="mobility">کشش و آماده‌سازی</option>
-        </select></label>
-        <label>تجهیزات<select id="exercise-gear" onchange="filterExercises()">
-          <option value="">همه</option><option value="bodyweight">وزن بدن</option>
-          ${eq.map((label,i)=>`<option value="${i}">${label}</option>`).join("")}
-        </select></label>
-      </div>
-      <label class="inline-check"><input id="exercise-video" type="checkbox" onchange="filterExercises()"> فقط حرکت‌های دارای ویدیو</label>
-    </div>
-    <section class="panel list"><p class="muted" id="exercise-count" role="status"></p><div id="exercise-results"></div></section>
-  </section>`;
-  filterExercises();
-}
 const normalizeExerciseName = value => value.toLowerCase()
   .replace(/ي/g, "ی").replace(/ك/g, "ک").replace(/‌/g, " ").trim();
-function filterExercises() {
-  const query = normalizeExerciseName($("#exercise-search").value);
-  const muscle = $("#exercise-muscle").value;
-  const equipment = $("#exercise-gear").value;
-  const videoOnly = $("#exercise-video").checked;
-  const matches = Object.entries(db).filter(([id, exercise]) =>
-    patterns[id] &&
-    normalizeExerciseName(exercise.title + " " + exercise.name).includes(query) &&
-    (!muscle || (muscle === "mobility" ? !mus[exercise.m] : exercise.m === Number(muscle))) &&
-    (!equipment || (equipment === "bodyweight" ? !exercise.needs.length : exercise.needs.includes(Number(equipment)))) &&
-    (!videoOnly || Object.hasOwn(reviewedClips,id))
-  );
-  $("#exercise-count").textContent = n(matches.length) + " حرکت";
-  $("#exercise-results").innerHTML = matches.map(([id,exercise]) =>
-    row(id, (mus[exercise.m] || "کشش و آماده‌سازی") + (Object.hasOwn(reviewedClips,id) ? " · ویدیو" : ""), "info(" + id + ")")
-  ).join("") || "<p>حرکتی پیدا نشد. فیلترها را تغییر بده.</p>";
+function exerciseLibrary() {
+  planfitLibrary();
 }
 const planfitParts = {
   back: "پشت", lower_back: "پایین کمر", core: "میان‌تنه",
@@ -762,6 +740,74 @@ const planfitGear = {
   foamroller: "فوم رولر", massageball: "توپ ماساژ", unspecified: "نامشخص",
 };
 const planfitById = new Map(planfit.map(item => ["planfit:" + item.slug, item]));
+
+// Equivalent movements share the original HamSet entry. Old session IDs still resolve.
+const nativePlanfit = {
+  "45": "bench-press",
+  "54": "incline-bench-press",
+  "86": "dumbbell-row",
+  "96": "squat",
+  "97": "walking-lunge",
+  "174": "close-grip-bench-press",
+  "179": "close-grip-lat-pulldown",
+  "192": "crunch",
+  "201": "decline-dumbbell-bench-press",
+  "225": "dumbbell-bench-press",
+  "227": "dumbbell-bicep-curl",
+  "230": "dumbbell-fly",
+  "238": "one-arm-dumbbell-shoulder-press",
+  "247": "dumbbell-shoulder-press",
+  "250": "dumbbell-squat",
+  "254": "dynamic-back-stretch",
+  "255": "dynamic-chest-stretch",
+  "305": "glute-kick-back",
+  "306": "goblet-squat",
+  "316": "lying-hamstring-stretch",
+  "349": "incline-dumbbell-fly",
+  "424": "leg-press",
+  "460": "leg-curl",
+  "468": "chest-press-machine",
+  "472": "triceps-extension-machine",
+  "551": "plank",
+  "580": "push-up",
+  "641": "seated-cable-row",
+  "659": "seated-leg-curl",
+  "676": "cross-body-shoulder-stretch",
+  "682": "dumbbell-lateral-raise",
+  "704": "sit-up",
+  "716": "smith-machine-bench-press",
+  "718": "smith-machine-calf-raise",
+  "729": "smith-machine-squat",
+  "776": "overhead-dumbbell-triceps-extension",
+  "785": "standing-lateral-stretch",
+  "820": "superman",
+  "847": "cable-tricep-pushdown",
+  "857": "underhand-cable-lat-pulldown",
+  "872": "weighted-crunch",
+  "881": "lat-pulldown"
+};
+const nativeByPlanfit = new Map(
+  Object.entries(nativePlanfit).map(([id,slug]) => ["planfit:" + slug, Number(id)]),
+);
+const sameExerciseId = id => nativeByPlanfit.get(id) ?? id;
+const nativePart = ["chest","shoulder","triceps","core","back","biceps","leg","leg","leg","leg"];
+const nativeGearAliases = {
+  bodyweight:"body", dumbbell:"dumbbell", barbell:"barbell", cable:"cable",
+  machine:"machine", bands:"band", kettlebells:"kettlebell", "e-z curl bar":"barbell",
+};
+const exerciseCatalog = [
+  ...Object.entries(db).filter(([id]) => patterns[id]).map(([id,item]) => {
+    const linked = planfitById.get("planfit:" + nativePlanfit[id]);
+    return {
+      id:Number(id), name:item.name, title:item.title, linked,
+      part:nativePart[item.m] || "mobility",
+      equipment:nativeGearAliases[item.equipment] || (item.needs.length ? "unspecified" : "body"),
+      video: Object.hasOwn(reviewedClips,id) || Boolean(linked?.video),
+    };
+  }),
+  ...[...planfitById].filter(([id]) => !nativeByPlanfit.has(id))
+    .map(([id,item]) => ({...item,id,linked:item})),
+];
 let planfitPicker = null;
 function openPlanfitPicker(index = null) {
   planfitPicker = {day, index};
@@ -772,13 +818,13 @@ function closePlanfitPicker() {
   planfitPicker = null;
   go(destination);
 }
-function addPlanfitExercise(slug, button) {
-  const id = "planfit:" + slug;
-  if (!planfitById.has(id)) return;
+function addCatalogExercise(rawId, button) {
+  const id = rawId.startsWith("planfit:") ? rawId : Number(rawId);
+  if (!exerciseCatalog.some(item => item.id === id)) return;
   const selection = planfitPicker;
   const selectedDay = selection?.day ?? day;
   const session = s.plans[key(selectedDay)] || generate(settings(selectedDay));
-  if (session.ids.includes(id) && !session.off) return;
+  if (session.ids.some(candidate => sameExerciseId(candidate) === id) && !session.off) return;
   if (session.off) session.ids = [];
   if (selection?.index != null) session.ids[selection.index] = id;
   else session.ids.push(id);
@@ -794,10 +840,10 @@ function addPlanfitExercise(slug, button) {
   button.textContent = "اضافه شد";
   $("#planfit-selection").textContent = fa(selectedDay) + " · " + n(session.ids.length) + " حرکت در جلسه";
 }
-function planfitVideo(item, autoplay = false) {
+function planfitVideo(item, autoplay = false, hidden = false) {
   if (!item.video) return "";
   return `<video class="planfit-video" src="${esc(item.video)}" aria-label="انیمیشن ${esc(item.title)}"
-    controls muted playsinline loop preload="none" ${autoplay ? "autoplay" : ""}></video>`;
+    controls muted playsinline loop preload="none" ${autoplay ? "autoplay" : ""} ${hidden ? "hidden" : ""}></video>`;
 }
 function planfitLinks(item) {
   const url = "https://planfit.ai/en/exercise/" + encodeURIComponent(item.slug);
@@ -812,15 +858,17 @@ function planfitOptions(labels) {
 }
 function planfitLibrary() {
   main.innerHTML = `<section class="narrow stack">
-    <div class="between"><h1>تمرین‌های Planfit</h1>${btn(planfitPicker ? "بازگشت به جلسه" : "کتابخانهٔ هم‌ست", "closePlanfitPicker()", "plain", "arrow-right")}</div>
+    <div class="between"><h1>کتابخانه تمرین</h1>${planfitPicker ? btn("بازگشت به جلسه", "closePlanfitPicker()", "plain", "arrow-right") : ""}</div>
     <div class="panel form">
       <small id="planfit-selection" role="status">${planfitPicker?.index != null ? "انتخاب حرکت جایگزین" : "افزودن به جلسهٔ " + fa(day)}</small>
       ${btn("مشاهدهٔ جلسه", "openSelectedSession()", "", "list-checks")}
       <label>جستجوی حرکت<input id="planfit-search" type="search" placeholder="نام فارسی یا انگلیسی حرکت" oninput="showPlanfitResults()"></label>
       <div class="fields">
-        <label>دسته<select id="planfit-part" onchange="showPlanfitResults()">${planfitOptions(planfitParts)}</select></label>
-        <label>تجهیزات<select id="planfit-gear" onchange="showPlanfitResults()">${planfitOptions(planfitGear)}</select></label>
+        <label>دسته<select id="planfit-part" onchange="showPlanfitResults()">${planfitOptions({...planfitParts,mobility:"کشش و آماده‌سازی"})}</select></label>
+        <label>تجهیزات<select id="planfit-gear" onchange="showPlanfitResults()">${planfitOptions({...planfitGear,cable:"سیم‌کش"})}</select></label>
       </div>
+      <label class="inline-check"><input id="show-external-links" type="checkbox" onchange="showPlanfitResults()"> نمایش حرکت‌های بیشتر با لینک منبع</label>
+      <label class="inline-check"><input id="exercise-video" type="checkbox" onchange="showPlanfitResults()"> فقط حرکت‌های دارای ویدیو</label>
     </div>
     <section class="panel list">
       <p class="muted" id="planfit-count" role="status"></p>
@@ -846,24 +894,29 @@ function showPlanfitResults(index = 0) {
   const query = normalizeExerciseName($("#planfit-search").value);
   const part = $("#planfit-part").value;
   const gearType = $("#planfit-gear").value;
-  const matches = planfit.filter(item =>
-    [item.title, item.name].some(name => normalizeExerciseName(name).includes(query)) &&
+  const showLinks = $("#show-external-links").checked;
+  const videoOnly = $("#exercise-video").checked;
+  const matches = exerciseCatalog.filter(item =>
+    (typeof item.id === "number" || item.video || showLinks) &&
+    (!videoOnly || item.video) &&
+    [item.title, item.name, item.linked?.name, item.linked?.title].some(name => name && normalizeExerciseName(name).includes(query)) &&
     (!part || item.part === part) &&
     (!gearType || (item.equipment ?? "unspecified") === gearType)
   );
   const first = index * pageSize;
   const end = Math.min(first + pageSize, matches.length);
   $("#planfit-count").textContent = n(matches.length) + " حرکت";
+  const selectedDay = planfitPicker?.day ?? day;
+  const selected = s.plans[key(selectedDay)] || generate(settings(selectedDay));
   $("#planfit-results").innerHTML = matches.slice(first,end).map(item => {
-    const selected = s.plans[key(planfitPicker?.day ?? day)];
-    const included = !selected?.off && selected?.ids.includes("planfit:" + item.slug);
+    const included = !selected?.off && selected?.ids.some(id => sameExerciseId(id) === item.id);
     return `<div class="planfit-result">
-      <button type="button" class="plain planfit-guide-button" onclick="info('planfit:' + this.dataset.slug)" data-slug="${esc(item.slug)}">
-        <span><strong dir="auto">${esc(item.title)}</strong><small>${planfitParts[item.part]} · ${planfitGear[item.equipment ?? "unspecified"]}${item.video ? " · انیمیشن" : ""}</small></span>
+      <button type="button" class="plain planfit-guide-button" onclick="info(this.dataset.id.startsWith('planfit:') ? this.dataset.id : Number(this.dataset.id))" data-id="${esc(item.id)}">
+        <span><strong dir="auto">${esc(item.title)}</strong><small>${planfitParts[item.part] || "کشش و آماده‌سازی"} · ${planfitGear[item.equipment] || (item.equipment === "cable" ? "سیم‌کش" : "نامشخص")}${item.video ? " · انیمیشن" : ""}</small></span>
       </button>
       <div class="stack">
-        ${planfitLinks(item)}
-        <button type="button" class="plain" onclick="addPlanfitExercise(this.dataset.slug,this)" data-slug="${esc(item.slug)}" ${included ? "disabled" : ""}>${included ? "در جلسه" : planfitPicker?.index != null ? "جایگزین کن" : "افزودن"}</button>
+        ${item.linked ? planfitLinks(item.linked) : ""}
+        <button type="button" class="plain" onclick="addCatalogExercise(this.dataset.id,this)" data-id="${esc(item.id)}" ${included ? "disabled" : ""}>${included ? "در جلسه" : planfitPicker?.index != null ? "جایگزین کن" : "افزودن"}</button>
       </div>
     </div>`;
   }).join("") || "<p>حرکتی پیدا نشد.</p>";
