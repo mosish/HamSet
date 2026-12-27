@@ -17,7 +17,18 @@ if planfit_instructions.keys() != planfit_fa.keys() or any(
     for steps in planfit_instructions.values()
 ):
     raise ValueError("Persian instructions must cover all Planfit exercises")
+planfit_videos = json.loads(Path("planfit.videos.json").read_text())
+if (not planfit_videos.keys() <= planfit_fa.keys() or
+    not all(re.fullmatch(r"[0-9]+", video_id) for video_id in planfit_videos.values()) or
+    len(set(planfit_videos.values())) != len(planfit_videos)):
+    raise ValueError("Invalid Planfit video mapping")
 for item in planfit:
+    if item["slug"] in planfit_videos:
+        video_id = planfit_videos[item["slug"]]
+        video_path = f"media/planfit/{video_id}.mp4"
+        if not Path(video_path).is_file():
+            raise ValueError(f"Missing Planfit animation: {video_path}")
+        item["video"] = video_path
     item["title"] = planfit_fa[item["slug"]]
     item["instructions"] = planfit_instructions[item["slug"]]
 data=json.load(open('db.json'))

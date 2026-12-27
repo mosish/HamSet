@@ -546,6 +546,7 @@ function info(id, guide=false) {
   const external = planfitById.get(id);
   if (external) {
     modal(esc(external.title), `<p>${exerciseCategory(id)} · ${planfitGear[external.equipment ?? "unspecified"]}</p>
+      ${guide ? "" : planfitVideo(external)}
       <h3>راهنمای اجرا</h3>${instructionList(external.instructions)}
       ${planfitLinks(external)}`);
     return;
@@ -793,6 +794,11 @@ function addPlanfitExercise(slug, button) {
   button.textContent = "اضافه شد";
   $("#planfit-selection").textContent = fa(selectedDay) + " · " + n(session.ids.length) + " حرکت در جلسه";
 }
+function planfitVideo(item, autoplay = false) {
+  if (!item.video) return "";
+  return `<video class="planfit-video" src="${esc(item.video)}" aria-label="انیمیشن ${esc(item.title)}"
+    controls muted playsinline loop preload="none" ${autoplay ? "autoplay" : ""}></video>`;
+}
 function planfitLinks(item) {
   const url = "https://planfit.ai/en/exercise/" + encodeURIComponent(item.slug);
   return `<div class="planfit-links">
@@ -853,7 +859,7 @@ function showPlanfitResults(index = 0) {
     const included = !selected?.off && selected?.ids.includes("planfit:" + item.slug);
     return `<div class="planfit-result">
       <button type="button" class="plain planfit-guide-button" onclick="info('planfit:' + this.dataset.slug)" data-slug="${esc(item.slug)}">
-        <span><strong dir="auto">${esc(item.title)}</strong><small>${planfitParts[item.part]} · ${planfitGear[item.equipment ?? "unspecified"]}</small></span>
+        <span><strong dir="auto">${esc(item.title)}</strong><small>${planfitParts[item.part]} · ${planfitGear[item.equipment ?? "unspecified"]}${item.video ? " · انیمیشن" : ""}</small></span>
       </button>
       <div class="stack">
         ${planfitLinks(item)}
@@ -980,7 +986,7 @@ function player() {
     title = external ? external.title : db[x.id].title,
     rest = r.resting,
     paused = !r.since;
-  main.innerHTML = `<section class="player center"><div class="between">${btn("", "leave()", "plain", "x")}<b>${n(r.i + 1)} از ${n(r.q.length)}</b><b id="elapsed" class="clock"></b></div><progress style="width:100%" value="${r.i}" max="${r.q.length}"></progress>${external ? "" : rest ? trainer(x.id) : exerciseMedia(x.id)}<section class="panel console stack"><div><span class="tag">${rest ? "استراحت" : x.t + (x.j ? " · ست " + n(x.j) + " از " + n(r.sets) : "")}</span><h1>${rest ? "بعدی · " : ""}${esc(title)}</h1>${external ? planfitLinks(external) : `<p class="cue">${patterns[x.id].cue}</p>`}</div>
+  main.innerHTML = `<section class="player center"><div class="between">${btn("", "leave()", "plain", "x")}<b>${n(r.i + 1)} از ${n(r.q.length)}</b><b id="elapsed" class="clock"></b></div><progress style="width:100%" value="${r.i}" max="${r.q.length}"></progress>${external ? (rest ? "" : planfitVideo(external, !paused)) : rest ? trainer(x.id) : exerciseMedia(x.id)}<section class="panel console stack"><div><span class="tag">${rest ? "استراحت" : x.t + (x.j ? " · ست " + n(x.j) + " از " + n(r.sets) : "")}</span><h1>${rest ? "بعدی · " : ""}${esc(title)}</h1>${external ? planfitLinks(external) : `<p class="cue">${patterns[x.id].cue}</p>`}</div>
  ${rest || x.time ? '<div class="timer" id="counter"></div>' : '<div class="fields">' + field("reps", "تکرار واقعی", x.reps, "number", 1) + field("kg", "وزنه (کیلوگرم)", x.kg) + "</div>"}
  ${rest ? '<div class="row" style="justify-content:center">' + btn("۱۵+ ثانیه", "adjust(15)") + btn("۱۵− ثانیه", "adjust(-15)") + "</div>" : ""}
  <div class="row">${btn(paused ? "ادامه" : "توقف", "pause()", "", paused ? "play" : "pause")}${btn("راهنما", exerciseAction(x.id).replace(/\)$/, ",true)"), "plain", "circle-help")}${!rest ? btn("رد کردن", "advance(false)", "plain", "skip-forward") : ""}</div>

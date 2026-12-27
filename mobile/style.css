@@ -725,3 +725,12 @@ main:has(.player) {
 .instruction-steps li + li {
   margin-block-start: .55rem;
 }
+.planfit-video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: 36svh;
+  object-fit: contain;
+  background: #1d1d1d;
+  border-radius: 18px;
+}
