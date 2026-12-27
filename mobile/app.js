@@ -399,12 +399,13 @@ function render() {
       [4, "تمرین‌ها", "dumbbell"],
       [1, "پیشرفت", "chart-no-axes-column"],
       [2, "پروفایل", "user-round"],
-    ].map(([id,label,icon]) => btn(label, "go(" + id + ")", page === id ? "active" : "", icon)).join("")}</nav><div class="row">${btn("", "edit(0)", "plain", "settings")}<button id="theme" onclick="switchTheme()"></button></div></div>`;
+    ].map(([id,label,icon]) => btn(label, "go(" + id + ")", (page === id || (id === 0 && page === 5)) ? "active" : "", icon)).join("")}</nav><div class="row">${btn("", "edit(0)", "plain", "settings")}<button id="theme" onclick="switchTheme()"></button></div></div>`;
   paintTheme();
   if (page === 1) return historyPage();
   if (page === 2) return profile();
   if (page === 4) return exerciseLibrary();
   plan = s.plans[key(day)] || generate(settings(day));
+  if (page === 5) return sessionDetails(plan);
   let p = plan,
     start = day - dow(day),
     week = days.map((a, i) => start + i),
@@ -428,11 +429,24 @@ function render() {
          .map(([i, t]) => "<span>" + ic(i) + t + "</span>")
          .join("")
  }</div>
- <div class="row">${p.off ? btn("ساخت تمرین", "edit(1)", "primary", "plus") : p.ids.length ? btn(completed(day) ? "تمرین دوباره" : "شروع تمرین", "startSession()", "primary", "play") : btn("تنظیمات تمرین", "edit(0)", "primary")}${!p.off ? btn("", "edit(2)", "", "pencil") : ""}</div></section>
+ <div class="row">${p.off ? btn("ساخت تمرین", "edit(1)", "primary", "plus") : p.ids.length ? btn("جزئیات جلسه", "go(5)", "primary", "play") : btn("تنظیمات تمرین", "edit(0)", "primary")}${!p.off ? btn("", "edit(2)", "", "pencil") : ""}</div></section>
  <section class="panel"><div class="between"><h2 class="row">${ic("target")} هدف هفتگی</h2><b class="accent">${n(done)} از ${n(total)} جلسه</b></div><div class="bars">${s.p.days.map((_, i) => '<i class="' + (i < done ? "fill" : "") + '"></i>').join("")}</div><div class="between"><small>${n(Math.min(100, Math.round((done / total) * 100)))}٪ تکمیل شده</small>${btn("تاریخچه", "go(1)", "plain", "history")}</div></section>
  ${day ? btn("برگشت به امروز", "selectDay(0)") : ""}
- </div><section class="panel list"><div class="between"><h2 class="row">${ic("list-checks")} حرکات جلسه</h2><small>${p.off ? "" : n(p.ids.length) + " حرکت اصلی"}</small></div>
- ${p.off ? "<p>برای مشاهده حرکات، یک روز تمرینی را انتخاب کن.</p>" : !p.ids.length ? '<p class="notice">با محدودیت‌ها و تجهیزات فعلی حرکت سازگاری پیدا نشد. در صورت محدودیت پزشکی با متخصص مشورت کن.</p>' : sessionList(p)}</section></div>`;
+ </div><section class="stack">
+   <section class="panel"><h2>تمرین اختصاصی</h2><p class="muted">جلسه‌ای با عضلات هدف، زمان و تجهیزات دلخواه بساز.</p>${btn("ساخت جلسه", "edit(1)", "wide", "plus")}</section>
+   <section class="panel"><h2>کتابخانهٔ حرکت‌ها</h2>${btn("دیدن حرکت‌ها", "go(4)", "wide", "dumbbell")}</section>
+ </section></div>`;
+}
+function sessionDetails(p) {
+  const equipment = [...new Set(p.ids.flatMap(id => db[id].needs))];
+  main.innerHTML = `<section class="narrow stack session-detail">
+    <div class="between">${btn("برنامه", "go(0)", "plain", "arrow-right")}${btn("ویرایش جلسه", "edit(2)", "plain", "pencil")}</div>
+    <section class="panel hero"><h1>${p.custom ? "تمرین اختصاصی" : p.home ? "تمرین خانه" : "تمرین باشگاه"}</h1>
+      <p>${targets(p)}</p><div class="stats"><span>${n(p.min)} دقیقهٔ هدف</span><span>${n(p.ids.length)} حرکت اصلی</span><span>${levels[p.level]}</span></div></section>
+    <section class="panel"><h2>تجهیزات این جلسه</h2><div class="wrap">${equipment.map(id=>'<span class="tag">'+eq[id]+'</span>').join("") || "وزن بدن"}</div></section>
+    <section class="panel list"><h2>مراحل جلسه</h2>${sessionList(p)}</section>
+    <div class="session-start">${btn(s.run ? "ادامه تمرین" : "شروع تمرین", "startSession()", "primary wide", "play")}</div>
+  </section>`;
 }
 function targets(p) {
   return [...new Set(p.ids.map((id) => mus[db[id].m]))].join("، ");
@@ -460,7 +474,7 @@ function sessionList(p) {
       ? '<small class="notice">فیلتر اولیه اعمال شده و گرم کردن و سرد کردن خودکار غیرفعال است. ایمنی حرکات را با متخصص بررسی کن.</small>'
       : "") +
     phase(p.before, "گرم کردن") +
-    p.ids
+    "<h3>تمرین اصلی</h3>" + p.ids
       .map((id, i) =>
         row(
           id,
@@ -536,7 +550,7 @@ function replaceAt(i, id) {
   dismissPanel();
   render();
 }
-function edit(k) {
+function edit(k, section = "all") {
   mode = k;
   draft = structuredClone(
     k === 0
@@ -565,36 +579,14 @@ function edit(k) {
       })
       .join("") +
     "</div>";
-  modal(
-    ["تنظیمات تمرینی", "تمرین اختصاصی", "ویرایش جلسه"][k],
-    '<div class="form">' +
-      choices("محل تمرین", "home", ["باشگاه", "خانه"]) +
-      (k === 0
-        ? choices("روزهای تمرین", "days", days, true) +
-          choices("هدف", "goal", goals) +
-          choices("اولویت عضلات", "focus", mus, true)
-        : choices("عضلات هدف", "targets", mus, true)) +
-      choices(
-        "مدت هدف (دقیقه)",
-        "min",
-        [10, 15, 20, 30, 40, 50, 60],
-        false,
-        true,
-      ) +
-      choices("سطح", "level", levels) +
-      choices(
-        "استراحت (ثانیه)",
-        "rest",
-        [15, 30, 45, 60, 90, 120],
-        false,
-        true,
-      ) +
-      ["warm", "cool"]
-        .map(
-          (a, i) =>
-            `<label><input type="checkbox" onchange="draft.${a}=this.checked" ${draft[a] ? "checked" : ""}> ${i ? "سرد" : "گرم"} کردن</label>`,
-        )
-        .join("") +
+  const schedule = choices("محل تمرین", "home", ["باشگاه", "خانه"]) +
+    (k === 0 ? choices("روزهای تمرین", "days", days, true) : choices("عضلات هدف", "targets", mus, true)) +
+    choices("مدت هدف (دقیقه)", "min", [10, 15, 20, 30, 40, 50, 60], false, true) +
+    choices("استراحت (ثانیه)", "rest", [15, 30, 45, 60, 90, 120], false, true) +
+    ["warm","cool"].map((key,i)=>`<label class="inline-check"><input type="checkbox" onchange="draft.${key}=this.checked" ${draft[key] ? "checked" : ""}> ${i ? "سرد" : "گرم"} کردن</label>`).join("");
+  const preferences = k === 0 ? choices("هدف", "goal", goals) +
+    choices("سطح", "level", levels) + choices("اولویت عضلات", "focus", mus, true) : choices("سطح", "level", levels);
+  const equipment =
       '<details class="equip"><summary>تجهیزات · <span id="num">' +
       n(draft.gear.length) +
       "</span> انتخاب شده</summary><small>در خانه فقط وزنه آزاد و وسایل جانبی لحاظ می‌شود.</small>" +
@@ -617,11 +609,19 @@ function edit(k) {
             "</details>",
         )
         .join("") +
-      "</details>" +
-      (k === 0
-        ? choices("محدودیت‌های جسمانی", "risk", risks, true) +
-          "<small>این داده‌ها در مرورگر ذخیره می‌شوند. تغییر تنظیمات، ویرایش جلسات تقویم را بازنشانی می‌کند. سوابق حفظ می‌شوند.</small>"
-        : "") +
+      "</details>";
+  const restrictions = choices("محدودیت‌های جسمانی", "risk", risks, true);
+  const sections = {
+    schedule: ["برنامهٔ اصلی", schedule],
+    preferences: ["هدف، سطح و عضلات", preferences],
+    equipment: ["تجهیزات من", equipment.replace("<details ", "<details open ")],
+    restrictions: ["محدودیت‌های جسمانی", restrictions],
+  };
+  const [title, content] = sections[section] || [
+    ["تنظیمات تمرینی", "تمرین اختصاصی", "ویرایش جلسه"][k],
+    schedule + preferences + equipment + (k === 0 ? restrictions : ""),
+  ];
+  modal(title, '<div class="form">' + content +
       '<p class="notice" id="err"></p>' +
       btn(k === 1 ? "ساخت تمرین" : "ذخیره", "applyEdit()", "primary") +
       "</div>",
@@ -664,7 +664,7 @@ function applyEdit() {
     s.plans[key(day)] = p;
   }
   save();
-  go(0);
+  go(mode ? 5 : page);
 }
 const field = (k, a, v = "", type = "number", min = 0) =>
   `<label>${a}<input id="${k}" type="${type}" value="${esc(v)}" min="${min}" step="any"></label>`;
@@ -723,7 +723,11 @@ function profile() {
       ${btn("ذخیره اهداف", "saveProfile()", "primary")}
     </div></details>
     <section class="panel stack"><h2>تنظیمات برنامه</h2>
-      ${btn("روزها، سطح و تجهیزات تمرین", "edit(0)", "", "settings")}
+      ${btn("برنامهٔ اصلی", "edit(0,'schedule')", "", "calendar-days")}
+      ${btn("تجهیزات من", "edit(0,'equipment')", "", "dumbbell")}
+      ${btn("هدف، سطح و عضلات", "edit(0,'preferences')", "", "target")}
+      ${btn("محدودیت‌های جسمانی", "edit(0,'restrictions')", "", "circle-help")}
+      ${btn("تقویم فعالیت", "go(1)", "", "history")}
       ${btn("تغییر تم", "switchTheme()", "", "sun")}
     </section>
     <small>اطلاعات پروفایل در همین مرورگر ذخیره می‌شود.</small>
@@ -932,6 +936,29 @@ function report(h) {
       .join("")
   );
 }
+let activityMonth = 0;
+function activityCalendar() {
+  const month = new Date(today.getFullYear(),today.getMonth()+activityMonth,1,12);
+  const length = new Date(month.getFullYear(),month.getMonth()+1,0).getDate();
+  const offset = (month.getDay()+1)%7;
+  const monthLabel = month.toLocaleDateString("fa-IR-u-ca-gregory",{month:"long",year:"numeric"});
+  return `<section class="panel"><div class="between">
+    ${btn("ماه قبل", "shiftActivity(-1)", "plain", "chevron-right")}
+    <h2>${monthLabel}</h2>
+    ${btn("ماه بعد", "shiftActivity(1)", "plain", "chevron-left")}</div>
+    <div class="activity-calendar">${days.map(d=>"<small>"+d[0]+"</small>").join("")}
+    ${"<span></span>".repeat(offset)}
+    ${Array.from({length},(_,i)=>{
+      const d = new Date(month.getFullYear(),month.getMonth(),i+1,12);
+      const iso = d.toISOString().slice(0,10);
+      const count = s.history.filter(h=>h.date===iso).length;
+      return `<span class="${count ? "logged-day" : ""}" aria-label="${n(i+1)}، ${n(count)} جلسه">${n(i+1)}</span>`;
+    }).join("")}</div></section>`;
+}
+function shiftActivity(offset) {
+  activityMonth += offset;
+  historyPage();
+}
 function historyPage() {
   main.innerHTML =
     '<div class="narrow stack"><h1>پیشرفت</h1>' +
@@ -940,7 +967,7 @@ function historyPage() {
       <div><strong>${n(Math.round(s.history.reduce((total,h)=>total+h.sec,0)/60))}</strong><small>دقیقه تمرین</small></div>
       <div><strong>${n(s.history.reduce((total,h)=>total+h.log.filter(set=>set.j).length,0))}</strong><small>ست ثبت‌شده</small></div>
     </section>` +
-    chart() + '<h2>سوابق تمرین</h2>' +
+    activityCalendar() + chart() + '<h2>سوابق تمرین</h2>' +
     (s.history
       .map(
         (h) =>

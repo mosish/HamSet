@@ -678,3 +678,27 @@ main:has(.player) {
   gap: 8px;
 }
 .progress-overview strong { display: block; color: var(--accent); font-size: 1.5rem; }
+
+.session-start {
+  position: sticky;
+  bottom: calc(86px + env(safe-area-inset-bottom));
+  z-index: 2;
+  padding: 8px;
+  background: var(--solid);
+  border-radius: 22px;
+}
+.activity-calendar {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 5px;
+  text-align: center;
+}
+.activity-calendar span {
+  padding: 5px 0;
+  border-radius: 12px;
+}
+.activity-calendar .logged-day {
+  background: var(--glass);
+  color: var(--accent);
+  font-weight: bold;
+}
