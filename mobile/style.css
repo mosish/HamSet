@@ -718,3 +718,10 @@ main:has(.player) {
 .planfit-links { display: grid; flex: none; gap: 4px; font-size: .8rem; }
 .planfit-links a { color: var(--accent); }
 #planfit-pages:not(:empty) { margin-top: 12px; }
+.planfit-guide-button {
+  min-inline-size: 0;
+  text-align: start;
+}
+.instruction-steps li + li {
+  margin-block-start: .55rem;
+}

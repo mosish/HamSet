@@ -10,8 +10,16 @@ planfit = json.loads(Path('planfit.json').read_text())
 planfit_fa = json.loads(Path("planfit.fa.json").read_text())
 if {item["slug"] for item in planfit} != planfit_fa.keys() or not all(planfit_fa.values()):
     raise ValueError("Persian titles must cover all Planfit exercises")
+planfit_instructions = json.loads(Path("planfit.instructions.fa.json").read_text())
+if planfit_instructions.keys() != planfit_fa.keys() or any(
+    not isinstance(steps, list) or not steps or
+    any(not isinstance(step, str) or not step.strip() for step in steps)
+    for steps in planfit_instructions.values()
+):
+    raise ValueError("Persian instructions must cover all Planfit exercises")
 for item in planfit:
     item["title"] = planfit_fa[item["slug"]]
+    item["instructions"] = planfit_instructions[item["slug"]]
 data=json.load(open('db.json'))
 del data["378"]
 instructions_fa = json.loads(Path("instructions.fa.json").read_text())

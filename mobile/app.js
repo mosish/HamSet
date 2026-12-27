@@ -537,19 +537,24 @@ function switchMotion(target, movie) {
   }
 }
 dlg.addEventListener("close",()=>dlg.querySelectorAll("video").forEach(v=>v.pause()));
+function instructionList(instructions) {
+  const steps = instructions.map(step => `<li>${esc(step)}</li>`).join("");
+  return `<ol class="instruction-steps" dir="rtl">${steps}</ol>`;
+}
 function info(id, guide=false) {
   if (page === 3 && s.run?.since) pause();
   const external = planfitById.get(id);
   if (external) {
-    modal(esc(external.title), `<p>${exerciseCategory(id)} · ${planfitGear[external.equipment ?? "unspecified"]}</p>${planfitLinks(external)}`);
+    modal(esc(external.title), `<p>${exerciseCategory(id)} · ${planfitGear[external.equipment ?? "unspecified"]}</p>
+      <h3>راهنمای اجرا</h3>${instructionList(external.instructions)}
+      ${planfitLinks(external)}`);
     return;
   }
-  const x=db[id];
-  const instructions=x.instructions.map(t=>"<li>"+esc(t)+"</li>").join("");
-  const copy=`<p class="cue">${patterns[id].cue}</p>
+  const x = db[id];
+  const copy = `<p class="cue">${patterns[id].cue}</p>
     <p>${mus[x.m] || "کشش و آماده‌سازی"} · ${x.needs.map(k=>eq[k]).join("، ") || "وزن بدن"}</p>
-    <details ${guide?"open":""}><summary>راهنمای اجرا</summary><ol dir="rtl">${instructions}</ol></details>`;
-  modal(x.title,(guide?"":exerciseMedia(id))+copy);
+    <details ${guide ? "open" : ""}><summary>راهنمای اجرا</summary>${instructionList(x.instructions)}</details>`;
+  modal(x.title, (guide ? "" : exerciseMedia(id)) + copy);
 }
 function swap(i) {
   const id = plan.ids[i];
@@ -847,7 +852,9 @@ function showPlanfitResults(index = 0) {
     const selected = s.plans[key(planfitPicker?.day ?? day)];
     const included = !selected?.off && selected?.ids.includes("planfit:" + item.slug);
     return `<div class="planfit-result">
-      <span><strong dir="auto">${esc(item.title)}</strong><small>${planfitParts[item.part]} · ${planfitGear[item.equipment ?? "unspecified"]}</small></span>
+      <button type="button" class="plain planfit-guide-button" onclick="info('planfit:' + this.dataset.slug)" data-slug="${esc(item.slug)}">
+        <span><strong dir="auto">${esc(item.title)}</strong><small>${planfitParts[item.part]} · ${planfitGear[item.equipment ?? "unspecified"]}</small></span>
+      </button>
       <div class="stack">
         ${planfitLinks(item)}
         <button type="button" class="plain" onclick="addPlanfitExercise(this.dataset.slug,this)" data-slug="${esc(item.slug)}" ${included ? "disabled" : ""}>${included ? "در جلسه" : planfitPicker?.index != null ? "جایگزین کن" : "افزودن"}</button>
