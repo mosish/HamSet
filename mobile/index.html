@@ -6359,7 +6359,7 @@ function info(id, guide=false) {
   if (page === 3 && s.run?.since) pause();
   const x=db[id];
   const instructions=x.instructions.map(t=>"<li>"+esc(t)+"</li>").join("");
-  const copy=`<p class="cue">${patterns[id].cue}</p>${guide ? "" : `<h3 dir="ltr">${esc(x.name)}</h3>`}
+  const copy=`<p class="cue">${patterns[id].cue}</p>
     <p>${mus[x.m] || "کشش و آماده‌سازی"} · ${x.needs.map(k=>eq[k]).join("، ") || "وزن بدن"}</p>
     <details ${guide?"open":""}><summary>راهنمای اجرا</summary><ol dir="rtl">${instructions}</ol></details>`;
   modal(x.title,(guide?"":exerciseMedia(id))+copy);
@@ -6578,6 +6578,14 @@ function saveProfile() {
   save();
   profile();
 }
+const seconds = (r) =>
+    Math.floor((r.elapsed + (r.since ? Date.now() - r.since : 0)) / 1000),
+  clock = (t) =>
+    n(
+      [Math.floor(t / 60), t % 60]
+        .map((x) => String(x).padStart(2, "0"))
+        .join(":"),
+    );
 function startSession() {
   if (s.run) return resume();
   if (day !== 0)
@@ -6645,7 +6653,7 @@ function player() {
     a = db[x.id],
     rest = r.resting,
     paused = !r.since;
-  main.innerHTML = `<section class="player center"><div class="between">${btn("", "leave()", "plain", "x")}<b>${n(r.i + 1)} از ${n(r.q.length)}</b><b id="elapsed" class="clock"></b></div><progress style="width:100%" value="${r.i}" max="${r.q.length}"></progress>${rest ? trainer(x.id) : exerciseMedia(x.id)}<section class="panel console stack"><div><span class="tag">${rest ? "استراحت" : x.t + (x.j ? " · ست " + n(x.j) + " از " + n(r.sets) : "")}</span><h1>${rest ? "بعدی · " : ""}${a.title}</h1><small>${a.name}</small><p class="cue">${patterns[x.id].cue}</p></div>
+  main.innerHTML = `<section class="player center"><div class="between">${btn("", "leave()", "plain", "x")}<b>${n(r.i + 1)} از ${n(r.q.length)}</b><b id="elapsed" class="clock"></b></div><progress style="width:100%" value="${r.i}" max="${r.q.length}"></progress>${rest ? trainer(x.id) : exerciseMedia(x.id)}<section class="panel console stack"><div><span class="tag">${rest ? "استراحت" : x.t + (x.j ? " · ست " + n(x.j) + " از " + n(r.sets) : "")}</span><h1>${rest ? "بعدی · " : ""}${esc(a.title)}</h1><p class="cue">${patterns[x.id].cue}</p></div>
  ${rest || x.time ? '<div class="timer" id="counter"></div>' : '<div class="fields">' + field("reps", "تکرار واقعی", x.reps, "number", 1) + field("kg", "وزنه (کیلوگرم)", x.kg) + "</div>"}
  ${rest ? '<div class="row" style="justify-content:center">' + btn("۱۵+ ثانیه", "adjust(15)") + btn("۱۵− ثانیه", "adjust(-15)") + "</div>" : ""}
  <div class="row">${btn(paused ? "ادامه" : "توقف", "pause()", "", paused ? "play" : "pause")}${btn("راهنما", "info(" + x.id + ",true)", "plain", "circle-help")}${!rest ? btn("رد کردن", "advance(false)", "plain", "skip-forward") : ""}</div>
