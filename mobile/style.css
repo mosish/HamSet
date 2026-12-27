@@ -395,8 +395,8 @@ dialog {
 }
 .thumb {
   width: 66px;
-  height: 62px;
-  object-fit: cover;
+  height: 66px;
+  object-fit: contain;
   border-radius: 16px;
 }
 .exercise button:last-child:not(:first-child) {

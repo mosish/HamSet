@@ -436,7 +436,7 @@ function selectDay(d) {
   render();
 }
 function row(id, sub, f, act = "") {
-  return `<div class="between exercise"><button class="plain" onclick="${f}"><img class="thumb" src="${db[id].images[0]}" alt=""><span>${db[id].title}<small>${sub}</small></span></button>${act}</div>`;
+  return `<div class="between exercise"><button class="plain" onclick="${f}"><img class="thumb" src="${db[id].thumbnail}" alt=""><span>${db[id].title}<small>${sub}</small></span></button>${act}</div>`;
 }
 function sessionList(p) {
   const phase = (a, t, i) =>
