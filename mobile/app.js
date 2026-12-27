@@ -394,10 +394,16 @@ function chart() {
 }
 function render() {
   $("header").innerHTML =
-    `<div class="between"><div class="brand" dir="ltr"><svg viewBox="0 0 40 36"><path fill="#ff680d" d="M9 3H20L16 15H24L28 3H39L30 33H19L23 22H14L11 33H0Z"/></svg><span>Ham<i>Set</i></span></div><nav>${["برنامه من", "تاریخچه", "پروفایل"].map((a, i) => btn(a, "go(" + i + ")", page === i ? "active" : "", ["calendar-days", "history", "user-round"][i])).join("")}</nav><div class="row">${btn("", "edit(0)", "plain", "settings")}<button id="theme" onclick="switchTheme()"></button></div></div>`;
+    `<div class="between"><div class="brand" dir="ltr"><svg viewBox="0 0 40 36"><path fill="#ff680d" d="M9 3H20L16 15H24L28 3H39L30 33H19L23 22H14L11 33H0Z"/></svg><span>Ham<i>Set</i></span></div><nav aria-label="بخش‌های هم‌ست">${[
+      [0, "برنامه من", "calendar-days"],
+      [4, "تمرین‌ها", "dumbbell"],
+      [1, "پیشرفت", "chart-no-axes-column"],
+      [2, "پروفایل", "user-round"],
+    ].map(([id,label,icon]) => btn(label, "go(" + id + ")", page === id ? "active" : "", icon)).join("")}</nav><div class="row">${btn("", "edit(0)", "plain", "settings")}<button id="theme" onclick="switchTheme()"></button></div></div>`;
   paintTheme();
   if (page === 1) return historyPage();
   if (page === 2) return profile();
+  if (page === 4) return exerciseLibrary();
   plan = s.plans[key(day)] || generate(settings(day));
   let p = plan,
     start = day - dow(day),
@@ -662,45 +668,75 @@ function applyEdit() {
 }
 const field = (k, a, v = "", type = "number", min = 0) =>
   `<label>${a}<input id="${k}" type="${type}" value="${esc(v)}" min="${min}" step="any"></label>`;
+function exerciseLibrary() {
+  main.innerHTML = `<section class="narrow stack">
+    <h1>کتابخانه تمرین</h1>
+    <div class="panel form">
+      <label>جستجوی حرکت<input id="exercise-search" type="search" placeholder="نام فارسی یا انگلیسی" oninput="filterExercises()"></label>
+      <div class="fields">
+        <label>عضله<select id="exercise-muscle" onchange="filterExercises()">
+          <option value="">همه</option>${mus.map((label,i)=>`<option value="${i}">${label}</option>`).join("")}
+          <option value="mobility">کشش و آماده‌سازی</option>
+        </select></label>
+        <label>تجهیزات<select id="exercise-gear" onchange="filterExercises()">
+          <option value="">همه</option><option value="bodyweight">وزن بدن</option>
+          ${eq.map((label,i)=>`<option value="${i}">${label}</option>`).join("")}
+        </select></label>
+      </div>
+      <label class="inline-check"><input id="exercise-video" type="checkbox" onchange="filterExercises()"> فقط حرکت‌های دارای ویدیو</label>
+    </div>
+    <section class="panel list"><p class="muted" id="exercise-count" role="status"></p><div id="exercise-results"></div></section>
+  </section>`;
+  filterExercises();
+}
+function filterExercises() {
+  const normalize = value => String(value).toLowerCase().replace(/ي/g,"ی").replace(/ك/g,"ک").replace(/‌/g," ").trim();
+  const query = normalize($("#exercise-search").value);
+  const muscle = $("#exercise-muscle").value;
+  const equipment = $("#exercise-gear").value;
+  const videoOnly = $("#exercise-video").checked;
+  const matches = Object.entries(db).filter(([id, exercise]) =>
+    patterns[id] &&
+    normalize(exercise.title + " " + exercise.name).includes(query) &&
+    (!muscle || (muscle === "mobility" ? !mus[exercise.m] : exercise.m === Number(muscle))) &&
+    (!equipment || (equipment === "bodyweight" ? !exercise.needs.length : exercise.needs.includes(Number(equipment)))) &&
+    (!videoOnly || Object.hasOwn(reviewedClips,id))
+  );
+  $("#exercise-count").textContent = n(matches.length) + " حرکت";
+  $("#exercise-results").innerHTML = matches.map(([id,exercise]) =>
+    row(id, (mus[exercise.m] || "کشش و آماده‌سازی") + (Object.hasOwn(reviewedClips,id) ? " · ویدیو" : ""), "info(" + id + ")")
+  ).join("") || "<p>حرکتی پیدا نشد. فیلترها را تغییر بده.</p>";
+}
 function profile() {
-  let p = s.p;
-  main.innerHTML =
-    '<section class="narrow panel form"><h1>پروفایل</h1>' +
-    Object.keys({...reviewedClips,...tutorialNames}).map(clipPanel).join("") +
-    field("name", "نام", p.name, "text") +
-    '<div class="fields">' +
-    [
-      ["height", "قد (سانتی‌متر)"],
-      ["weight", "وزن (کیلوگرم)"],
-      ["target", "وزن هدف"],
-      ["steps", "هدف قدم روزانه"],
-    ]
-      .map(([k, a]) => field(k, a, p[k]))
-      .join("") +
-    "</div>" +
-    field("birth", "تاریخ تولد", p.birth, "date") +
-    btn("ذخیره اطلاعات", "saveProfile()", "primary") +
-    btn("تنظیمات تمرینی", "edit(0)", "", "settings") +
-    "<small>اطلاعات فقط در همین مرورگر ذخیره می‌شود.</small></section>";
+  const p = s.p;
+  main.innerHTML = `<section class="narrow stack">
+    <h1>پروفایل</h1>
+    <section class="panel profile-heading"><span class="profile-avatar">${ic("user-round")}</span><div><h2>${esc(p.name)}</h2><small>${goals[p.goal] || "برنامهٔ تمرینی هم‌ست"}</small></div></section>
+    <details class="panel"><summary>اطلاعات شخصی</summary><div class="form">
+      ${field("name", "نام", p.name, "text")}
+      <div class="fields">${field("height", "قد (سانتی‌متر)", p.height)}${field("weight", "وزن (کیلوگرم)", p.weight)}</div>
+      ${field("birth", "تاریخ تولد", p.birth, "date")}
+      ${btn("ذخیره اطلاعات", "saveProfile()", "primary")}
+    </div></details>
+    <details class="panel"><summary>اهداف شخصی</summary><div class="form">
+      <div class="fields">${field("target", "وزن هدف (کیلوگرم)", p.target)}${field("steps", "هدف قدم روزانه", p.steps)}</div>
+      ${btn("ذخیره اهداف", "saveProfile()", "primary")}
+    </div></details>
+    <section class="panel stack"><h2>تنظیمات برنامه</h2>
+      ${btn("روزها، سطح و تجهیزات تمرین", "edit(0)", "", "settings")}
+      ${btn("تغییر تم", "switchTheme()", "", "sun")}
+    </section>
+    <small>اطلاعات پروفایل در همین مرورگر ذخیره می‌شود.</small>
+  </section>`;
 }
 function saveProfile() {
-  for (let k of ["name", "height", "weight", "target", "steps", "birth"]) {
-    let e = $("#" + k);
-    if (!e.reportValidity()) return;
-    s.p[k] = e.value.trim();
-  }
+  const fields = [...main.querySelectorAll("details[open] input")];
+  if (!fields.every(input => input.reportValidity())) return;
+  for (const input of fields) s.p[input.id] = input.value.trim();
   s.p.name ||= "ورزشکار";
   save();
-  go(0);
+  profile();
 }
-const seconds = (r) =>
-    Math.floor((r.elapsed + (r.since ? Date.now() - r.since : 0)) / 1000),
-  clock = (t) =>
-    n(
-      [Math.floor(t / 60), t % 60]
-        .map((x) => String(x).padStart(2, "0"))
-        .join(":"),
-    );
 function startSession() {
   if (s.run) return resume();
   if (day !== 0)
@@ -898,8 +934,13 @@ function report(h) {
 }
 function historyPage() {
   main.innerHTML =
-    '<div class="narrow stack"><h1>تاریخچه تمرین</h1>' +
-    chart() +
+    '<div class="narrow stack"><h1>پیشرفت</h1>' +
+    `<section class="panel progress-overview">
+      <div><strong>${n(s.history.filter(h=>h.done).length)}</strong><small>جلسهٔ کامل</small></div>
+      <div><strong>${n(Math.round(s.history.reduce((total,h)=>total+h.sec,0)/60))}</strong><small>دقیقه تمرین</small></div>
+      <div><strong>${n(s.history.reduce((total,h)=>total+h.log.filter(set=>set.j).length,0))}</strong><small>ست ثبت‌شده</small></div>
+    </section>` +
+    chart() + '<h2>سوابق تمرین</h2>' +
     (s.history
       .map(
         (h) =>

@@ -650,3 +650,31 @@ main:has(.player) {
 .motionTabs [aria-pressed=true]{background:#e45627;color:white}
 .motionDeck canvas{cursor:pointer}
 .legend span:before{background:#ff6729}
+
+.profile-heading {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.profile-avatar {
+  display: grid;
+  place-items: center;
+  inline-size: 52px;
+  block-size: 52px;
+  border-radius: 50%;
+  color: var(--accent);
+  background: var(--glass);
+}
+.inline-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.inline-check input { width: auto; }
+.progress-overview {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  text-align: center;
+  gap: 8px;
+}
+.progress-overview strong { display: block; color: var(--accent); font-size: 1.5rem; }
