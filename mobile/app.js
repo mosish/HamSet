@@ -473,7 +473,7 @@ function exerciseAction(id) {
 }
 function row(id, sub, f, act = "") {
   const item = planfitById.get(id);
-  const title = item ? item.name : db[id].title;
+  const title = item ? item.title : db[id].title;
   const preview = item ? "" : `<img class="thumb" src="${db[id].thumbnail}" alt="">`;
   return `<div class="between exercise"><button class="plain" onclick="${f}">${preview}<span><bdi>${esc(title)}</bdi><small>${sub}</small></span></button>${act}</div>`;
 }
@@ -541,7 +541,7 @@ function info(id, guide=false) {
   if (page === 3 && s.run?.since) pause();
   const external = planfitById.get(id);
   if (external) {
-    modal(esc(external.name), `<p>${exerciseCategory(id)} · ${planfitGear[external.equipment ?? "unspecified"]}</p>${planfitLinks(external)}`);
+    modal(esc(external.title), `<p>${exerciseCategory(id)} · ${planfitGear[external.equipment ?? "unspecified"]}</p>${planfitLinks(external)}`);
     return;
   }
   const x=db[id];
@@ -724,15 +724,16 @@ function exerciseLibrary() {
   </section>`;
   filterExercises();
 }
+const normalizeExerciseName = value => value.toLowerCase()
+  .replace(/ي/g, "ی").replace(/ك/g, "ک").replace(/‌/g, " ").trim();
 function filterExercises() {
-  const normalize = value => String(value).toLowerCase().replace(/ي/g,"ی").replace(/ك/g,"ک").replace(/‌/g," ").trim();
-  const query = normalize($("#exercise-search").value);
+  const query = normalizeExerciseName($("#exercise-search").value);
   const muscle = $("#exercise-muscle").value;
   const equipment = $("#exercise-gear").value;
   const videoOnly = $("#exercise-video").checked;
   const matches = Object.entries(db).filter(([id, exercise]) =>
     patterns[id] &&
-    normalize(exercise.title + " " + exercise.name).includes(query) &&
+    normalizeExerciseName(exercise.title + " " + exercise.name).includes(query) &&
     (!muscle || (muscle === "mobility" ? !mus[exercise.m] : exercise.m === Number(muscle))) &&
     (!equipment || (equipment === "bodyweight" ? !exercise.needs.length : exercise.needs.includes(Number(equipment)))) &&
     (!videoOnly || Object.hasOwn(reviewedClips,id))
@@ -804,7 +805,7 @@ function planfitLibrary() {
     <div class="panel form">
       <small id="planfit-selection" role="status">${planfitPicker?.index != null ? "انتخاب حرکت جایگزین" : "افزودن به جلسهٔ " + fa(day)}</small>
       ${btn("مشاهدهٔ جلسه", "openSelectedSession()", "", "list-checks")}
-      <label>جستجوی حرکت<input id="planfit-search" type="search" placeholder="نام انگلیسی حرکت" oninput="showPlanfitResults()"></label>
+      <label>جستجوی حرکت<input id="planfit-search" type="search" placeholder="نام فارسی یا انگلیسی حرکت" oninput="showPlanfitResults()"></label>
       <div class="fields">
         <label>دسته<select id="planfit-part" onchange="showPlanfitResults()">${planfitOptions(planfitParts)}</select></label>
         <label>تجهیزات<select id="planfit-gear" onchange="showPlanfitResults()">${planfitOptions(planfitGear)}</select></label>
@@ -831,11 +832,11 @@ function openSelectedSession() {
 }
 function showPlanfitResults(index = 0) {
   const pageSize = 30;
-  const query = $("#planfit-search").value.trim().toLowerCase();
+  const query = normalizeExerciseName($("#planfit-search").value);
   const part = $("#planfit-part").value;
   const gearType = $("#planfit-gear").value;
   const matches = planfit.filter(item =>
-    item.name.toLowerCase().includes(query) &&
+    [item.title, item.name].some(name => normalizeExerciseName(name).includes(query)) &&
     (!part || item.part === part) &&
     (!gearType || (item.equipment ?? "unspecified") === gearType)
   );
@@ -846,7 +847,7 @@ function showPlanfitResults(index = 0) {
     const selected = s.plans[key(planfitPicker?.day ?? day)];
     const included = !selected?.off && selected?.ids.includes("planfit:" + item.slug);
     return `<div class="planfit-result">
-      <span><strong dir="auto">${esc(item.name)}</strong><small>${planfitParts[item.part]} · ${planfitGear[item.equipment ?? "unspecified"]}</small></span>
+      <span><strong dir="auto">${esc(item.title)}</strong><small>${planfitParts[item.part]} · ${planfitGear[item.equipment ?? "unspecified"]}</small></span>
       <div class="stack">
         ${planfitLinks(item)}
         <button type="button" class="plain" onclick="addPlanfitExercise(this.dataset.slug,this)" data-slug="${esc(item.slug)}" ${included ? "disabled" : ""}>${included ? "در جلسه" : planfitPicker?.index != null ? "جایگزین کن" : "افزودن"}</button>
@@ -969,7 +970,7 @@ function player() {
   let r = s.run,
     x = r.q[r.i],
     external = planfitById.get(x.id),
-    title = external ? external.name : db[x.id].title,
+    title = external ? external.title : db[x.id].title,
     rest = r.resting,
     paused = !r.since;
   main.innerHTML = `<section class="player center"><div class="between">${btn("", "leave()", "plain", "x")}<b>${n(r.i + 1)} از ${n(r.q.length)}</b><b id="elapsed" class="clock"></b></div><progress style="width:100%" value="${r.i}" max="${r.q.length}"></progress>${external ? "" : rest ? trainer(x.id) : exerciseMedia(x.id)}<section class="panel console stack"><div><span class="tag">${rest ? "استراحت" : x.t + (x.j ? " · ست " + n(x.j) + " از " + n(r.sets) : "")}</span><h1>${rest ? "بعدی · " : ""}${esc(title)}</h1>${external ? planfitLinks(external) : `<p class="cue">${patterns[x.id].cue}</p>`}</div>
@@ -1090,7 +1091,7 @@ function report(h) {
       .map(
         (x) =>
           '<div class="between exercise">' +
-          esc(planfitById.get(x.id)?.name ?? db[x.id]?.title ?? "حرکت") +
+          esc(planfitById.get(x.id)?.title ?? db[x.id]?.title ?? "حرکت") +
           "<small>" +
           (x.time
             ? n(x.actual) + " ثانیه"

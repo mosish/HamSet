@@ -7,6 +7,11 @@ def uri(p,mime='image/jpeg'):
 movies={p.stem:uri(p,'video/mp4') for p in sorted(Path('media').glob('*.mp4'))}
 icons={i:Path('node_modules/lucide-static/icons/'+i+'.svg').read_text() for i in 'calendar-days history settings user-round plus chevron-left chevron-right dumbbell clock-3 chart-no-axes-column play pencil repeat-2 target flame snowflake x check pause skip-forward arrow-right circle-help sliders-horizontal list-checks timer trophy house sun moon'.split()}
 planfit = json.loads(Path('planfit.json').read_text())
+planfit_fa = json.loads(Path("planfit.fa.json").read_text())
+if {item["slug"] for item in planfit} != planfit_fa.keys() or not all(planfit_fa.values()):
+    raise ValueError("Persian titles must cover all Planfit exercises")
+for item in planfit:
+    item["title"] = planfit_fa[item["slug"]]
 data=json.load(open('db.json'))
 del data["378"]
 instructions_fa = json.loads(Path("instructions.fa.json").read_text())
