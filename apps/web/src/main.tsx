@@ -13,6 +13,7 @@ const gear={body:'وزن بدن',barbell:'هالتر',dumbbell:'دمبل',machin
 const options=(labels:Record<string,string>)=>Object.entries(labels).map(([v,t])=><option key={v} value={v}>{t}</option>)
 const initial={part:'',equipment:'',hd:false,extended:false}
 function Library({rows}:{rows:Exercise[]}){
+  const [playing,setPlaying]=useState(false)
   const [profile,setProfile]=useState(false)
   const [query,setQuery]=useState('')
   const [filters,setFilters]=useState(initial)
@@ -21,11 +22,11 @@ function Library({rows}:{rows:Exercise[]}){
   const results=filterCatalog(rows,query,filters)
   return <main>
     <header><b dir="ltr">Ham<span>Set</span></b><small>پیش‌نمایش شخصی</small></header>
-    <nav className="controls" aria-label="بخش‌ها">
+    {!playing&&<nav className="controls" aria-label="بخش‌ها">
       <button aria-pressed={!profile} onClick={()=>setProfile(false)}>تمرین‌ها</button>
       <button aria-pressed={profile} onClick={()=>setProfile(true)}>برنامه من</button>
-    </nav>
-    <div hidden={!profile}><Profile rows={rows} select={select}/></div>
+    </nav>}
+    <div hidden={!profile}><Profile playing={playing} setPlaying={setPlaying} rows={rows} select={select}/></div>
     <div hidden={profile}>
     <h1>تمرین‌ها</h1>
     <section onChange={()=>setLimit(24)}>

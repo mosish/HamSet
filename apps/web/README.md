@@ -2,7 +2,7 @@
 
 HD clips autoplay muted and loop. Tap the video to pause or resume. HamSet stills cover unavailable clips. The 360° viewer is disabled. Change models in mobile/display.json and rebuild to restore it.
 
-This is a separate Persian RTL preview. It leaves Phase 0 storage, phone testing and production alone. Serve from its own HTTPS origin or localhost. Do not install over the existing app. The library remains available to guests. Open برنامه من to create a device-local profile, review answers and view a draft week. No account or workout session writes are involved.
+This is a separate Persian RTL preview. It leaves Phase 0 storage, phone testing and production alone. Serve from its own HTTPS origin or localhost. Do not install over the existing app. The library remains available to guests. Open برنامه من to create a device-local profile, review answers and view a draft week. The profile and workout sessions are local to this device. No account is created.
 
 ## Local profile
 
@@ -23,4 +23,16 @@ From apps/web run npm ci, npm test, npm run build and npm run preview. Set REQUI
 - The installed preview caches the shell, guides, posters and 20 selected animations. The default build omits Three.js. Uncached streams require internet. The worker only cleans up this preview's cache namespace.
 - With Playwright, Chrome and WebKit on the test machine, set CHROME=1 for installed Chrome. Run node tests/browser.cjs after building. Mobile emulation covers HD playback, guide navigation, filters, alternatives and range responses. Chrome also checks offline reload. Real phones remain a separate gate.
 - Run node --experimental-strip-types tests/parity.mjs with a prepared mobile/index.html. The harness compares generated sessions for 60 fixture profiles across seven days. It uses an isolated browser with no real user data. Equal output does not establish clinical suitability.
-- Next work includes safe storage migration and the session player. Keep the legacy build available until the new client passes the complete recovery suite.
+- Next work includes physical-device verification of backup import and the player. Keep the legacy build available until the new client passes the complete recovery suite.
+
+## Phase 0 import
+
+On the original device use پشتیبان و بازیابی → دریافت فایل فعلی. In an empty React preview open برنامه من → انتقال از نسخه قبلی, choose that JSON file (maximum 10 MiB), check the summary and confirm. Keep the original file private. The preview does not read other origins or write to the legacy store. An existing profile blocks import. There is no automatic merge.
+
+The import validates profile options, dates, plans, known active IDs, log entries and cursor bounds. It preserves the original JSON for download alongside the imported record. Retired IDs remain readable in history. An active session opens paused at the last persisted elapsed time. The old running interval is excluded. Without a hold answer, automatic proposals wait for profile review. Unknown settings stay in the original file. Deleting the local profile also deletes its imported copy and session history.
+
+Writes compare the current record with the last observed record in the same IndexedDB transaction. A mismatch aborts the write. Reload a stale tab before continuing. Read-back verification runs before commit. No profile data is sent to a server.
+
+## Workout player
+
+Start a weekly draft or a dated saved plan for today, or reopen the active session. Only one session may be active. A tap on the video changes playback independently of the session clock. Confirm reps and kilograms to log each set. Rest expires automatically and can be extended or ended early. Timed exercises wait for confirmation. Save and exit pauses the session. Values typed without confirmation are not recorded. Ending early keeps only confirmed work. A session with no confirmed work creates no history entry. Offline video availability follows the library cache.

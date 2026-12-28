@@ -1,3 +1,7 @@
+import {migrate} from '../src/migration.ts'
+import {questionnaire} from '../src/questionnaire.ts'
+import {valid} from '../src/profileStore.ts'
+import {readFileSync} from 'node:fs'
 import {createRequire} from 'node:module'
 import assert from 'node:assert/strict'
 import {planDay} from '../src/planner.ts'
@@ -6,6 +10,16 @@ const browser=await chromium.launch(process.env.CHROME?{channel:'chrome'}:{})
 try{
   const page=await browser.newPage({timezoneId:'Asia/Tehran'})
   await page.goto(new URL('../../../mobile/index.html',import.meta.url).href)
+  const raw=await page.evaluate(()=>{
+    s.plans[key(0)]=generate(settings(0))
+    return JSON.stringify(s)
+  })
+  const rows=JSON.parse(readFileSync(new URL('../src/catalog.generated.json',import.meta.url)))
+  const fields=questionnaire({}).flatMap(p=>p[1])
+  const result=migrate(raw,fields,new Set(rows.flatMap(r=>r.legacyId?[r.id,r.legacyId]:[r.id])))
+  assert(valid(fields,result.answers))
+  assert.deepEqual(result.work.plans,JSON.parse(raw).plans)
+  console.log('Phase 0 generated plan imported')
   const {groups,fixtures}=await page.evaluate(()=>{
     const fixtures=[]
     for(const days of [[1],[0,2],[4,0,2],[0,1,2,3,4,5,6]]){

@@ -1,3 +1,6 @@
+import {Workout,History,lookup} from './Workout'
+import {begin} from './session'
+import {empty,type Work,type Plan} from './migration'
 import {ImportBackup,downloadBackup} from './ImportBackup'
 import {validateWork} from './migration'
 import type {RecordV1} from './profileStore'
@@ -26,7 +29,7 @@ function Question({field,values}:{field:Field,values:string[]}){
     type={options===undefined?'text':'number'} min={options} max={typeof multi==='number'?multi:undefined}
     step={['min','age','frequency','daily','quality','stress','energy'].includes(key)?1:'any'}/></label>
 }
-export function Profile({rows,select}:{rows:Exercise[],select:(x:Exercise)=>void}){
+export function Profile({rows,select,playing,setPlaying}:{playing:boolean,setPlaying:(b:boolean)=>void,rows:Exercise[],select:(x:Exercise)=>void}){
   const pages=useMemo(()=>questionnaire(Object.fromEntries(rows.filter(r=>typeof r.id==='number'&&r.group!==10).map(r=>[r.id,r.title]))),[rows])
   const [record,setRecord]=useState<RecordV1>()
   const saved=record?.answers
@@ -54,6 +57,26 @@ export function Profile({rows,select}:{rows:Exercise[],select:(x:Exercise)=>void
       setRecord(value);setDraft({});confirmRemove(false);move(-1)
     }catch{warn(clear?"حذف انجام نشد. دوباره تلاش کنید.":failure)}finally{setBusy(false)}
   }
+  const [writing,lock]=useState(false)
+  const work=record?.work??empty()
+  function showPlayer(on:boolean){setPlaying(on);window.scrollTo(0,0)}
+  async function commit(next:Work,exit=false){
+    if(!record||writing)return
+    lock(true);warn('')
+    try{
+      validateWork(next,ids)
+      const value=await profileStore('save',record,{...record,work:next})
+      setRecord(value)
+      showPlayer(Boolean(next.run)&&!exit)
+    }catch{warn('ثبت نشد. فضای ذخیره‌سازی را بررسی کنید. اگر در تب دیگری تغییری داده‌اید، صفحه را تازه کنید.')}
+    finally{lock(false)}
+  }
+  function start(p:Plan){
+    if(work.run||writing)return
+    const timed=(id:Plan['ids'][number])=>id===551||['cardio','sports'].includes(lookup(rows,id)?.part??'')
+    void commit(begin(work,p,timed,Date.now()))
+  }
+  if(playing&&work.run)return <Workout rows={rows} work={work} run={work.run} commit={commit} close={()=>showPlayer(false)} busy={writing} error={error}/>
   const alert=error&&<p role="alert" ref={el=>el?.scrollIntoView({block:"center"})}>{error}</p>
   if(blocked)return alert
   if(step>=0){
@@ -89,18 +112,27 @@ export function Profile({rows,select}:{rows:Exercise[],select:(x:Exercise)=>void
   }
   if(busy)return <p>در حال بررسی پروفایل…</p>
   const plan=saved&&preparePlan(groups as unknown as Groups,saved)
+  if(plan)plan.prefs.rest=work.rest??60
   return <section className="intake">
     <h2>{saved?'برنامه هفتگی '+(saved.name?.[0]??'من'):'ساخت پروفایل تمرینی'}</h2>
     {!saved&&<p>با پاسخ به پرسش‌ها، پیش‌نویس برنامهٔ هفتگی خود را ببینید. اطلاعات فقط روی همین مرورگر می‌ماند.</p>}
     {alert}
-    <button onClick={()=>{setDraft(saved??{});confirmRemove(false);move(0)}}>{saved?'ویرایش پروفایل':'شروع پرسش‌نامه'}</button>
+    {work.run&&<button disabled={writing} onClick={()=>showPlayer(true)}>باز کردن جلسه نیمه‌تمام</button>}
+    {work.history.length>0&&<History work={work} rows={rows}/>}
+    {Object.entries(work.plans).map(([date,p])=><details key={date}><summary>برنامه ذخیره‌شده · {date}</summary>
+      {[...p.before,...p.ids,...p.after].map((id,i)=><div key={i}>{lookup(rows,id)?.title}</div>)}
+      {!work.run&&p.ids.length>0&&<button disabled={writing} onClick={()=>start(p)}>اجرای برنامه ذخیره‌شده برای امروز</button>}
+    </details>)}
+    {!saved&&<small>انتقال فایل فقط پیش از ساخت پروفایل در دسترس است.</small>}
+    <button disabled={writing} onClick={()=>{setDraft(saved??{});confirmRemove(false);move(0)}}>{saved?'ویرایش پروفایل':'شروع پرسش‌نامه'}</button>
     {!saved&&<ImportBackup fields={pages.flatMap(p=>p[1])} ids={ids} save={data=>persist(false,data)}/>}
     {record?.work?.source&&<button onClick={()=>downloadBackup(record.work!.source!)}>دریافت فایل اصلی انتقال</button>}
-    {saved&&(plan?<><small>پیش‌نویس بر اساس روزها، زمان، سطح، هدف، تجهیزات و ترجیحات انتخابی است. متن آزاد و اطلاعات پزشکی تحلیل نمی‌شوند. استراحت فرضی ۶۰ ثانیه است.</small>
+    {saved&&(plan?<><small>پیش‌نویس بر اساس روزها، زمان، سطح، هدف، تجهیزات و ترجیحات انتخابی است. متن آزاد و اطلاعات پزشکی تحلیل نمی‌شوند. استراحت {fa(plan.prefs.rest)} ثانیه است.</small>
       {days.map((day,i)=>{
         const d=planDay(plan.choices,plan.prefs,i)
         if(d.off)return null
         return <section key={day}><h3>{day} · {fa(plan.prefs.min)} دقیقه</h3>
+          {!!d.ids.length&&!work.run&&<button disabled={writing} onClick={()=>start({...d,rest:plan.prefs.rest})}>اجرای برنامه {day} برای امروز</button>}
           {!d.ids.length&&<p>با این گزینه‌ها حرکتی پیدا نشد. تجهیزات و ترجیحات را بررسی کنید.</p>}
           {d.ids.map(id=>{
             const x=rows.find(r=>r.id===id)!
@@ -109,6 +141,6 @@ export function Profile({rows,select}:{rows:Exercise[],select:(x:Exercise)=>void
             </button>
           })}</section>
       })}</>:<p>به دلیل محدودیت ثبت‌شده یا درخواست شما، پیشنهاد خودکار تا بررسی متوقف است.</p>)}
-    {saved&&<div className="controls">{remove?<><small>برنامه‌ها، سوابق و نسخه اصلی انتقال هم از این مرورگر حذف می‌شوند.</small><button onClick={()=>persist(true)}>تأیید حذف پروفایل</button><button onClick={()=>confirmRemove(false)}>لغو</button></>:<button onClick={()=>confirmRemove(true)}>حذف پروفایل محلی</button>}</div>}
+    {saved&&!writing&&<div className="controls">{remove?<><small>برنامه‌ها، سوابق و نسخه اصلی انتقال هم از این مرورگر حذف می‌شوند.</small><button onClick={()=>persist(true)}>تأیید حذف پروفایل</button><button onClick={()=>confirmRemove(false)}>لغو</button></>:<button onClick={()=>confirmRemove(true)}>حذف پروفایل محلی</button>}</div>}
   </section>
 }

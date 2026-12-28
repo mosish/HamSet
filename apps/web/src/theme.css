@@ -48,3 +48,10 @@ nav.controls{margin-top:1.2rem}
 .intake details label{display:flex}
 .intake details[open]{max-height:48svh;overflow:auto}
 .intake h3{margin:1.4rem 0 .4rem}
+
+.workout fieldset{margin:.5rem 0;padding:.6rem}
+.workout h2{font-size:1.15rem}
+.workout time,.workout bdi{font-variant-numeric:tabular-nums;color:#ffb07a}
+.workout .answer{flex:1;min-width:0}
+.workout video{display:block;max-height:32svh;object-fit:contain}
+button:disabled{opacity:.55}
