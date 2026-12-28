@@ -9,13 +9,41 @@
 
 [پیشرفت](#status) · [راهنمای کاربر](#guide) · [منطق برنامه](#engine) · [نصب](#install) · [توسعه](#dev) · [نقشه راه](#roadmap)
 
+[برنامهٔ کامل پروژه](docs/project-plan.fa.md) · [English project plan](docs/project-plan.en.md) · [English guide](#english)
+
 </div>
 
 <div dir="rtl">
 
-هم‌ست یک وب‌اپ نصب‌پذیر (PWA) برای خانه و باشگاه است. روزهای تمرین و وسایل در دسترس را انتخاب کنید، برنامه روز را بررسی کنید و در طول جلسه، وزنه و تکرار واقعی هر ست را ثبت کنید. اگر دستگاهی در دسترس نبود، پیش از شروع جلسه می‌توانید حرکت دیگری از همان گروه عضلانی انتخاب کنید.
+## از پروفایل تا تمرین
 
-**وضعیت فعلی** — نسخهٔ آزمایشی عمومی با رابط فارسی، تم روز و شب و ذخیرهٔ اطلاعات در همان مرورگر.
+**در شاخهٔ اصلی** روزهای تمرین، هدف و وسایل را در پروفایل انتخاب کنید. از کتابخانهٔ ۶۷۹ حرکتی برای تغییر جلسه استفاده کنید. در طول تمرین، وزنه و تکرار واقعی هر ست را ثبت کنید. پروفایل و سوابق در مرورگر همان دامنه می‌مانند.
+
+**نمونهٔ محلی ثبت‌نام** شامل ۹ صفحهٔ پرسش و پیش‌نمایش هفتگی است. کاربر پاسخ‌ها را در پروفایل ویرایش می‌کند. حذف یک حرکت بر علاقه به آن اولویت دارد و کاربر می‌تواند پیشنهاد خودکار را متوقف کند. توضیحات پزشکی، تغذیه، خواب و رکوردهای قبلی فقط ذخیره می‌شوند. این نمونه هنوز در شاخهٔ اصلی ادغام نشده است.
+
+**هدف انتشار بعدی** نمایش پرسشنامه به هر پروفایل تازه، توضیح انتخاب حرکت‌ها و حفظ سوابق کاربران قبلی است. حساب آنلاین و همگام‌سازی اختیاری در مرحلهٔ بعدی قرار دارند.
+
+</div>
+
+<a id="english"></a>
+
+## English guide
+
+HamSet is an installable Persian, right-to-left workout planner for home and gym training. [Open HamSet](https://hamset-mosish-10.affableheather3.chatgpt.site/) without an account. To install, use Add to Home Screen in Safari on iPhone or Install app in Chrome on Android.
+
+1. Open **Profile (پروفایل)** to choose training days, goals and equipment.
+2. In **My Plan (برنامه من)**, review the session and swap movements. Search **Exercises (تمرین‌ها)** in Persian or English. Open an exercise for its guide and available media.
+3. Log actual repetitions and weight, use the rest timer and resume interrupted sessions. Review completed and partial workouts in **Progress (پیشرفت)**.
+
+**On main today.** The default library contains 679 exercises. Data stays in the current browser on the same origin. Clearing site data can remove history. Planfit videos require a connection.
+
+**Local prototype.** Nine questionnaire screens lead to a weekly preview. Users can edit answers, exclude exercises and pause suggestions. Exclusions override favorites. Health notes, nutrition, sleep and benchmarks are recorded as context. The questionnaire has yet to merge into main. Cloud registration and sync are planned.
+
+**Development.** Use Node.js, npm and Python 3. From [mobile/](mobile/), run `npm ci`, `npm test` and `npm start`. Open http://127.0.0.1:8731/ locally. The test command checks syntax and builds the app. Test user journeys separately. Edit source files and regenerate index.html and sw.js before release. See the [build guide](#dev), [account design](docs/account-sync.md) and [media replacement procedure](docs/video-replacement.md).
+
+**Delivery order.** Integrate onboarding and pilot HD playback, make logging durable offline with optional sync, add multiweek programs and progress trends, then test device releases and opt-in reminders. See the [full English plan](docs/project-plan.en.md) for milestones, data ownership and acceptance tests.
+
+<div dir="rtl">
 
 ## شروع سریع
 
@@ -39,7 +67,7 @@
 | انیمیشن‌های Planfit | ۶۴۸ انیمیشن ارسالی Planfit با واترمارک اصلی، پخش بی‌صدا در جزئیات حرکت و هنگام تمرین و دریافت فایل در زمان پخش. مدخل‌های بدون فایل، لینک منبع دارند. [نسخهٔ منتشرشده](https://github.com/mosish/HamSet/commit/39d2d6e) |
 | کتابخانهٔ یکپارچه | ۶۷۹ حرکت حاصل از ادغام حرکت‌های بومی با مدخل‌های دارای ویدیو و یکی‌کردن ۴۲ مورد همسان. در نسخهٔ آنلاین و شاخهٔ اصلی منتشر شده است. انتخاب و جایگزینی دستی در جلسه از همین کتابخانه انجام می‌شود. [تغییرات انتشار](https://github.com/mosish/HamSet/commit/2117b95) |
 
-### چک‌لیست فاز اول
+### چک‌لیست نسخهٔ اولیه
 
 <!-- meter -->
 **۱۵ از ۲۴ معیار فاز اول · ۶۲٫۵٪**
@@ -261,27 +289,20 @@ npm start
 
 ## نقشه راه
 
-این ترتیب پیشنهادی است. موارد زیر هنوز به‌عنوان قابلیت آماده در نسخه فعلی ارائه نمی‌شوند.
+[برنامهٔ کامل فارسی](docs/project-plan.fa.md) · [English](docs/project-plan.en.md)
 
-| مرحله | کارهای پیشنهادی | معیار نتیجه |
+| مرحله | خروجی | زمان مهندسی |
 |---|---|---|
-| تکمیل فاز اول | پوشش تجهیزات، انتخاب تصویری عضلات، بازبینی مدل و حرکات یک‌طرفه، هشدار صوتی پایان استراحت، کنترل ست حین اجرا | کاربر بتواند یک جلسه کامل را با گوشی و تجهیزات واقعی، حتی آفلاین، انجام دهد و نتیجه را بازیابی کند. |
-| فاز دوم · پیشرفت | نمودار وزن و قدرت، رکوردها، بازخورد سختی، پیشنهاد تدریجی وزنه با تأیید کاربر، مدیریت ریکاوری | پیشنهاد هر جلسه با سوابق همان حرکت قابل توضیح و قابل رد باشد. |
-| فاز دوم · استفاده روزمره | چند مجموعه تجهیزات، ترجیحات حرکات، یادآورها، زبان انگلیسی، واحدهای امپریال، دسترس‌پذیری و ثبت قدم | تعویض باشگاه یا زبان بدون بازنشانی سابقه انجام شود. |
-| فاز سوم · آموزش | ارتقای مش و جزئیات آناتومی سه‌بعدی، بررسی فرم و شمارش تکرار با دوربین، ارزیابی آمادگی، برنامه‌های کم‌فشار با تأیید متخصص | کاربر بتواند دقت و محدودیت‌ها را ببیند و بدون فعال‌سازی دوربین هم تمرین کند. |
-| زیرساخت اختیاری | حساب، پشتیبان رمزگذاری‌شده، همگام‌سازی، رضایت قابل لغو و مدیریت محتوای آموزشی | خروجی، حذف حساب و کنترل داده‌های سلامت قبل از راه‌اندازی همگام‌سازی آزمایش شود. |
+| ۱ | ادغام پرسشنامه، پیشنهاد هفتگی و آزمایش ۲۰ کلیپ مجاز HD | ۳ تا ۴ هفته |
+| ۲ | ثبت پایدار آفلاین، دانلود انتخابی و همگام‌سازی اختیاری | ۴ تا ۶ هفته |
+| ۳ | برنامهٔ چهارهفته‌ای و روند پیشرفت هر حرکت | ۳ تا ۴ هفته |
+| ۴ | آزمون دستگاه واقعی، دسترس‌پذیری، اعلان اختیاری و بازگشت نسخه | ۲ تا ۳ هفته |
 
-اتصال به Apple Health و Health Connect نیازمند بررسی دسترسی‌های پلتفرم و احتمالاً یک رابط بومی است. برنامه‌های مرتبط با آسیب‌دیدگی به بازبینی متخصص نیاز دارند. چالش‌ها در نسخهٔ فعلی ارائه نمی‌شوند. ساخت تمرین اختصاصی داخل برنامه روزانه باقی می‌ماند. نسخه دسکتاپ، تغذیه و شبکه اجتماعی در محدوده فعلی نیستند.
+برآورد کل ۱۲ تا ۱۷ هفتهٔ مهندسی است. بررسی همهٔ رسانه‌ها، دریافت مجوز و تأیید فروشگاه جداگانه زمان می‌برند.
 
 ## میزبانی و همگام‌سازی
 
-برای آزمون عمومی، میزبان HTTPS فعلی قابل استفاده است. گزینهٔ جایگزین برای همین فرانت‌اند استاتیک، پلن رایگان Cloudflare Pages است. خروجی فعلی PWA را می‌توان از Git منتشر کرد. سقف پلن رایگان ۲۰٬۰۰۰ فایل و حداکثر اندازهٔ هر فایل ۲۵ MiB است. در صورت رشد ترافیک یا حجم ویدیوها، می‌توان فایل‌های رسانه‌ای را جداگانه روی ذخیره‌سازی اشیا میزبانی کرد. [محدودیت‌های Cloudflare Pages](https://developers.cloudflare.com/pages/platform/limits/)
-
-برای دسترسی به پروفایل و سوابق از چند دستگاه، مسیر پیشنهادی افزودن حساب، پایگاه داده و همگام‌سازی به همین PWA است. برای شروع، Supabase Auth و Postgres گزینهٔ مناسبی برای نمونهٔ آزمایشی هستند. هزینهٔ پایگاه داده، ارسال ایمیل و ترافیک رسانه را هنگام رشد جداگانه بسنجید. [پلن‌های Supabase](https://supabase.com/pricing)
-
-ترتیب پیشنهادی توسعه شامل ورود، محدودکردن دسترسی هر حساب به رکوردهای خودش، واردکردن سوابق محلی با تأیید کاربر، صف ثبت آفلاین و حل تعارض بین دستگاه‌ها، و در نهایت خروجی گرفتن و حذف داده‌هاست. جابه‌جایی دامنه، داده‌های فعلی مرورگر را خودکار منتقل نمی‌کند. این بخش طرح آیندهٔ همگام‌سازی است. [طرح پیاده‌سازی و آزمون حساب و همگام‌سازی](docs/account-sync.md)
-
-[روند تطبیق، بررسی و جایگزینی ویدیوهای بعدی](docs/video-replacement.md)
+برای حفظ دسترسی به داده‌های مرورگر، انتشار روی دامنهٔ فعلی با HTTPS در اولویت است. پیش از هر تغییر دامنه، امکان خروجی و انتقال داده فراهم شود. [طرح حساب و همگام‌سازی](docs/account-sync.md) و [روش جایگزینی ویدیو](docs/video-replacement.md) جزئیات فنی را توضیح می‌دهند.
 
 ## منابع و اعتبارها
 
