@@ -2,7 +2,7 @@
 
 HD clips autoplay muted and loop. Tap the video to pause or resume. HamSet stills cover unavailable clips. The 360° viewer is disabled. Change models in mobile/display.json and rebuild to restore it.
 
-This is a separate Persian RTL preview. It leaves Phase 0 storage, phone testing and production alone. Serve from its own HTTPS origin or localhost. Do not install over the existing app. Choose guest mode to reach the library and برنامه من. With a configured Supabase project, verified accounts start the questionnaire automatically. A completed local profile opens its weekly draft. No health or training data is sent to Supabase.
+This is a separate Persian RTL preview. It leaves Phase 0 storage, phone testing and production alone. Serve from its own HTTPS origin or localhost. Do not install over the existing app. Choose guest mode to reach the library and برنامه من. With a configured Supabase project, verified accounts start the questionnaire automatically. A completed local profile opens Today. No health or training data is sent to Supabase.
 
 ## Local profile
 
@@ -48,4 +48,12 @@ The welcome screen uses HamSet's existing local athlete photograph, an original 
 
 ### Screen map
 
-Launch → welcome → sign up or sign in → email code → profile, experience, capacity, goal, availability, restrictions, recovery, nutrition, preferences → review → weekly plan → player → history. Guest access leads to the library with optional intake. Review holds prevent automatic suggestions. The planned home, builder and progress dashboard remain separate design work.
+Launch → welcome → sign up or sign in → email code → profile, experience, capacity, goal, availability, restrictions, recovery, nutrition, preferences → review → weekly plan → player → history. Guest access leads to the library with optional intake. Review holds prevent automatic suggestions. The custom workout builder remains separate design work.
+
+## Dashboard and calendar
+
+Today shows the active session, the current plan or a rest state. Use the Saturday-first strip to select a date. The calendar uses local date keys and Persian display dates. A stored date takes precedence over a weekly draft. Starting a different day's plan logs the session on the actual local start date. An active session must be finished or discarded before a new one starts.
+
+Weekly totals count distinct dates with completed sessions, plus confirmed sets and elapsed minutes including partial sessions. Timed warm-ups and cooldowns without a set number do not count as sets. Selecting a chart bar opens the corresponding date. No sample data ships with the app.
+
+Run node tests/dashboard.cjs after building. The test uses an isolated fixture and a fixed clock. Set CAPTURE to an existing directory to save mobile screenshots.

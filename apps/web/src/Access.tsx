@@ -61,7 +61,7 @@ function Access({guest}:{guest:()=>void}){
         {sent?<label>کد یک‌بارمصرف<input dir="ltr" className="pin" inputMode="numeric" autoComplete="one-time-code" value={code}
           onChange={e=>setCode(digits(e.target.value))} required pattern="[0-9]{6,10}" maxLength={10} placeholder="• • • • • •"/></label>:
           <label>ایمیل<input type="email" dir="ltr" autoComplete="email" autoCapitalize="none" placeholder="name@example.com" value={email} onChange={e=>setEmail(e.target.value)} required/></label>}
-        {!auth&&<small role="status">ارسال ایمیل در این پیش‌نمایش فعال نیست. برای ساخت برنامه، مهمان وارد شو و «برنامه من» را انتخاب کن.</small>}
+        {!auth&&<small role="status">ارسال ایمیل در این پیش‌نمایش فعال نیست. برای ساخت برنامه، مهمان وارد شو و «ساخت برنامه شخصی» را انتخاب کن.</small>}
         {error&&<p role="alert">{error}</p>}
         <button className="primary" disabled={pending||!auth}>{pending?'در حال بررسی…':sent?'تأیید و ادامه':'دریافت کد'}</button>
         {sent?<button type="button" className="link" disabled={pending||wait>0} onClick={()=>submit(false)}>{wait?'ارسال مجدد تا '+wait.toLocaleString('fa-IR')+' ثانیه':'ارسال دوباره کد'}</button>:

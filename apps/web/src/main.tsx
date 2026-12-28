@@ -6,6 +6,7 @@ import {filterCatalog, type Exercise} from './catalog'
 import {Guide} from './Guide'
 import catalogUrl from './catalog.generated.json?url'
 import './theme.css'
+import {Navigation,type Tab} from './Navigation'
 import {Brand,Gate} from './Access'
 
 const fa=new Intl.NumberFormat("fa-IR")
@@ -16,20 +17,18 @@ const initial={part:'',equipment:'',hd:false,extended:false}
 function Library({rows,owner,exit}:{rows:Exercise[],owner:string,exit:()=>void}){
   const [setup,setSetup]=useState(owner!=='local')
   const [playing,setPlaying]=useState(false)
-  const [profile,setProfile]=useState(owner!=='local')
+  const [tab,setTab]=useState<Tab>('home')
+  function go(next:Tab){setTab(next);window.scrollTo(0,0)}
   const [query,setQuery]=useState('')
   const [filters,setFilters]=useState(initial)
   const [item,select]=useState<Exercise>()
   const [limit,setLimit]=useState(24)
   const results=filterCatalog(rows,query,filters)
-  return <main>
+  return <main className={playing||setup?undefined:"with-dock"}>
     <header><Brand/>{!playing&&<button className="account" onClick={exit}>{owner==='local'?'ورود یا ثبت‌نام':'خروج از حساب'}</button>}</header>
-    {!playing&&!setup&&<nav className="controls" aria-label="بخش‌ها">
-      <button aria-pressed={!profile} onClick={()=>setProfile(false)}>تمرین‌ها</button>
-      <button aria-pressed={profile} onClick={()=>setProfile(true)}>برنامه من</button>
-    </nav>}
-    <div hidden={!profile}><Profile owner={owner} setSetup={setSetup} playing={playing} setPlaying={setPlaying} rows={rows} select={select}/></div>
-    <div hidden={profile}>
+    {!playing&&!setup&&<Navigation tab={tab} go={go}/>}
+    <div hidden={tab==='library'}><Profile tab={tab} go={go} owner={owner} setSetup={setSetup} playing={playing} setPlaying={setPlaying} rows={rows} select={select}/></div>
+    <div hidden={tab!=='library'}>
     <h1>تمرین‌ها</h1>
     <section onChange={()=>setLimit(24)}>
       <input type="search" aria-label="جستجوی تمرین" placeholder="نام فارسی یا انگلیسی حرکت" value={query} onChange={event=>setQuery(event.target.value)}/>

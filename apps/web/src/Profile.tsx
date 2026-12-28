@@ -1,3 +1,5 @@
+import {Dashboard} from './Dashboard'
+import type {Tab} from './Navigation'
 import {Workout,History,lookup} from './Workout'
 import {begin} from './session'
 import {empty,type Work,type Plan} from './migration'
@@ -6,9 +8,9 @@ import {validateWork} from './migration'
 import type {RecordV1} from './profileStore'
 import {useEffect,useMemo,useState} from 'react'
 import type {Exercise} from './catalog'
-import {questionnaire,days,type Field} from './questionnaire'
+import {questionnaire,type Field} from './questionnaire'
 import {mandatory,valid,profileStore,preparePlan,type Answers} from './profileStore'
-import {planDay,type Groups} from './planner'
+import {type Groups} from './planner'
 import groups from './groups.generated.json'
 import {imageUrl} from './Media'
 
@@ -29,7 +31,7 @@ function Question({field,values}:{field:Field,values:string[]}){
     type={options===undefined?'text':'number'} min={options} max={typeof multi==='number'?multi:undefined}
     step={['min','age','frequency','daily','quality','stress','energy'].includes(key)?1:'any'}/></label>
 }
-export function Profile({rows,select,playing,setPlaying,owner,setSetup}:{owner:string,setSetup:(v:boolean)=>void,playing:boolean,setPlaying:(b:boolean)=>void,rows:Exercise[],select:(x:Exercise)=>void}){
+export function Profile({rows,select,playing,setPlaying,owner,setSetup,tab,go:navigate}:{tab:Tab,go:(tab:Tab)=>void,owner:string,setSetup:(v:boolean)=>void,playing:boolean,setPlaying:(b:boolean)=>void,rows:Exercise[],select:(x:Exercise)=>void}){
   const pages=useMemo(()=>questionnaire(Object.fromEntries(rows.filter(r=>typeof r.id==='number'&&r.group!==10).map(r=>[r.id,r.title]))),[rows])
   const [record,setRecord]=useState<RecordV1>()
   const saved=record?.answers
@@ -53,14 +55,14 @@ export function Profile({rows,select,playing,setPlaying,owner,setSetup}:{owner:s
       setRecord(record);setSetup(false)
     }).catch(()=>{block(true);warn('خواندن پروفایل ممکن نیست. برای حفظ اطلاعات، ذخیره غیرفعال شد.')}).finally(()=>setBusy(false))
   },[pages,ids,owner,setSetup])
-  function move(n:number){if(n<0||n===pages.length)review(false);warn('');go(n);window.scrollTo(0,0)}
+  function move(n:number){setSetup(n>=0);if(n<0||n===pages.length)review(false);warn('');go(n);window.scrollTo(0,0)}
   async function persist(clear=false,imported?:RecordV1){
     setBusy(true)
     try{
       const value=await profileStore(owner,clear?'delete':'save',record,imported??{...record,version:1,answers:draft})
       setRecord(value);setDraft({});confirmRemove(false)
       const required=owner!=='local'&&!value
-      setSetup(required);move(required?0:-1)
+      move(required?0:-1);if(value)navigate('home')
     }catch{warn(clear?"حذف انجام نشد. دوباره تلاش کنید.":failure)}finally{setBusy(false)}
   }
   useEffect(()=>{
@@ -135,6 +137,8 @@ export function Profile({rows,select,playing,setPlaying,owner,setSetup}:{owner:s
   if(busy)return <p>در حال بررسی پروفایل…</p>
   const plan=saved&&preparePlan(groups as unknown as Groups,saved)
   if(plan)plan.prefs.rest=work.rest??60
+  if(tab!=='profile')return <>{alert}<Dashboard rows={rows} tab={tab} go={navigate} work={work} config={plan} saved={saved}
+    busy={writing} start={start} select={select} resume={()=>showPlayer(true)} signup={()=>{setDraft({});move(0)}}/></>
   return <section className="intake">
     <h2>{saved?'برنامه هفتگی '+(saved.name?.[0]??'من'):'ساخت پروفایل تمرینی'}</h2>
     {!saved&&<p>با پاسخ به پرسش‌ها، پیش‌نویس برنامهٔ هفتگی خود را ببینید. اطلاعات فقط روی همین مرورگر می‌ماند.</p>}
@@ -149,20 +153,9 @@ export function Profile({rows,select,playing,setPlaying,owner,setSetup}:{owner:s
     <button disabled={writing} onClick={()=>{setDraft(saved??{});confirmRemove(false);move(0)}}>{saved?'ویرایش پروفایل':'شروع پرسش‌نامه'}</button>
     {!saved&&<ImportBackup fields={pages.flatMap(p=>p[1])} ids={ids} save={data=>persist(false,data)}/>}
     {record?.work?.source&&<button onClick={()=>downloadBackup(record.work!.source!)}>دریافت فایل اصلی انتقال</button>}
-    {saved&&(plan?<><small>پیش‌نویس بر اساس روزها، زمان، سطح، هدف، تجهیزات و ترجیحات انتخابی است. متن آزاد و اطلاعات پزشکی تحلیل نمی‌شوند. استراحت {fa(plan.prefs.rest)} ثانیه است.</small>
-      {days.map((day,i)=>{
-        const d=planDay(plan.choices,plan.prefs,i)
-        if(d.off)return null
-        return <section key={day}><h3>{day} · {fa(plan.prefs.min)} دقیقه</h3>
-          {!!d.ids.length&&!work.run&&<button disabled={writing} onClick={()=>start({...d,rest:plan.prefs.rest})}>اجرای برنامه {day} برای امروز</button>}
-          {!d.ids.length&&<p>با این گزینه‌ها حرکتی پیدا نشد. تجهیزات و ترجیحات را بررسی کنید.</p>}
-          {d.ids.map(id=>{
-            const x=rows.find(r=>r.id===id)!
-            return <button className="entry" key={id} onClick={()=>select(x)}>
-              <img src={imageUrl(x)} alt="" loading="lazy"/><div>{x.title}<small>{fa(d.sets)} ست · {fa(d.reps)} تکرار</small></div>
-            </button>
-          })}</section>
-      })}</>:<p>به دلیل محدودیت ثبت‌شده یا درخواست شما، پیشنهاد خودکار تا بررسی متوقف است.</p>)}
+    {saved&&(plan?<><p>{fa(plan.prefs.days.length)} روز در هفته · هر جلسه {fa(plan.prefs.min)} دقیقه</p>
+      <button onClick={()=>navigate('week')}>مشاهده تقویم تمرین</button>
+      <small>پیش‌نویس بر اساس زمان، سطح، هدف، تجهیزات و ترجیحات انتخابی است. متن آزاد و اطلاعات پزشکی تحلیل نمی‌شوند.</small></>:<p>پیشنهاد خودکار تا بررسی پروفایل متوقف است.</p>)}
     {saved&&!writing&&<div className="controls">{remove?<><small>برنامه‌ها، سوابق و نسخه اصلی انتقال هم از این مرورگر حذف می‌شوند.</small><button onClick={()=>persist(true)}>تأیید حذف پروفایل</button><button onClick={()=>confirmRemove(false)}>لغو</button></>:<button onClick={()=>confirmRemove(true)}>حذف پروفایل محلی</button>}</div>}
   </section>
 }

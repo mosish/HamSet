@@ -1,0 +1,72 @@
+const {chromium,devices}=require('playwright')
+const assert=require('node:assert/strict')
+const path=require('node:path')
+async function run(){
+ const {preview}=await import('vite')
+ const server=await preview({root:__dirname+'/..',preview:{host:'127.0.0.1',port:0}})
+ const b=await chromium.launch(process.env.CHROME?{channel:'chrome'}:{})
+ try{
+  const p=await b.newPage({...devices['Pixel 7'],deviceScaleFactor:1,timezoneId:'Asia/Tehran'})
+  p.setDefaultTimeout(12000)
+  const click=async name=>{await p.getByRole('button',{name,exact:true}).click()}
+  async function shot(name){
+    await p.evaluate(async()=>{
+      await document.fonts.ready
+      await Promise.all([...document.images].filter(x=>x.getBoundingClientRect().top<innerHeight&&x.offsetWidth).map(x=>{x.loading='eager';return x.decode()}))
+    })
+    assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+    if(process.env.CAPTURE)await p.screenshot({path:path.join(process.env.CAPTURE,name+'.png')})
+  }
+  await p.clock.setFixedTime(new Date('2026-12-28T08:00:00Z'))
+  await p.goto(server.resolvedUrls.local[0])
+  await click('ادامه به‌عنوان مهمان')
+  await p.getByText('ساخت برنامه شخصی').waitFor()
+  await shot('guest')
+  await click('برنامه من')
+  await p.getByText('انتقال از نسخه قبلی').click()
+  const date='2026-12-28',p0={name:'آرمان',days:[0,2,4],gear:[0,5,6,13,46],goal:1,level:1,rest:75,min:45,home:0,risk:[],focus:[],intake:{hold:0}}
+  const step={id:225,time:0,j:1,reps:10,kg:15}
+  const raw=JSON.stringify({p:p0,plans:{[date]:{...p0,before:[25],after:[676],targets:[0],ids:[225,0,230],sets:3,reps:10}},history:[
+    {date:'2026-12-26',sec:2280,done:true,total:12,log:Array.from({length:12},()=>step)}
+  ]})
+  await p.locator('input[type=file]').setInputFiles({name:'sample.json',mimeType:'application/json',buffer:Buffer.from(raw)})
+  await click('تأیید انتقال')
+  await p.getByText('سلام، آرمان').waitFor()
+  await shot('dashboard')
+  await p.locator('.exercise-link:visible').first().evaluate(e=>e.scrollIntoView({block:'center'}))
+  await shot('movements')
+  await p.evaluate(()=>window.scrollTo(0,0))
+  await p.locator('.exercise-link:visible').first().click()
+  await p.locator('dialog video').waitFor()
+  await click('بستن')
+  await p.evaluate(()=>window.scrollTo(0,0))
+  assert.equal(await p.locator('.week-strip button').count(),7)
+  await click('تقویم')
+  await shot('calendar')
+  await p.locator('.week-strip button').nth(3).click()
+  await p.getByText('روز استراحت').waitFor()
+  await shot('rest')
+  await click('هفته بعد')
+  await click('بازگشت به امروز')
+  await click('شروع تمرین')
+  await p.waitForFunction(()=>document.querySelector('.workout video')?.currentTime>0)
+  await click('ذخیره و خروج')
+  await click('امروز')
+  await p.locator('.resume-card').waitFor()
+  await shot('resume')
+  await click('پیشرفت')
+  await shot('progress')
+  await p.locator('.weekly-chart button').first().click()
+  assert.equal(await p.locator('.week-strip button').first().getAttribute('aria-pressed'),'true')
+  await click('حرکات')
+  await p.getByText('۷۱۵ حرکت').waitFor()
+  await shot('explore')
+  await click('برنامه من')
+  await shot('myplan')
+  await p.setViewportSize({width:320,height:640})
+  await click('امروز')
+  await shot('narrow')
+  console.log('Dashboard, direct day selection, weekly navigation, session resume and 320px layout passed')
+ }finally{await b.close();await server.close()}
+}
+run().catch(e=>{console.error(e);process.exitCode=1})
