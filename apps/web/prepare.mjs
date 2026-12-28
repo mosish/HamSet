@@ -12,6 +12,9 @@ const aliases=JSON.parse(source.split('const nativePlanfit = ')[1].split(';')[0]
 const linked=new Set(Object.values(aliases))
 const section=source.split('const library = ')[1].split('[...library, extra]')[0]
 const groups=JSON.parse(('['+section.replace(/,\s*extra = /,',').split(';')[0]+']').replace(/,\s*\]/g,']'))
+assert(groups[0].length===10 && groups[0].flat().every(([id,title,...gear])=>
+  Number.isInteger(id) && typeof title==='string' && steps[id] && gear.every(Number.isInteger)))
+writeFileSync('src/groups.generated.json',JSON.stringify(groups[0]))
 const parts=['chest','shoulder','triceps','core','back','biceps','leg','leg','leg','leg','mobility']
 const labels=new Map()
 for(const [group,list] of [...groups[0],groups[1]].entries()){

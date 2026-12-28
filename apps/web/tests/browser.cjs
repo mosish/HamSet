@@ -53,6 +53,63 @@ async function check(engine,device,url){
       await p.locator('dialog li').first().waitFor()
       assert.equal(await p.evaluate(async()=>(await fetch('./hd/2001.mp4')).status),200)
     }
+    await p.reload()
+    await p.getByText('برنامه من',{exact:true}).click()
+    await p.getByText('شروع پرسش‌نامه').click()
+    const next=()=>p.getByRole('button',{name:'ادامه',exact:true}).click()
+    const choose=(key,value)=>p.locator('input[name="'+key+'"][value="'+value+'"]').check()
+    await p.fill('[name=name]','آزمون')
+    await next()
+    await choose('level',0)
+    await next()
+    await next()
+    await choose('goal',1)
+    await next()
+    await choose('home',1)
+    await p.fill('[name=min]','30')
+    await next()
+    await p.locator('form [role=alert]').waitFor()
+    await choose('days',0)
+    await next()
+    await choose('hold',0)
+    for(let i=0;i<4;i++)await next()
+    const save=()=>p.getByText('ذخیره و نمایش برنامه').click()
+    await save()
+    await p.locator('.intake .entry').first().waitFor()
+    await p.reload()
+    await p.getByText('برنامه من',{exact:true}).click()
+    await p.getByText('برنامه هفتگی آزمون').waitFor()
+    await p.getByText('ویرایش پروفایل').click()
+    for(let i=0;i<5;i++)await next()
+    await choose('hold',1)
+    for(let i=0;i<4;i++)await next()
+    await p.evaluate(()=>{
+      const put=IDBObjectStore.prototype.put
+      IDBObjectStore.prototype.put=function(...args){
+        IDBObjectStore.prototype.put=put
+        const request=put.apply(this,args)
+        this.transaction.abort()
+        return request
+      }
+    })
+    await save()
+    await p.locator('form [role=alert]').waitFor()
+    assert.equal(await p.evaluate(async()=>{
+      return new Promise((resolve,reject)=>{
+        const req=indexedDB.open('hamset-preview-profile')
+        req.onerror=()=>reject(req.error)
+        req.onsuccess=()=>{
+          const read=req.result.transaction('profiles').objectStore('profiles').get('local')
+          read.onsuccess=()=>{req.result.close();resolve(read.result.answers.hold[0])}
+        }
+      })
+    }),'0')
+    await save()
+    await p.getByText(/پیشنهاد خودکار تا بررسی/).waitFor()
+    assert.equal(await p.locator('.intake .entry').count(),0)
+    await p.getByText('حذف پروفایل محلی').click()
+    await p.getByText('تأیید حذف پروفایل').click()
+    await p.getByText('شروع پرسش‌نامه').waitFor()
     assert.deepEqual(errors,[])
     console.log(device,'browser emulation passed')
   }finally{await browser.close()}

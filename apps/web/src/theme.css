@@ -35,3 +35,16 @@ dialog h2{margin:.5rem 0;font-size:1.2rem}
 dialog small{margin-bottom:.6rem}
 
 .hamset-still{display:block;width:100%;height:min(56vw,34svh);object-fit:contain}
+
+nav.controls{margin-top:1.2rem}
+.intake{overflow-wrap:anywhere}
+.intake progress{width:100%;accent-color:#ff924c}
+.intake h2{margin:.5rem 0}
+.intake fieldset,.intake details{min-width:0;margin:.8rem 0;padding:.6rem 1rem;background:#211918;border:1px solid #ffffff24;border-radius:16px}
+.intake legend,.intake summary{color:#ffb07a;padding:.25rem}
+.intake .answer{display:block;margin:.7rem 0 0}
+.answer input{margin-top:.25rem;font-size:16px}
+.intake input[type=radio]{width:17px;height:17px;accent-color:#ff924c;margin:0}
+.intake details label{display:flex}
+.intake details[open]{max-height:48svh;overflow:auto}
+.intake h3{margin:1.4rem 0 .4rem}

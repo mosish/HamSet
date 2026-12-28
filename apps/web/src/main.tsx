@@ -1,3 +1,4 @@
+import {Profile} from './Profile'
 import {imageUrl} from './Media'
 import {useState} from 'react'
 import {createRoot} from 'react-dom/client'
@@ -12,13 +13,20 @@ const gear={body:'وزن بدن',barbell:'هالتر',dumbbell:'دمبل',machin
 const options=(labels:Record<string,string>)=>Object.entries(labels).map(([v,t])=><option key={v} value={v}>{t}</option>)
 const initial={part:'',equipment:'',hd:false,extended:false}
 function Library({rows}:{rows:Exercise[]}){
+  const [profile,setProfile]=useState(false)
   const [query,setQuery]=useState('')
   const [filters,setFilters]=useState(initial)
   const [item,select]=useState<Exercise>()
   const [limit,setLimit]=useState(24)
   const results=filterCatalog(rows,query,filters)
   return <main>
-    <header><b dir="ltr">Ham<span>Set</span></b><small>پیش‌نمایش کتابخانه</small></header>
+    <header><b dir="ltr">Ham<span>Set</span></b><small>پیش‌نمایش شخصی</small></header>
+    <nav className="controls" aria-label="بخش‌ها">
+      <button aria-pressed={!profile} onClick={()=>setProfile(false)}>تمرین‌ها</button>
+      <button aria-pressed={profile} onClick={()=>setProfile(true)}>برنامه من</button>
+    </nav>
+    <div hidden={!profile}><Profile rows={rows} select={select}/></div>
+    <div hidden={profile}>
     <h1>تمرین‌ها</h1>
     <section onChange={()=>setLimit(24)}>
       <input type="search" aria-label="جستجوی تمرین" placeholder="نام فارسی یا انگلیسی حرکت" value={query} onChange={event=>setQuery(event.target.value)}/>
@@ -36,6 +44,7 @@ function Library({rows}:{rows:Exercise[]}){
       <div>{x.title}<small dir="ltr">{x.name}</small></div>
     </button>)}
     {results.length>limit && <button onClick={()=>setLimit(limit+24)}>نمایش بیشتر</button>}
+    </div>
     {item&&<Guide item={item} rows={rows} onClose={()=>select(undefined)}/>}
   </main>
 }

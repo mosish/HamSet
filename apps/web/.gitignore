@@ -8,3 +8,5 @@ public/licenses/
 public/icon*.png
 public/library.webmanifest
 
+
+src/groups.generated.json

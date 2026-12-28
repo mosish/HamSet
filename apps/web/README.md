@@ -2,7 +2,14 @@
 
 HD clips autoplay muted and loop. Tap the video to pause or resume. HamSet stills cover unavailable clips. The 360° viewer is disabled. Change models in mobile/display.json and rebuild to restore it.
 
-This is a separate Persian RTL preview. It leaves Phase 0 storage, phone testing and production alone. Serve from its own HTTPS origin or localhost. Do not install over the existing app. The current UI is a read-only library. The planner is tested independently and has no profile or session writes.
+This is a separate Persian RTL preview. It leaves Phase 0 storage, phone testing and production alone. Serve from its own HTTPS origin or localhost. Do not install over the existing app. The library remains available to guests. Open برنامه من to create a device-local profile, review answers and view a draft week. No account or workout session writes are involved.
+
+## Local profile
+
+- Nine Persian sections cover profile, training history, current ability, goals, availability, restrictions, recovery, nutrition and preferences. Optional answers can be omitted. Drafts remain in memory until final confirmation.
+- IndexedDB database hamset-preview-profile stores one versioned record. Editing replaces it in one transaction. Validation failures on read block writes. Delete requires confirmation. Browser storage is shared by anyone using this browser profile. Clearing site data removes it.
+- Weekly drafts use the legacy Saturday-first engine with selected equipment, days, time, level, goal and muscle priorities. Preferences rank eligible exercises and exclusions remove candidates first. A selected restriction or review hold suspends all suggestions. Free text and medical data are not interpreted. The preview assumes 60 seconds between sets and excludes warm-up and cooldown. This is a draft, not medical clearance.
+- Browser tests cover create, reload, failed transaction rollback, retry, hold and deletion. Chrome runs this flow offline.
 
 ## Build
 
@@ -16,4 +23,4 @@ From apps/web run npm ci, npm test, npm run build and npm run preview. Set REQUI
 - The installed preview caches the shell, guides, posters and 20 selected animations. The default build omits Three.js. Uncached streams require internet. The worker only cleans up this preview's cache namespace.
 - With Playwright, Chrome and WebKit on the test machine, set CHROME=1 for installed Chrome. Run node tests/browser.cjs after building. Mobile emulation covers HD playback, guide navigation, filters, alternatives and range responses. Chrome also checks offline reload. Real phones remain a separate gate.
 - Run node --experimental-strip-types tests/parity.mjs with a prepared mobile/index.html. The harness compares generated sessions for 60 fixture profiles across seven days. It uses an isolated browser with no real user data. Equal output does not establish clinical suitability.
-- Next work includes profile and questionnaire integration, safe storage migration and the session player. Keep the legacy build available until the new client passes the complete recovery suite.
+- Next work includes safe storage migration and the session player. Keep the legacy build available until the new client passes the complete recovery suite.
