@@ -1,0 +1,15 @@
+@font-face{font-family:Vazir;src:url('../../../mobile/media/vazirmatn-arabic-400-normal.woff2');font-display:swap}
+:root{color-scheme:dark;background:#100909;color:#fffafa;font:16px/1.8 Vazir,sans-serif}
+main{max-width:38rem;margin:auto;padding:1.25rem}
+header{display:flex;align-items:center;justify-content:space-between}
+b{font:italic 800 24px system-ui}
+span,p,summary::marker{color:#ff924c}
+small{display:block;color:#d9c8bf;font-size:14px}
+input,button,details{width:100%;box-sizing:border-box;font:inherit;color:inherit;background:#211918;border:1px solid #ffffff24;border-radius:16px;margin-bottom:.6rem}
+input,button,summary{padding:.8rem 1rem}
+summary,button{cursor:pointer}
+summary small{text-align:right}
+ol{padding-inline:2.5rem 1rem}
+li{margin-block:.5rem}
+button{color:#190900;background:#ff924c}
+:focus-visible{outline:2px solid #ff924c}

@@ -1,5 +1,5 @@
 // Run from the repository root with Playwright available. Uses a fresh, disposable browser.
-const { chromium } = require('playwright');
+const { chromium, webkit, devices } = require('playwright');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const http = require('node:http');
@@ -17,9 +17,14 @@ const server = http.createServer((req,res)=>{
 });
 async function run(){
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
-  const browser=await chromium.launch(process.env.CHROME ? {channel:'chrome'} : {});
+  const ios=process.env.MOBILE==='ios';
+  const engine=ios?webkit:chromium;
+  const browser=await engine.launch(!ios && process.env.CHROME ? {channel:'chrome'} : {});
   try {
-    const context=await browser.newContext({viewport:{width:390,height:844},timezoneId:'Asia/Tehran'});
+    const profile=ios?'iPhone 13':'Pixel 7';
+    const options=process.env.MOBILE?devices[profile]:{viewport:{width:390,height:844}};
+    if(process.env.MOBILE)console.log('Emulation only:',profile,browser.version());
+    const context=await browser.newContext({...options,timezoneId:'Asia/Tehran'});
     const p=await context.newPage();
     const errors=[];
     p.on('pageerror',e=>errors.push(e.message));
@@ -52,7 +57,12 @@ async function run(){
     assert.equal(first.run.resting,true);
     assert.equal(first.run.log[0].kg,17.5);
     assert.equal(first.run.log[0].reps,9);
-    await context.setOffline(true);
+    // Stop the only test origin so reloads must come from the service worker.
+    // Windows WebKit's setOffline can abort navigation before worker dispatch.
+    if(ios){
+      server.close();
+      server.closeAllConnections();
+    }else await context.setOffline(true);
     await p.reload();
     await p.waitForSelector('main h1');
     assert.equal(await p.evaluate(()=>s.p.name),'Fixture');
