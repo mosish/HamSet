@@ -66,7 +66,7 @@ async function run(){
     await p.fill('#reps','9');
     await p.fill('#kg','17.5');
     await p.evaluate(()=>advance(true));
-    assert(await p.locator('main .hamset-still').isVisible());
+    await p.waitForFunction(()=>document.querySelector('main video')?.currentTime>0);
     assert.equal(await p.locator('main canvas').count(),0);
     const state=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('hamset1')));
     const first=await state();

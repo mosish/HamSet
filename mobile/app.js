@@ -81,6 +81,7 @@ const btn = (a, f, c = "", i = "") =>
       "</div>";
     dlg.showModal();
     dlg.scrollTop = 0;
+    startHD(dlg);
   };
 const days = "شنبه یکشنبه دوشنبه سه‌شنبه چهارشنبه پنجشنبه جمعه".split(" "),
   mus = "سینه سرشانه پشت‌بازو شکم پشت جلو‌بازو چهارسر پشت‌ران باسن ساق".split(
@@ -493,6 +494,12 @@ function stillImage(id,small=false){
   const title=planfitById.get(id)?.title ?? db[key]?.title;
   return `<img class="${small?'thumb':'hamset-still'}" ${small?'loading="lazy"':''} src="${src}" alt="${small?'':esc(title)}">`;
 }
+function startHD(container){
+  const video=container.querySelector(".hd-player video[autoplay]");
+  if(!video)return;
+  video.muted=true;
+  video.play().catch(()=>{}); // A tap can still start playback under device restrictions.
+}
 function toggleHD(video){
   video.autoplay=false;
   if(video.paused)video.play().catch(()=>{});
@@ -508,7 +515,7 @@ function hdPanel(id, hidden=false) {
       onclick="toggleHD(this)" onkeydown="if(event.key===' '||event.key==='Enter'){event.preventDefault();if(!event.repeat)toggleHD(this)}"
       onplaying="this.setAttribute('aria-pressed','true')" onpause="this.setAttribute('aria-pressed','false')"
       poster="${offlineHD[asset]?.poster ?? 'media/hamset-hd/'+asset+'.webp'}"
-      ${hidden?"data-src":"src"}="${offlineHD[asset]?.movie ?? 'media/hd/'+asset+'.mp4'}"
+      ${hidden?"data-src":"src"}="${location.protocol==='file:' && offlineHD[asset]?.movie || 'media/hd/'+asset+'.mp4'}"
       onerror="retryHD(this)"></video>
     <small role="status"></small></section>`;
 }
@@ -1097,11 +1104,12 @@ function player() {
     title = external ? external.title : db[x.id].title,
     rest = r.resting,
     paused = !r.since;
-  main.innerHTML = `<section class="player center"><div class="between">${btn("", "leave()", "plain", "x")}<b>${n(r.i + 1)} از ${n(r.q.length)}</b><b id="elapsed" class="clock"></b></div><progress style="width:100%" value="${r.i}" max="${r.q.length}"></progress>${rest ? stillImage(x.id) : exerciseMedia(x.id)}<section class="panel console stack"><div><span class="tag">${rest ? "استراحت" : x.t + (x.j ? " · ست " + n(x.j) + " از " + n(r.sets) : "")}</span><h1>${rest ? "بعدی · " : ""}${esc(title)}</h1>${external ? "" : `<p class="cue">${patterns[x.id].cue}</p>`}</div>
+  main.innerHTML = `<section class="player center"><div class="between">${btn("", "leave()", "plain", "x")}<b>${n(r.i + 1)} از ${n(r.q.length)}</b><b id="elapsed" class="clock"></b></div><progress style="width:100%" value="${r.i}" max="${r.q.length}"></progress>${exerciseMedia(x.id)}<section class="panel console stack"><div><span class="tag">${rest ? "استراحت" : x.t + (x.j ? " · ست " + n(x.j) + " از " + n(r.sets) : "")}</span><h1>${rest ? "بعدی · " : ""}${esc(title)}</h1>${external ? "" : `<p class="cue">${patterns[x.id].cue}</p>`}</div>
  ${rest || x.time ? '<div class="timer" id="counter"></div>' : '<div class="fields">' + field("reps", "تکرار واقعی", x.reps, "number", 1) + field("kg", "وزنه (کیلوگرم)", x.kg) + "</div>"}
  ${rest ? '<div class="row" style="justify-content:center">' + btn("۱۵+ ثانیه", "adjust(15)") + btn("۱۵− ثانیه", "adjust(-15)") + "</div>" : ""}
  <div class="row">${btn(paused ? "ادامه" : "توقف", "pause()", "", paused ? "play" : "pause")}${btn("راهنما", exerciseAction(x.id).replace(/\)$/, ",true)"), "plain", "circle-help")}${!rest ? btn("رد کردن", "advance(false)", "plain", "skip-forward") : ""}</div>
  ${paused ? "<small>تمرین متوقف شده</small>" : btn(rest ? "پایان استراحت" : x.j ? "ثبت ست" : "حرکت بعدی", "advance(true)", "primary", "check")}</section></section>`;
+  startHD(main);
   if ($("#reps")) {
     $("#reps").step = "1";
     $("#reps").required = true;
