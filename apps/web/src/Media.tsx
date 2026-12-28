@@ -59,7 +59,12 @@ export function imageUrl(item:Exercise){
 }
 
 export function Media({item}:{item:Exercise}){
-  const [movie,setMovie]=useState(false)
+  const [movie,setMovie]=useState(Boolean(item.hd))
+  const [playing,setPlaying]=useState(false)
+  function toggle(video:HTMLVideoElement){
+    if(video.paused)void video.play().catch(()=>{})
+    else video.pause()
+  }
   const [failed,setFailed]=useState(false)
   const base=import.meta.env.BASE_URL
   return <>
@@ -72,7 +77,15 @@ export function Media({item}:{item:Exercise}){
     {display.models && !movie && item.model!==undefined && <Model id={item.model}/>}
     {movie && item.hd && (failed?
       <div role="alert">دریافت انیمیشن ممکن نشد.<button onClick={()=>setFailed(false)}>تلاش دوباره</button></div>:
-      <video autoPlay playsInline controls muted loop preload="none" aria-label={item.title}
+      <video autoPlay playsInline muted loop role="button" tabIndex={0} aria-pressed={playing}
+        onPlaying={()=>setPlaying(true)} onPause={()=>setPlaying(false)}
+        onClick={e=>toggle(e.currentTarget)}
+        onKeyDown={e=>{
+          if(e.key===' ' || e.key==='Enter'){
+            e.preventDefault()
+            if(!e.repeat)toggle(e.currentTarget)
+          }
+        }} aria-label={item.title}
         onError={()=>setFailed(true)} poster={base+'posters/'+item.hd+'.webp'} src={base+'hd/'+item.hd+'.mp4'}/>)}
   </>
 }

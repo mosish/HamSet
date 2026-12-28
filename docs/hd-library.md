@@ -1,6 +1,6 @@
 # Phase 0 · HamSet-HD exercise media
 
-HamSet stills appear first. Tap to play available HD clips. The 360° viewer is disabled. Change models in mobile/display.json and rebuild to restore it.
+HD clips autoplay muted and loop. Tap the video to pause or resume. HamSet stills cover unavailable clips. The 360° viewer is disabled. Change models in mobile/display.json and rebuild to restore it.
 
 The exercise player, session, library and swap dialog no longer load the old Planfit MP4s or their external animation and alternative links. Existing planfit:slug identifiers and instructions remain compatible with saved workouts. No new exercise models were synthesized. The original 73 native exercises retain their own models. A linked entry can reuse the same model where an exact relationship exists.
 
@@ -44,4 +44,4 @@ python package_hd.py
 
 On the same volume, --link on the preparation command avoids a second copy of the large GIFs. Never edit linked assets in place. The archive produced one directory above mobile/ contains the complete static deployment. Serve it at an isolated HTTPS origin. A source-only checkout does not contain the streaming media. Preserve existing legacy files as rollback inputs only.
 
-Run node tests/legacy.cjs from the repository root with Playwright installed. MOBILE=ios and MOBILE=android select WebKit and Chromium emulation. These do not replace physical checks. In the installed app test «پرس سینه دمبل» for HD / still switching, Ab Wheel for streaming and the alternatives list on both. Test the bundled standard bench press after going offline. The previous six-video test limitation no longer applies to this package.
+Run node tests/legacy.cjs from the repository root with Playwright installed. MOBILE=ios and MOBILE=android select WebKit and Chromium emulation. These do not replace physical checks. In the installed app test «پرس سینه دمبل» for HD autoplay and tap to pause or resume, Ab Wheel for streaming and the alternatives list on both. Test the bundled standard bench press after going offline. The previous six-video test limitation no longer applies to this package.

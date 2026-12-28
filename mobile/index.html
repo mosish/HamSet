@@ -2181,25 +2181,20 @@ function stillImage(id,small=false){
   const title=planfitById.get(id)?.title ?? db[key]?.title;
   return `<img class="${small?'thumb':'hamset-still'}" ${small?'loading="lazy"':''} src="${src}" alt="${small?'':esc(title)}">`;
 }
-function showClip(button){
-  const section=button.closest('.hamset-media');
-  const box=section.querySelector('.hd-player');
-  const video=box.querySelector('video');
-  const playing=box.hidden;
-  section.querySelector('.hamset-still').hidden=playing;
-  box.hidden=!playing;
-  button.textContent=playing?"نمایش تصویر":"پخش انیمیشن هم‌ست HD";
-  button.setAttribute('aria-expanded',String(playing));
-  if(!playing){video.pause();return}
-  if(!video.hasAttribute('src'))video.src=video.dataset.src;
-  video.play().catch(()=>{});
+function toggleHD(video){
+  video.autoplay=false;
+  if(video.paused)video.play().catch(()=>{});
+  else video.pause();
 }
 function hdPanel(id, hidden=false) {
   const asset=hdId(id);
   if(!asset) return "";
   const title=planfitById.get(id)?.title ?? db[id].title;
   return `<section class="hd-player" ${hidden?"hidden":""} data-asset="${asset}">
-    <video aria-label="انیمیشن هم‌ست · ${esc(title)}" muted playsinline loop controls preload="none"
+    <video aria-label="انیمیشن هم‌ست · ${esc(title)}" muted playsinline loop ${hidden?'preload="none"':'autoplay'}
+      tabindex="0" role="button" aria-pressed="false"
+      onclick="toggleHD(this)" onkeydown="if(event.key===' '||event.key==='Enter'){event.preventDefault();if(!event.repeat)toggleHD(this)}"
+      onplaying="this.setAttribute('aria-pressed','true')" onpause="this.setAttribute('aria-pressed','false')"
       poster="${offlineHD[asset]?.poster ?? 'media/hamset-hd/'+asset+'.webp'}"
       ${hidden?"data-src":"src"}="${offlineHD[asset]?.movie ?? 'media/hd/'+asset+'.mp4'}"
       onerror="retryHD(this)"></video>
@@ -2207,12 +2202,17 @@ function hdPanel(id, hidden=false) {
 }
 async function retryHD(video){
   const unavailable=()=>{
+    const still=document.createElement("img");
+    still.src=video.poster;
+    still.alt=video.getAttribute("aria-label");
+    still.className="hamset-still";
     video.nextElementSibling.textContent="انیمیشن در دسترس نیست. راهنمای حرکت را بخوانید.";
+    video.replaceWith(still);
   };
   // Some WebKit hosts reject ranged media requests. Retry once as a complete file.
   if(video.dataset.retried || !video.getAttribute("src")?.startsWith("media/hd/"))return unavailable();
   video.dataset.retried="1";
-  const play=!video.paused;
+  const play=video.autoplay || !video.paused;
   try{
     const response=await fetch(video.src);
     if(!response.ok)throw Error();
@@ -2226,12 +2226,7 @@ async function retryHD(video){
   }catch{if(video.isConnected)unavailable()}
 }
 function exerciseMedia(id) {
-  if(!showModels){
-    const poster=stillImage(id);
-    if(!hdId(id))return poster;
-    return `<section class="hamset-media">${poster}${hdPanel(id,true)}
-      <button type="button" class="wide" aria-expanded="false" onclick="showClip(this)">پخش انیمیشن هم‌ست HD</button></section>`;
-  }
+  if(!showModels)return hdPanel(id) || stillImage(id);
   id=sameExerciseId(id);
   if(typeof id!=="number"){
     const asset=hdId(id);

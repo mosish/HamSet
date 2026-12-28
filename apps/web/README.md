@@ -1,6 +1,6 @@
 # Phase 1 · React library and planner foundation
 
-HamSet stills appear first. Tap to play available HD clips. The 360° viewer is disabled. Change models in mobile/display.json and rebuild to restore it.
+HD clips autoplay muted and loop. Tap the video to pause or resume. HamSet stills cover unavailable clips. The 360° viewer is disabled. Change models in mobile/display.json and rebuild to restore it.
 
 This is a separate Persian RTL preview. It leaves Phase 0 storage, phone testing and production alone. Serve from its own HTTPS origin or localhost. Do not install over the existing app. The current UI is a read-only library. The planner is tested independently and has no profile or session writes.
 
