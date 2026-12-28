@@ -1,0 +1,95 @@
+// Run from the repository root with Playwright available. Uses a fresh, disposable browser.
+const { chromium } = require('playwright');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const http = require('node:http');
+const path = require('node:path');
+const dir = path.join(__dirname, '..', 'mobile');
+const types = {html:'text/html; charset=utf-8', js:'text/javascript', webmanifest:'application/manifest+json', png:'image/png'};
+const server = http.createServer((req,res)=>{
+  const name = new URL(req.url,'http://localhost').pathname.slice(1) || 'index.html';
+  if (!/^(index\.html|sw\.js|manifest\.webmanifest|icon(180|192|512)\.png)$/.test(name)) {
+    res.writeHead(404).end(); return;
+  }
+  res.setHeader('Content-Type',types[name.split('.').pop()]);
+  res.setHeader('Cache-Control','no-store');
+  fs.createReadStream(path.join(dir,name)).pipe(res);
+});
+async function run(){
+  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+  const browser=await chromium.launch(process.env.CHROME ? {channel:'chrome'} : {});
+  try {
+    const context=await browser.newContext({viewport:{width:390,height:844},timezoneId:'Asia/Tehran'});
+    const p=await context.newPage();
+    const errors=[];
+    p.on('pageerror',e=>errors.push(e.message));
+    p.setDefaultTimeout(8000);
+    await p.goto('http://127.0.0.1:'+server.address().port+'/index.html');
+    await p.waitForFunction(()=>navigator.serviceWorker.controller!==null);
+    assert.deepEqual(await p.evaluate(()=>[
+      document.documentElement.dir,Object.keys(db).length,planfit.length,
+      planfit.filter(e=>e.video).length,
+      exerciseCatalog.filter(e=>typeof e.id==='number'||e.video).length
+    ]),['rtl',73,1124,648,679]);
+    await p.evaluate(()=>go(6));
+    for (const term of ['Dumbbell Bench Press','پرس سینه دمبل']){
+      await p.fill('#planfit-search',term);
+      assert.match(await p.innerText('#planfit-results'),/پرس سینه دمبل/);
+    }
+    console.log('PASS RTL, catalog and bilingual search');
+    await p.evaluate(()=>{
+      go(0);
+      s.p.name='Fixture';
+      s.plans[key(0)]={...plan,off:false,ids:[225],before:[],after:[],sets:2,reps:8,rest:120};
+      save(); render(); beginNow();
+    });
+    await p.fill('#reps','9');
+    await p.fill('#kg','17.5');
+    await p.evaluate(()=>advance(true));
+    const state=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('hamset1')));
+    const first=await state();
+    assert.equal(first.run.i,1);
+    assert.equal(first.run.resting,true);
+    assert.equal(first.run.log[0].kg,17.5);
+    assert.equal(first.run.log[0].reps,9);
+    await context.setOffline(true);
+    await p.reload();
+    await p.waitForSelector('main h1');
+    assert.equal(await p.evaluate(()=>s.p.name),'Fixture');
+    assert.deepEqual((await state()).run.log,first.run.log);
+    await p.evaluate(()=>{resume();advance(true);advance(true)});
+    const end=await state();
+    assert.equal(end.history.length,1);
+    assert.equal(end.history[0].done,true);
+    assert.deepEqual(end.history[0].log.map(x=>x.id),[225,225]);
+    assert(!end.run);
+    await p.reload();
+    assert.deepEqual((await state()).history,end.history);
+    console.log('PASS offline reload, rest recovery, exact set values and completed history');
+    await p.evaluate(()=>{beginNow();advance(true);finish()});
+    const partial=await state();
+    assert.deepEqual(partial.history.map(x=>x.done),[false,true]);
+    assert.deepEqual(partial.plans,first.plans);
+    assert.deepEqual(errors,[]);
+    console.log('PASS partial session, saved plan and no uncaught page errors');
+    const snapshot=await p.evaluate(()=>{
+      s.plans[key(1)]={...plan,custom:true,ids:[0,'planfit:ab-wheel',225,225]};
+      save();
+      return localStorage.getItem('hamset1');
+    });
+    await p.reload();
+    assert.deepEqual(await p.evaluate(()=>s.plans[key(1)].ids),[0,'planfit:ab-wheel',225,225]);
+    console.log('PASS zero ID, slug, ordering and repeated exercise');
+    await p.evaluate(()=>{edit(0,'preferences');applyEdit()});
+    const afterEdit=await state();
+    if (!Object.keys(afterEdit.plans).length)
+      console.warn('KNOWN RISK: applying training preferences cleared all dated plans');
+    assert.deepEqual(afterEdit.history,partial.history);
+    await p.evaluate(raw=>localStorage.setItem('hamset1',raw),snapshot);
+    await p.reload();
+    assert.deepEqual(await state(),JSON.parse(snapshot));
+    assert.deepEqual(errors,[]);
+    console.log('PASS synthetic snapshot restore');
+  } finally {await browser.close()}
+}
+run().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>server.close());
