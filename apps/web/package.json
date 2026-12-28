@@ -1,0 +1,26 @@
+{
+  "name": "@hamset/web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "predev": "node prepare.mjs",
+    "prebuild": "node prepare.mjs",
+    "postbuild": "node offline.mjs",
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build --base=./ --target=es2022",
+    "preview": "vite preview",
+    "test": "node --experimental-strip-types --test tests/*.test.mjs"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.121.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.0"
+  }
+}

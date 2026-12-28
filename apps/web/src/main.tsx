@@ -6,27 +6,29 @@ import {filterCatalog, type Exercise} from './catalog'
 import {Guide} from './Guide'
 import catalogUrl from './catalog.generated.json?url'
 import './theme.css'
+import {Brand,Gate} from './Access'
 
 const fa=new Intl.NumberFormat("fa-IR")
 const parts={core:'میان‌تنه',mobility:'کشش و آماده‌سازی',chest:'سینه',leg:'پا',shoulder:'سرشانه',back:'پشت',triceps:'پشت بازو',biceps:'جلو بازو',forearm:'ساعد',cardio:'هوازی',sports:'ورزشی',neck:'گردن',lower_back:'پایین کمر'}
 const gear={body:'وزن بدن',barbell:'هالتر',dumbbell:'دمبل',machine:'دستگاه',cable:'سیم‌کش',kettlebell:'کتل‌بل',other:'سایر',medicine_ball:'مدیسن بال',pull_up_bar:'بارفیکس',band:'کش',dips_bar:'پارالل',unspecified:'نامشخص',foamroller:'فوم رولر',normal:'عمومی',massageball:'توپ ماساژ'}
 const options=(labels:Record<string,string>)=>Object.entries(labels).map(([v,t])=><option key={v} value={v}>{t}</option>)
 const initial={part:'',equipment:'',hd:false,extended:false}
-function Library({rows}:{rows:Exercise[]}){
+function Library({rows,owner,exit}:{rows:Exercise[],owner:string,exit:()=>void}){
+  const [setup,setSetup]=useState(owner!=='local')
   const [playing,setPlaying]=useState(false)
-  const [profile,setProfile]=useState(false)
+  const [profile,setProfile]=useState(owner!=='local')
   const [query,setQuery]=useState('')
   const [filters,setFilters]=useState(initial)
   const [item,select]=useState<Exercise>()
   const [limit,setLimit]=useState(24)
   const results=filterCatalog(rows,query,filters)
   return <main>
-    <header><b dir="ltr">Ham<span>Set</span></b><small>پیش‌نمایش شخصی</small></header>
-    {!playing&&<nav className="controls" aria-label="بخش‌ها">
+    <header><Brand/>{!playing&&<button className="account" onClick={exit}>{owner==='local'?'ورود یا ثبت‌نام':'خروج از حساب'}</button>}</header>
+    {!playing&&!setup&&<nav className="controls" aria-label="بخش‌ها">
       <button aria-pressed={!profile} onClick={()=>setProfile(false)}>تمرین‌ها</button>
       <button aria-pressed={profile} onClick={()=>setProfile(true)}>برنامه من</button>
     </nav>}
-    <div hidden={!profile}><Profile playing={playing} setPlaying={setPlaying} rows={rows} select={select}/></div>
+    <div hidden={!profile}><Profile owner={owner} setSetup={setSetup} playing={playing} setPlaying={setPlaying} rows={rows} select={select}/></div>
     <div hidden={profile}>
     <h1>تمرین‌ها</h1>
     <section onChange={()=>setLimit(24)}>
@@ -56,7 +58,7 @@ async function loadLibrary(){
     const response=await fetch(catalogUrl)
     if(!response.ok) throw new Error('catalog unavailable')
     const rows:Exercise[]=await response.json()
-    root.render(<Library rows={rows}/>)
+    root.render(<Gate>{(owner,exit)=><Library owner={owner} exit={exit} rows={rows}/>}</Gate>)
   }catch{
     root.render(<main role="alert">دریافت تمرین‌ها ممکن نشد.<button onClick={loadLibrary}>تلاش دوباره</button></main>)
   }

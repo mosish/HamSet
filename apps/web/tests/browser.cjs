@@ -10,6 +10,7 @@ async function check(engine,device,url){
     const errors=[]
     p.on('pageerror',e=>errors.push(e.message))
     await p.goto(url)
+    await p.getByText('ادامه به‌عنوان مهمان').click()
     await p.waitForFunction(()=>navigator.serviceWorker.controller!==null)
     await p.getByText('۷۱۵ حرکت').waitFor()
     await p.getByLabel('فقط انیمیشن HD').check()
@@ -82,6 +83,7 @@ async function check(engine,device,url){
     await p.getByText('برنامه هفتگی آزمون').waitFor()
     const stale=await p.context().newPage()
     await stale.goto(url)
+    await stale.getByText('ادامه به‌عنوان مهمان').click()
     await stale.getByText('برنامه من',{exact:true}).click()
     await stale.getByText('برنامه هفتگی آزمون').waitFor()
     await p.getByText('اجرای برنامه شنبه برای امروز').click()

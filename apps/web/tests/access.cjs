@@ -1,0 +1,131 @@
+// Isolated development server and intercepted test-only Supabase endpoints.
+const {chromium,webkit,devices}=require('playwright')
+const assert=require('node:assert/strict')
+const path=require('node:path')
+const api='https://hamset-test.supabase.co'
+async function check(browserType,device,url){
+ const browser=await browserType.launch(browserType===chromium&&process.env.CHROME?{channel:'chrome'}:{})
+ try{
+  const context=await browser.newContext({...devices[device],deviceScaleFactor:1})
+  const p=await context.newPage()
+  const errors=[],calls=[]
+  p.on('pageerror',e=>errors.push(e.message))
+  p.setDefaultTimeout(10000)
+  let current
+  await context.route(api+'/**',async route=>{
+    const req=route.request(),endpoint=new URL(req.url()).pathname
+    const reply=(json,status=200)=>route.fulfill({status,json,headers:{'Access-Control-Allow-Origin':'*'}})
+    if(endpoint.endsWith('/otp')){calls.push(req.postDataJSON());return reply({})}
+    if(endpoint.endsWith('/verify')){
+      const {email,token}=req.postDataJSON()
+      if(token!=='123456')return reply({message:'Invalid code'},400)
+      current={id:email.startsWith('a')?'user-a':'user-b',email,aud:'authenticated',role:'authenticated'}
+      const header=Buffer.from(JSON.stringify({alg:'HS256'})).toString('base64url')
+      const body=Buffer.from(JSON.stringify({sub:current.id,exp:Math.floor(Date.now()/1000)+3600,session_id:'fixture'})).toString('base64url')
+      return reply({access_token:header+'.'+body+'.eA',refresh_token:'fixture',expires_in:3600,token_type:'bearer',user:current})
+    }
+    if(endpoint.endsWith('/user'))return reply(current)
+    if(endpoint.endsWith('/logout'))return reply({})
+    return route.abort()
+  })
+  const click=name=>p.getByRole('button',{name,exact:true}).click()
+  const shot=async label=>{
+    await p.evaluate(async()=>{
+      await document.fonts.ready
+      const bg=document.querySelector('.portrait')
+      if(bg){
+        const src=getComputedStyle(bg).backgroundImage.match(/url\("([^"]+)"\)/)[1]
+        const img=new Image()
+        img.src=src
+        await img.decode()
+      }
+    })
+    assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+    if(process.env.CAPTURE&&browserType===chromium)await p.screenshot({path:path.join(process.env.CAPTURE,label+'.png')})
+  }
+  await p.goto(url)
+  await p.locator('.welcome').waitFor()
+  await shot('welcome')
+  await click('ورود به حساب')
+  await shot('login')
+  await click('حساب نداری؟ ثبت‌نام')
+  await shot('signup')
+  const send=async(email,create)=>{
+    await p.fill('input[type=email]',email)
+    await click('دریافت کد')
+    await p.locator('.pin').waitFor()
+    assert.equal(calls.at(-1).create_user,create)
+  }
+  const verify=async()=>{
+    await p.fill('.pin','۱۲۳۴۵۶')
+    await click('تأیید و ادامه')
+  }
+  await send('a@example.test',true)
+  await shot('verification')
+  await p.fill('.pin','654321')
+  await click('تأیید و ادامه')
+  await p.locator('[role=alert]').waitFor()
+  await verify()
+  await p.locator('.survey').waitFor()
+  assert.equal(await p.locator('nav').count(),0)
+  await shot('profile')
+  await p.fill('[name=name]','کاربر الف')
+  const next=()=>click('ادامه')
+  const choice=(k,v)=>p.locator('input[name="'+k+'"][value="'+v+'"]').check()
+  await next()
+  await choice('level',1)
+  await shot('level')
+  await next()
+  await shot('ability')
+  await next()
+  await choice('goal',1)
+  await p.evaluate(()=>window.scrollTo(0,0))
+  await shot('goal')
+  await next()
+  await choice('days',0)
+  await shot('schedule')
+  await choice('home',1)
+  await p.fill('[name=min]','30')
+  await next()
+  await choice('hold',0)
+  await shot('restrictions')
+  for(const name of ['recovery','nutrition','preferences']){await next();await shot(name)}
+  await next()
+  await shot('review')
+  await p.getByText('آشنایی با شما',{exact:true}).click()
+  await click('ویرایش آشنایی با شما')
+  assert.equal(await p.inputValue('[name=name]'),'کاربر الف')
+  await click('بازگشت به مرور')
+  await click('ذخیره و نمایش برنامه')
+  await p.getByText('برنامه هفتگی کاربر الف').waitFor()
+  await click('خروج از حساب')
+  await click('ساخت حساب')
+  await send('b@example.test',true)
+  await verify()
+  await p.locator('.survey').waitFor()
+  assert.equal(await p.inputValue('[name=name]'),'')
+  await click('خروج از حساب')
+  await click('ورود به حساب')
+  await send('a@example.test',false)
+  await verify()
+  await p.getByText('برنامه هفتگی کاربر الف').waitFor()
+  await click('خروج از حساب')
+  await click('ادامه به‌عنوان مهمان')
+  await click('برنامه من')
+  await p.getByText('شروع پرسش‌نامه').waitFor()
+  assert.deepEqual(errors,[])
+  console.log(device,'mock OTP, isolation, sign out, registration and returning login passed')
+ }finally{await browser.close()}
+}
+async function run(){
+ const {createServer}=await import('vite')
+ const server=await createServer({root:__dirname+'/..',envFile:false,define:{
+  'import.meta.env.VITE_SUPABASE_URL':JSON.stringify(api),
+  'import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY':JSON.stringify('sb_publishable_testonly')
+ },server:{host:'127.0.0.1',port:0}})
+ try{
+  await server.listen()
+  for(const [browser,device] of [[chromium,'Pixel 7'],[webkit,'iPhone 13']])await check(browser,device,server.resolvedUrls.local[0])
+ }finally{await server.close()}
+}
+run().catch(e=>{console.error(e);process.exitCode=1})

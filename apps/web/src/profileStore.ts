@@ -32,7 +32,7 @@ export function preparePlan(groups:Groups,a:Answers){
 
 // Only the current device's preview profile. Never open the Phase 0 store.
 export type RecordV1={version:1,answers:Answers,work?:Work,revision?:string}
-export async function profileStore(action:'read'|'delete'|'save',expected?:RecordV1,next?:RecordV1){
+export async function profileStore(owner:string,action:'read'|'delete'|'save',expected?:RecordV1,next?:RecordV1){
   const db=await new Promise<IDBDatabase>((resolve,reject)=>{
     const req=indexedDB.open('hamset-preview-profile',1)
     req.onupgradeneeded=()=>req.result.createObjectStore('profiles')
@@ -43,7 +43,8 @@ export async function profileStore(action:'read'|'delete'|'save',expected?:Recor
     return await new Promise<RecordV1|undefined>((resolve,reject)=>{
       const tx=db.transaction('profiles',action==='read'?'readonly':'readwrite')
       const store=tx.objectStore('profiles')
-      const read=store.get('local')
+      const key=owner==='local'?'local':'user:'+owner
+      const read=store.get(key)
       let result:RecordV1|undefined
       tx.oncomplete=()=>resolve(result)
       tx.onabort=()=>reject(tx.error)
@@ -51,11 +52,11 @@ export async function profileStore(action:'read'|'delete'|'save',expected?:Recor
         result=read.result
         if(action==='read')return
         if(JSON.stringify(result)!==JSON.stringify(expected)){tx.abort();return}
-        if(action==='delete'){store.delete('local');result=undefined;return}
+        if(action==='delete'){store.delete(key);result=undefined;return}
         if(!next){tx.abort();return}
         result={...next,revision:crypto.randomUUID()}
-        store.put(result,'local').onsuccess=()=>{
-          const verify=store.get('local')
+        store.put(result,key).onsuccess=()=>{
+          const verify=store.get(key)
           verify.onsuccess=()=>{if(JSON.stringify(verify.result)!==JSON.stringify(result))tx.abort()}
         }
       }

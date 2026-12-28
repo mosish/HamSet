@@ -10,3 +10,8 @@ public/library.webmanifest
 
 
 src/groups.generated.json
+
+.env*
+!.env.example
+src/*.generated.jpg
+src/*.generated.woff2

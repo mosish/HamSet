@@ -2,12 +2,12 @@
 
 HD clips autoplay muted and loop. Tap the video to pause or resume. HamSet stills cover unavailable clips. The 360° viewer is disabled. Change models in mobile/display.json and rebuild to restore it.
 
-This is a separate Persian RTL preview. It leaves Phase 0 storage, phone testing and production alone. Serve from its own HTTPS origin or localhost. Do not install over the existing app. The library remains available to guests. Open برنامه من to create a device-local profile, review answers and view a draft week. The profile and workout sessions are local to this device. No account is created.
+This is a separate Persian RTL preview. It leaves Phase 0 storage, phone testing and production alone. Serve from its own HTTPS origin or localhost. Do not install over the existing app. Choose guest mode to reach the library and برنامه من. With a configured Supabase project, verified accounts start the questionnaire automatically. A completed local profile opens its weekly draft. No health or training data is sent to Supabase.
 
 ## Local profile
 
 - Nine Persian sections cover profile, training history, current ability, goals, availability, restrictions, recovery, nutrition and preferences. Optional answers can be omitted. Drafts remain in memory until final confirmation.
-- IndexedDB database hamset-preview-profile stores one versioned record. Editing replaces it in one transaction. Validation failures on read block writes. Delete requires confirmation. Browser storage is shared by anyone using this browser profile. Clearing site data removes it.
+- IndexedDB database hamset-preview-profile stores separate versioned records for the guest and each signed-in user. Editing replaces it in one transaction. Validation failures on read block writes. Delete requires confirmation. Browser storage is shared by anyone using this browser profile. Clearing site data removes it.
 - Weekly drafts use the legacy Saturday-first engine with selected equipment, days, time, level, goal and muscle priorities. Preferences rank eligible exercises and exclusions remove candidates first. A selected restriction or review hold suspends all suggestions. Free text and medical data are not interpreted. The preview assumes 60 seconds between sets and excludes warm-up and cooldown. This is a draft, not medical clearance.
 - Browser tests cover create, reload, failed transaction rollback, retry, hold and deletion. Chrome runs this flow offline.
 
@@ -27,7 +27,7 @@ From apps/web run npm ci, npm test, npm run build and npm run preview. Set REQUI
 
 ## Phase 0 import
 
-On the original device use پشتیبان و بازیابی → دریافت فایل فعلی. In an empty React preview open برنامه من → انتقال از نسخه قبلی, choose that JSON file (maximum 10 MiB), check the summary and confirm. Keep the original file private. The preview does not read other origins or write to the legacy store. An existing profile blocks import. There is no automatic merge.
+On the original device use پشتیبان و بازیابی → دریافت فایل فعلی. In an empty guest profile open برنامه من → انتقال از نسخه قبلی, choose that JSON file (maximum 10 MiB), check the summary and confirm. Keep the original file private. The preview does not read other origins or write to the legacy store. An existing profile blocks import. There is no automatic merge.
 
 The import validates profile options, dates, plans, known active IDs, log entries and cursor bounds. It preserves the original JSON for download alongside the imported record. Retired IDs remain readable in history. An active session opens paused at the last persisted elapsed time. The old running interval is excluded. Without a hold answer, automatic proposals wait for profile review. Unknown settings stay in the original file. Deleting the local profile also deletes its imported copy and session history.
 
@@ -36,3 +36,16 @@ Writes compare the current record with the last observed record in the same Inde
 ## Workout player
 
 Start a weekly draft or a dated saved plan for today, or reopen the active session. Only one session may be active. A tap on the video changes playback independently of the session clock. Confirm reps and kilograms to log each set. Rest expires automatically and can be extended or ended early. Timed exercises wait for confirmation. Save and exit pauses the session. Values typed without confirmation are not recorded. Ending early keeps only confirmed work. A session with no confirmed work creates no history entry. Offline video availability follows the library cache.
+
+## Entry and onboarding
+
+The welcome screen uses HamSet's existing local athlete photograph, an original slanted H, orange actions and Vazir. Primary actions are account creation, sign-in and guest access. The mobile form uses full-width choice rows, a progress bar, optional groups and a sticky bottom action area. Review links return directly to the summary. Keyboard focus follows the current step. The design has no MuscleBooster media.
+
+1. Copy .env.example to .env.local and set the staging HTTPS project URL and browser publishable key. Never use a secret or service-role key. Without configuration only guest access works. Rebuild after configuration.
+2. In [Supabase email OTP settings](https://supabase.com/docs/guides/auth/auth-email-passwordless) enable email sign-in, allow new registrations and include {{ .Token }} in both Confirm signup and Magic Link templates. Configure mail delivery and test rate limits. The sign-in path disables automatic registration. Verification accepts 6–10 digits and normalizes Persian and Arabic digits.
+3. The provider creates the identity before onboarding. The client gates program access until questionnaire completion. Leaving the flow before saving discards draft answers. On re-entry the questionnaire opens again for that account. The same browser retains existing answers after sign-out. Account data remains in IndexedDB and is not encrypted by the app. Browser separation by key is not server authorization. Clearing site data or switching devices requires onboarding again. Deleting the local profile does not delete the Supabase identity.
+4. Run npm ci, npm run build, then node tests/browser.cjs and node tests/access.cjs with Playwright available. The access suite runs a separate local development server with synthetic credentials and intercepted responses. No mail is sent. Check two real inboxes, wrong and expired codes, throttling, session expiry, account switching and installed iOS/Android behavior in staging before production. No OAuth, password reset or cloud profile sync is enabled.
+
+### Screen map
+
+Launch → welcome → sign up or sign in → email code → profile, experience, capacity, goal, availability, restrictions, recovery, nutrition, preferences → review → weekly plan → player → history. Guest access leads to the library with optional intake. Review holds prevent automatic suggestions. The planned home, builder and progress dashboard remain separate design work.

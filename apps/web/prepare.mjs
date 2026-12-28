@@ -5,6 +5,8 @@ const legacy=file=>new URL('../../mobile/'+file,import.meta.url)
 const read=file=>readFileSync(legacy(file),'utf8')
 const json=file=>JSON.parse(read(file+'.json'))
 const source=read('app.js'),native=json('db'),steps=json('instructions.fa')
+copyFileSync(legacy('hero.jpg'),'src/hero.generated.jpg')
+copyFileSync(legacy('media/vazirmatn-arabic-400-normal.woff2'),'src/vazir.generated.woff2')
 const titles=json('planfit.fa'),external=json('planfit'),guides=json('planfit.instructions.fa')
 const matches=json('hd.matches'),assets=json('hd.assets')
 const video={...json('planfit.videos'),...matches.extra}

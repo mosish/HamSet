@@ -1,0 +1,66 @@
+:root{--accent:#ff8745;--ink:#111113;--panel:#1d1d21;--line:#ffffff21;--muted:#c0bdbe;background:var(--ink)}
+body{margin:0}
+.brand{display:inline-flex;align-items:center;gap:8px;color:white;font:italic 950 21px/1 system-ui;letter-spacing:-.7px}
+.brand svg{color:var(--accent);width:32px}
+.brand span,.access span{color:var(--accent)}
+.access{padding:0;max-width:510px;min-height:100svh;display:flex;flex-direction:column;background:var(--ink)}
+.portrait{position:relative;display:flex;align-items:flex-start;justify-content:space-between;flex-direction:row-reverse;padding:max(25px,env(safe-area-inset-top)) 24px;min-height:clamp(280px,49svh,570px);flex:1;background:linear-gradient(180deg,#070709a8,transparent 35%,#11111320 61%,#111113 100%),url('./hero.generated.jpg') 47% 25%/cover}
+.access-body{position:relative;margin-top:-3.2rem;padding:0 26px max(16px,env(safe-area-inset-bottom))}
+.eyebrow{display:flex;align-items:center;gap:10px;font-size:14px;color:#ffaf7c;font-weight:700}
+.eyebrow:before{content:'';height:4px;width:28px;transform:skewX(-25deg);background:var(--accent)}
+.access h1{font-size:clamp(34px,5svh,48px);line-height:1.26;letter-spacing:-1.6px;margin:12px 0;outline:none}
+.access p{font-size:16px;line-height:1.95;color:var(--muted);max-width:36ch;margin:0 0 23px;overflow-wrap:anywhere}
+.access button,.account{font-weight:bold;min-height:50px;border-radius:15px;transition:background .15s}
+.access .primary{position:relative;background:var(--accent);color:#1f1006;border:0}
+.primary i{position:absolute;left:1.3rem;font:24px/1 system-ui}
+.access .secondary,.account{background:#242426;color:white;border:1px solid var(--line)}
+.access .link{border:0;background:transparent;color:#ffac76;padding:8px 0;margin:0;font-size:15px}
+.access .guest{color:#d2cfd0;font-weight:400;text-decoration:underline;text-underline-offset:5px}
+.access .back{border:1px solid #ffffff50;border-radius:50%;width:46px;min-height:46px;display:grid;place-items:center;padding:0;background:#11111394;color:white}
+.enter .portrait{min-height:225px;max-height:36svh;background-position:50% 25%}
+.enter .access-body{margin-top:-2rem}
+.enter h1{font-size:34px}
+.access label{display:block;margin:10px 0}
+.access input,.intake .answer input{background:#202024;border-color:#49484b;margin-top:6px;border-radius:13px;font-size:16px}
+.access input::placeholder,.intake input::placeholder{color:#a7a4aa}
+.access small,.access [role=alert]{margin-bottom:16px;color:#ffbc91}
+.access .pin{text-align:center;font:24px system-ui;letter-spacing:5px}
+.account{width:auto;min-height:44px;font-size:14px;padding:.4rem .8rem}
+main>header{margin-bottom:18px}
+.intake progress{height:6px;appearance:none;background:#38383d;border:0;border-radius:5px;overflow:hidden}
+.intake progress::-webkit-progress-bar{background:#38383d}
+.intake progress::-webkit-progress-value{background:var(--accent)}
+.intake progress::-moz-progress-bar{background:var(--accent)}
+.survey h2{font-size:26px;margin:12px 0 4px}
+.survey fieldset,.survey details{background:var(--panel);border-color:var(--line)}
+.survey fieldset label,.survey details label{display:flex;margin:4px 0;gap:12px;padding:8px 12px;border-radius:10px;border:1px solid transparent;font-size:15px}
+.survey label:has(input:checked){color:#ffb786;border-color:#ff874567;background:#ff874516}
+.survey fieldset input{flex-shrink:0}
+.survey .actions{position:sticky;bottom:0;padding:12px 0 max(6px,env(safe-area-inset-bottom));background:var(--ink);box-shadow:0 -10px 22px var(--ink)}
+.survey{padding-bottom:10px}
+.survey input,.survey summary{scroll-margin-block:85px 165px}
+.survey .answer{font-size:15px}
+.survey .actions button{min-height:46px}
+.survey .actions .controls button{margin:0}
+.survey .actions [role=alert]{margin:0 0 8px}
+.survey .subhead{color:var(--muted);font-size:14px;margin:0 0 18px}
+@media(min-width:850px){
+  .access{display:grid;grid-template-columns:1fr 1.15fr;max-width:1280px;align-items:center}
+  .access .portrait{grid-column:2;grid-row:1;align-self:stretch;max-height:none;background-position:47% center}
+  .access .access-body{grid-column:1;grid-row:1;padding:48px;max-width:500px;width:100%;margin:auto}
+}
+
+.survey h2:focus{outline:none}
+.survey .identity-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.identity-grid .answer:nth-child(-n+2){grid-column:1/-1}
+.identity-grid input{min-width:0}
+.survey .optional label.answer{display:block;padding:0}
+.survey .optional summary{font-size:15px}
+.survey .actions{z-index:2}
+.survey .actions button,.survey .actions button:first-child{margin-bottom:0}
+.survey .actions .controls:not(:empty){margin-top:8px}
+.survey button:focus-visible,.access button:focus-visible{outline-offset:3px}
+.survey .actions .controls button{background:#242426}
+.survey .answer input{margin-bottom:0}
+.survey .fields{margin-bottom:20px}
+@media(max-width:355px){.identity-grid .answer{grid-column:1/-1}}

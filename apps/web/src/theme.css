@@ -1,4 +1,4 @@
-@font-face{font-family:Vazir;src:url('../../../mobile/media/vazirmatn-arabic-400-normal.woff2');font-display:swap}
+@font-face{font-family:Vazir;src:url('./vazir.generated.woff2');font-display:swap}
 :root{color-scheme:dark;background:#100909;color:#fffafa;font:16px/1.8 Vazir,sans-serif}
 main{max-width:38rem;margin:auto;padding:1.25rem}
 header{display:flex;align-items:center;justify-content:space-between}
