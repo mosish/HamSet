@@ -1,4 +1,10 @@
 node_modules/
 dist/
 src/catalog.generated.json
+src/*.generated.js
+public/hd/
+public/posters/
+public/licenses/
+public/icon*.png
+public/library.webmanifest
 

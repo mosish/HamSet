@@ -1,28 +1,41 @@
 import {useState} from 'react'
 import {createRoot} from 'react-dom/client'
-import {search, type Exercise} from './catalog'
+import {filterCatalog, type Exercise} from './catalog'
+import {Guide} from './Guide'
 import catalogUrl from './catalog.generated.json?url'
 import './theme.css'
 
 const fa=new Intl.NumberFormat("fa-IR")
-function Guide({item}:{item:Exercise}){
-  return <details>
-    <summary>{item.title}<small dir="ltr">{item.name}</small></summary>
-    <ol>{item.steps.map((step,i)=><li key={i}>{step}</li>)}</ol>
-  </details>
-}
+const parts={core:'میان‌تنه',mobility:'کشش و آماده‌سازی',chest:'سینه',leg:'پا',shoulder:'سرشانه',back:'پشت',triceps:'پشت بازو',biceps:'جلو بازو',forearm:'ساعد',cardio:'هوازی',sports:'ورزشی',neck:'گردن',lower_back:'پایین کمر'}
+const gear={body:'وزن بدن',barbell:'هالتر',dumbbell:'دمبل',machine:'دستگاه',cable:'سیم‌کش',kettlebell:'کتل‌بل',other:'سایر',medicine_ball:'مدیسن بال',pull_up_bar:'بارفیکس',band:'کش',dips_bar:'پارالل',unspecified:'نامشخص',foamroller:'فوم رولر',normal:'عمومی',massageball:'توپ ماساژ'}
+const options=(labels:Record<string,string>)=>Object.entries(labels).map(([v,t])=><option key={v} value={v}>{t}</option>)
+const initial={part:'',equipment:'',hd:false,extended:false}
 function Library({rows}:{rows:Exercise[]}){
   const [query,setQuery]=useState('')
+  const [filters,setFilters]=useState(initial)
+  const [item,select]=useState<Exercise>()
   const [limit,setLimit]=useState(24)
-  const results=search(rows,query)
+  const results=filterCatalog(rows,query,filters)
   return <main>
     <header><b dir="ltr">Ham<span>Set</span></b><small>پیش‌نمایش کتابخانه</small></header>
     <h1>تمرین‌ها</h1>
-    <input type="search" aria-label="جستجوی تمرین" placeholder="نام فارسی یا انگلیسی حرکت" value={query}
-      onChange={event=>{setQuery(event.target.value); setLimit(24)}}/>
-    <p role="status">{results.length?fa.format(results.length)+' حرکت':'حرکتی پیدا نشد. نام دیگری را امتحان کنید.'}</p>
-    {results.slice(0,limit).map(item=><Guide key={item.id} item={item}/>)}
+    <section onChange={()=>setLimit(24)}>
+      <input type="search" aria-label="جستجوی تمرین" placeholder="نام فارسی یا انگلیسی حرکت" value={query} onChange={event=>setQuery(event.target.value)}/>
+      <div className="controls">
+        <select aria-label="دسته" value={filters.part} onChange={e=>setFilters({...filters,part:e.target.value})}><option value="">همه دسته‌ها</option>{options(parts)}</select>
+        <select aria-label="تجهیزات" value={filters.equipment} onChange={e=>setFilters({...filters,equipment:e.target.value})}><option value="">همه تجهیزات</option>{options(gear)}</select>
+      </div>
+      <label><input type="checkbox" checked={filters.hd} onChange={e=>setFilters({...filters,hd:e.target.checked})}/>فقط انیمیشن HD</label>
+      <label><input type="checkbox" checked={filters.extended} onChange={e=>setFilters({...filters,extended:e.target.checked})}/>راهنماهای تکمیلی</label>
+    </section>
+    <p role="status">{results.length?fa.format(results.length)+' حرکت':'حرکتی پیدا نشد.'}</p>
+    {!results.length&&<button onClick={()=>{setFilters(initial);setQuery('')}}>پاک کردن فیلترها</button>}
+    {results.slice(0,limit).map(x=><button className="entry" key={x.id} onClick={()=>select(x)}>
+      {x.hd?<img alt="" loading="lazy" onError={e=>{e.currentTarget.hidden=true}} src={import.meta.env.BASE_URL+'posters/'+x.hd+'.webp'}/>:<b>{x.model===undefined?'راهنما':'۳۶۰°'}</b>}
+      <div>{x.title}<small dir="ltr">{x.name}</small></div>
+    </button>)}
     {results.length>limit && <button onClick={()=>setLimit(limit+24)}>نمایش بیشتر</button>}
+    {item&&<Guide item={item} rows={rows} onClose={()=>select(undefined)}/>}
   </main>
 }
 const root=createRoot(document.getElementById('root')!)
@@ -38,3 +51,6 @@ async function loadLibrary(){
   }
 }
 void loadLibrary()
+if(import.meta.env.PROD && 'serviceWorker' in navigator){
+  navigator.serviceWorker.register('./library-sw.js').catch(()=>console.warn('Offline library unavailable'))
+}

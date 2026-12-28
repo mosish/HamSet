@@ -1,0 +1,70 @@
+import {useEffect,useRef,useState} from 'react'
+import type {Exercise} from './catalog'
+
+function Model({id}:{id:number}){
+  const canvas=useRef<HTMLCanvasElement>(null)
+  const angle=useRef(0),phase=useRef(0)
+  const [active,setActive]=useState(()=>!matchMedia('(prefers-reduced-motion: reduce)').matches)
+  const [status,setStatus]=useState('در حال آماده‌سازی مدل…')
+  const [angleStep,redraw]=useState(0)
+  useEffect(()=>{
+    let cancelled=false,handle=0,previous=0
+    const node=canvas.current!
+    import('./model.generated.js').then(({render})=>{
+      const paint=(now:number)=>{
+        if(cancelled)return
+        if(!previous||now-previous>=33){
+          if(active && previous)phase.current+=Math.min(150,now-previous)*Math.PI/2000
+          previous=now
+          try{
+            const rotated=render(node,id,phase.current,angle.current)
+            setStatus(rotated?'برای چرخاندن مدل، آن را به چپ یا راست بکشید.':'نمای دوبعدی · چرخش در دسترس نیست')
+          }catch{setStatus('مدل در دسترس نیست. راهنمای حرکت را بخوانید.');return}
+        }
+        if(active)handle=requestAnimationFrame(paint)
+      }
+      if(!cancelled)paint(performance.now())
+    }).catch(()=>{if(!cancelled)setStatus('دریافت مدل ممکن نشد.')})
+    return ()=>{cancelled=true;cancelAnimationFrame(handle)}
+  },[active,id,angleStep])
+  function turn(by:number){
+    angle.current+=by
+    if(!active)redraw(x=>x+1)
+  }
+  const last=useRef(0)
+  return <section>
+    <canvas width={1280} height={720} ref={canvas} aria-label="مدل آموزشی حرکت"
+      onPointerDown={e=>{last.current=e.clientX;e.currentTarget.setPointerCapture(e.pointerId)}}
+      onPointerMove={e=>{
+        if(e.currentTarget.hasPointerCapture(e.pointerId)){
+          turn((e.clientX-last.current)*.02)
+          last.current=e.clientX
+        }
+      }}/>
+    <small role="status">{status}</small>
+    <div className="controls">
+      <button onClick={()=>setActive(!active)}>{active?'مکث':'پخش'}</button>
+      {!status.includes('دوبعدی')&&<>
+        <button onClick={()=>turn(.55)}>چرخش راست</button>
+        <button onClick={()=>turn(-.55)}>چرخش چپ</button>
+      </>}
+    </div>
+  </section>
+}
+
+export function Media({item}:{item:Exercise}){
+  const [movie,setMovie]=useState(item.model===undefined)
+  const [failed,setFailed]=useState(false)
+  const base=import.meta.env.BASE_URL
+  return <>
+    {item.hd && item.model!==undefined && <div className="controls">
+      <button aria-pressed={!movie} onClick={()=>setMovie(false)}>مدل ۳۶۰°</button>
+      <button aria-pressed={movie} onClick={()=>setMovie(true)}>انیمیشن هم‌ست HD</button>
+    </div>}
+    {!movie && item.model!==undefined && <Model id={item.model}/>}
+    {movie && item.hd && (failed?
+      <div role="alert">دریافت انیمیشن ممکن نشد.<button onClick={()=>setFailed(false)}>تلاش دوباره</button></div>:
+      <video playsInline controls muted loop preload="none" aria-label={item.title}
+        onError={()=>setFailed(true)} poster={base+'posters/'+item.hd+'.webp'} src={base+'hd/'+item.hd+'.mp4'}/>)}
+  </>
+}

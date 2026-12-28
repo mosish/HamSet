@@ -5,14 +5,26 @@ const fs = require('node:fs');
 const http = require('node:http');
 const path = require('node:path');
 const dir = path.join(__dirname, '..', 'mobile');
-const types = {html:'text/html; charset=utf-8', js:'text/javascript', webmanifest:'application/manifest+json', png:'image/png'};
+const types = {html:'text/html; charset=utf-8', js:'text/javascript', webmanifest:'application/manifest+json', png:'image/png',mp4:'video/mp4',webp:'image/webp'};
 const server = http.createServer((req,res)=>{
   const name = new URL(req.url,'http://localhost').pathname.slice(1) || 'index.html';
-  if (!/^(index\.html|sw\.js|manifest\.webmanifest|icon(180|192|512)\.png)$/.test(name)) {
+  if (!/^(index\.html|sw\.js|manifest\.webmanifest|icon(180|192|512)\.png|media\/hamset-hd\/\d+\.webp|media\/hd\/\d+\.mp4)$/.test(name) || !fs.existsSync(path.join(dir,name))) {
     res.writeHead(404).end(); return;
   }
   res.setHeader('Content-Type',types[name.split('.').pop()]);
   res.setHeader('Cache-Control','no-store');
+  if(name.endsWith('.mp4')){
+    res.setHeader('Accept-Ranges','bytes');
+    res.setHeader('Content-Length',fs.statSync(path.join(dir,name)).size);
+  }
+  if(name.endsWith('.mp4') && req.headers.range){
+    const file=path.join(dir,name),size=fs.statSync(file).size;
+    const [,lo,hi]=/^bytes=(\d+)-(\d*)$/.exec(req.headers.range);
+    const start=Number(lo),end=Math.min(size-1,hi?Number(hi):size-1);
+    res.writeHead(206,{'Content-Range':'bytes '+start+'-'+end+'/'+size,'Accept-Ranges':'bytes','Content-Length':end-start+1});
+    fs.createReadStream(file,{start,end}).pipe(res);
+    return;
+  }
   fs.createReadStream(path.join(dir,name)).pipe(res);
 });
 async function run(){
@@ -35,7 +47,8 @@ async function run(){
       document.documentElement.dir,Object.keys(db).length,planfit.length,
       planfit.filter(e=>e.video).length,
       exerciseCatalog.filter(e=>typeof e.id==='number'||e.video).length
-    ]),['rtl',73,1124,648,679]);
+    ]),['rtl',73,1124,684,715]);
+    await require('./hd.cjs')(p);
     await p.evaluate(()=>go(6));
     for (const term of ['Dumbbell Bench Press','پرس سینه دمبل']){
       await p.fill('#planfit-search',term);

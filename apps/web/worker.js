@@ -1,0 +1,33 @@
+// files and version are supplied by offline.mjs for this build only.
+const scope=self.registration.scope
+const prefix='hamset-library-preview:'+scope+':'
+const cacheName=prefix+version
+self.addEventListener('install',event=>event.waitUntil((async()=>{
+  const cache=await caches.open(cacheName)
+  await cache.addAll(files.map(file=>new Request(new URL(file,scope),{cache:'reload'})))
+})()))
+self.addEventListener('activate',event=>event.waitUntil((async()=>{
+  for(const name of await caches.keys())if(name.startsWith(prefix)&&name!==cacheName)await caches.delete(name)
+  await self.clients.claim()
+})()))
+async function load(file,request){
+  const cached=await (await caches.open(cacheName)).match(new URL(file,scope))
+  if(!cached)return fetch(request)
+  const range=request.headers.get('range')
+  if(!range || !file.endsWith('.mp4'))return cached
+  const match=/^bytes=(\d+)-(\d*)$/.exec(range)
+  if(!match)return fetch(request)
+  const body=await cached.blob()
+  const start=Number(match[1]),end=match[2]?Math.min(Number(match[2]),body.size-1):body.size-1
+  if(start>end)return new Response(null,{status:416,headers:{'Content-Range':'bytes */'+body.size}})
+  return new Response(body.slice(start,end+1),{status:206,headers:{
+    'Content-Range':'bytes '+start+'-'+end+'/'+body.size,'Content-Type':'video/mp4',
+    'Content-Length':String(end-start+1),'Accept-Ranges':'bytes'
+  }})
+}
+self.addEventListener('fetch',event=>{
+  const request=event.request
+  if(request.method!=='GET'||!request.url.startsWith(scope))return
+  const path=request.url.slice(scope.length).split('?')[0]||'index.html'
+  if(files.includes(path))event.respondWith(load(path,request))
+})

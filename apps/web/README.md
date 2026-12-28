@@ -1,9 +1,17 @@
-# Phase 1 · read-only library
+# Phase 1 · React library and planner foundation
 
-This independent React + TypeScript + Vite preview does not load or modify profiles, register a service worker or replace mobile/. The phone test candidate remains 9e003e9. Physical Android and iPhone results are pending.
+This is a separate Persian RTL preview. It leaves Phase 0 storage, phone testing and production alone. Serve from its own HTTPS origin or localhost. Do not install over the existing app. The current UI is a read-only library. The planner is tested independently and has no profile or session writes.
 
-Use Node 24 and npm from apps/web. Run npm ci, npm test and npm run build. Run npm run dev for local development. With Playwright and its Chromium and WebKit binaries available, run node tests/browser.cjs after building. Set CHROME=1 to use installed Chrome. Emulation does not certify phones.
+## Build
 
-prepare.mjs reads the legacy app's labels and alias map without executing app.js. It joins them to existing Persian guides, preserves numeric and slug IDs and checks the 679 default entries. Keep the application and mobile/ in the same checkout. Replace this temporary adapter with shared structured catalog metadata before retiring the legacy app. The preview includes text instructions only.
+Use Node 24 and npm. Prepare the media in mobile/ as described in [the HD guide](../../docs/hd-library.md), or extract the full Phase 0 deployment ZIP outside the repository and copy its media/hd and media/hamset-hd directories into mobile/. Keep original GIF masters outside Git.
 
-The next migration gates are real-device signoff, typed planner parity, session and profile migration, recovery tests and separate offline caches. Do not serve the preview under the production service worker scope.
+From apps/web run npm ci, npm test, npm run build and npm run preview. Set REQUIRE_HD=1 before the build to fail on missing media. Without these assets a developer can still run the guides and native model preview. The build adapter reads the legacy labels and aliases, copies the selected streams and posters, and reuses the original motion equations and renderer. Do not edit generated modules directly.
+
+## Scope and checks
+
+- 715 default entries and 440 additional guides. 702 entries reference 691 distinct HD assets after existing overrides. The React port intentionally inherits current mappings. Reported movement mismatches are deferred. Native models have drag, turn, pause and reduced-motion support. WebGL failures fall back to the existing two-dimensional demonstration.
+- The installed preview caches the shell, guides, model module and 20 selected animations. App code loads Three.js on demand. Uncached streams require internet. The worker only cleans up this preview's cache namespace.
+- With Playwright, Chrome and WebKit on the test machine, set CHROME=1 for installed Chrome. Run node tests/browser.cjs after building. Mobile emulation covers HD playback, guide navigation, filters, alternatives and range responses. Chrome also checks offline reload. Real phones remain a separate gate.
+- Run node --experimental-strip-types tests/parity.mjs with a prepared mobile/index.html. The harness compares generated sessions for 60 fixture profiles across seven days. It uses an isolated browser with no real user data. Equal output does not establish clinical suitability.
+- Next work includes profile and questionnaire integration, safe storage migration and the session player. Keep the legacy build available until the new client passes the complete recovery suite.

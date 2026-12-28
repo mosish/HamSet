@@ -725,7 +725,7 @@ main:has(.player) {
 .instruction-steps li + li {
   margin-block-start: .55rem;
 }
-.planfit-video {
+.hd-player video {
   display: block;
   width: 100%;
   aspect-ratio: 16 / 9;
@@ -734,3 +734,5 @@ main:has(.player) {
   background: #1d1d1d;
   border-radius: 18px;
 }
+.hd-player small {display:block}
+.hd-alternatives summary {color:var(--accent);padding:12px 0;cursor:pointer}

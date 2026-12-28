@@ -4,7 +4,46 @@ export interface Exercise {
   title: string
   name: string
   alias?: string
+  hd?: string
+  model?: number
+  part: string
+  group?: number
+  equipment: string
+  extended?: boolean
   steps: string[]
+}
+export interface Filters {
+  part: string
+  equipment: string
+  hd: boolean
+  extended: boolean
+}
+export function filterCatalog(rows: Exercise[], query:string, f:Filters) {
+  return search(rows.filter(x=>(f.extended || !x.extended) && (!f.hd || x.hd)
+    && (!f.part || f.part===x.part) && (!f.equipment || f.equipment===x.equipment)),query)
+}
+function family(x:Exercise){
+  return [/stretch|foam roll|massage|mobility/, /calf|heel raise/, /leg curl|hamstring|romanian|stiff.leg/,
+    /glute|hip thrust|hip extension|hip abduction|hip adduction/, /squat|lunge|leg press|leg extension|step.up/,
+    /press|push.up|pushup/, /row/, /pull.down|pulldown|pull.up|chin.up/, /fly|flye|crossover/, /curl/]
+    .findIndex(pattern=>pattern.test(x.name.toLowerCase()))
+}
+export function alternatives(rows:Exercise[],current:Exercise){
+  const kind=family(current)
+  const used=new Set<string>()
+  const rank=(x:Exercise)=>4*Number(kind>=0 && family(x)===kind)+2*Number(current.equipment===x.equipment)+Number(typeof x.id==='number')
+  return rows.filter(x=>{
+    if(x.extended || x.id===current.id || x.part!==current.part || (x.hd && x.hd===current.hd))return false
+    if(x.group!==undefined && current.group!==undefined && x.group!==current.group)return false
+    const other=family(x)
+    if(kind===0 || other===0 || (current.part==='leg' && kind>=0))return kind===other
+    return true
+  }).sort((a,b)=>rank(b)-rank(a)).filter(x=>{
+    if(!x.hd)return true
+    if(used.has(x.hd))return false
+    used.add(x.hd)
+    return true
+  })
 }
 export function normalize(text:string) {
   return text.toLowerCase().replace(/ي/g,"ی").replace(/ك/g,"ک")

@@ -1,23 +1,82 @@
-// Temporary read-only adapter for the pinned legacy catalog. Never execute app.js.
-import { readFileSync, writeFileSync } from 'node:fs'
+// Build a read-only adapter without executing the legacy app or registering its worker.
+import {readFileSync,writeFileSync,mkdirSync,copyFileSync,existsSync} from 'node:fs'
 import assert from 'node:assert/strict'
-const read = file=>readFileSync(new URL('../../mobile/'+file,import.meta.url),'utf8')
-const json = file=>JSON.parse(read(file+'.json'))
-const source=read('app.js')
-const native=json('db'), steps=json('instructions.fa'), titles=json('planfit.fa')
-const video=json('planfit.videos'), external=json('planfit'), guides=json('planfit.instructions.fa')
+const legacy=file=>new URL('../../mobile/'+file,import.meta.url)
+const read=file=>readFileSync(legacy(file),'utf8')
+const json=file=>JSON.parse(read(file+'.json'))
+const source=read('app.js'),native=json('db'),steps=json('instructions.fa')
+const titles=json('planfit.fa'),external=json('planfit'),guides=json('planfit.instructions.fa')
+const matches=json('hd.matches'),assets=json('hd.assets')
+const video={...json('planfit.videos'),...matches.extra}
 const aliases=JSON.parse(source.split('const nativePlanfit = ')[1].split(';')[0])
 const linked=new Set(Object.values(aliases))
 const section=source.split('const library = ')[1].split('[...library, extra]')[0]
-const labels=new Map([...section.matchAll(/\[(\d+),\s*"([^"]+)"/g)].map(([,id,title])=>[id,title]))
+const groups=JSON.parse(('['+section.replace(/,\s*extra = /,',').split(';')[0]+']').replace(/,\s*\]/g,']'))
+const parts=['chest','shoulder','triceps','core','back','biceps','leg','leg','leg','leg','mobility']
+const labels=new Map()
+for(const [group,list] of [...groups[0],groups[1]].entries()){
+  for(const [id,title] of list)labels.set(id,{title,part:parts[group],group})
+}
+const equipment={'body only':'body',kettlebells:'kettlebell','medicine ball':'medicine_ball'}
+const modelByAsset=new Map(Object.entries(matches.native).map(([id,asset])=>[asset,Number(id)]))
 const rows=Object.keys(steps).map(key=>{
-  const slug=aliases[key]
-  return {id:Number(key),title:labels.get(key),name:native[key].name,alias:slug && (titles[slug]+' '+external.find(x=>x.slug===slug).name),steps:steps[key]}
+  const id=Number(key),slug=aliases[key],gear=native[key].equipment
+  return {id,...labels.get(id),model:id,hd:matches.native[key]??video[slug],
+    equipment:equipment[gear]??gear??'unspecified',name:native[key].name,
+    alias:slug && (titles[slug]+' '+external.find(x=>x.slug===slug).name),steps:steps[key]}
 })
 assert.equal(rows.length,73)
-for(const {slug,name} of external) if(video[slug] && !linked.has(slug))
-  rows.push({id:'planfit:'+slug,title:titles[slug],name,steps:guides[slug]})
-assert.equal(rows.length,679)
+for(const {slug,name,part,equipment} of external)if(!linked.has(slug)){
+  const hd=video[slug]
+  rows.push({id:'planfit:'+slug,title:titles[slug],name,part:part??'other',equipment:equipment??'unspecified',
+    hd,model:modelByAsset.get(hd),steps:guides[slug],extended:!hd})
+}
+assert.equal(rows.filter(x=>!x.extended).length,715)
+assert.equal(rows.filter(x=>x.hd).length,702)
 assert.equal(new Set(rows.map(x=>x.id)).size,rows.length)
-for(const x of rows) assert(x.title && x.steps?.length,'Missing metadata for '+x.id)
-writeFileSync(new URL('src/catalog.generated.json',import.meta.url),JSON.stringify(rows))
+for(const x of rows)assert(x.title && x.steps?.length && (!x.hd || assets[x.hd]),'Missing metadata for '+x.id)
+for(const folder of ['hd','posters','licenses'])mkdirSync('public/'+folder,{recursive:true})
+for(const size of [180,192,512])copyFileSync(legacy('icon'+size+'.png'),'public/icon'+size+'.png')
+const manifest=JSON.parse(read('manifest.webmanifest'))
+writeFileSync('public/library.webmanifest',JSON.stringify({...manifest,id:'./library-preview',name:'کتابخانه هم‌ست',short_name:'هم‌ست · تمرین'}))
+for(const license of ['font-license','three-license'])copyFileSync(legacy('media/'+license),'public/licenses/'+license+'.txt')
+const streams=new Set(rows.filter(x=>x.hd).map(x=>x.hd))
+const ready=new Set()
+for(const id of streams){
+  const movie=legacy('media/hd/'+id+'.mp4'),poster=legacy('media/hamset-hd/'+id+'.webp')
+  if(!existsSync(movie)||!existsSync(poster))continue
+  copyFileSync(movie,'public/hd/'+id+'.mp4')
+  copyFileSync(poster,'public/posters/'+id+'.webp')
+  ready.add(id)
+}
+if(ready.size!==streams.size){
+  if(process.env.REQUIRE_HD==='1')throw Error('Prepare the HamSet-HD bundle before release')
+  console.warn('Missing HD files. Showing available media only.')
+}
+for(const row of rows) if(!ready.has(row.hd))delete row.hd
+console.log(ready.size+' HD files, '+rows.length+' exercises including extended guides')
+writeFileSync('src/catalog.generated.json',JSON.stringify(rows))
+
+// Reuse the original motion equations and mesh renderer, without inline handlers or eval.
+const coach=read('coach.js').split('function referencePhoto')[0]
+const anatomy=read('anatomy.mjs').replace('window.renderAnatomy = draw;', 'export {draw};')
+const db=Object.fromEntries(Object.keys(steps).map(id=>{
+  const {equipment,primaryMuscles,secondaryMuscles}=native[id]
+  return [id,{equipment,primaryMuscles,secondaryMuscles}]
+}))
+writeFileSync('src/anatomy.generated.js',anatomy)
+writeFileSync('src/model.generated.js',`import {draw} from './anatomy.generated.js'
+const db=${JSON.stringify(db)}
+${coach}
+let supported=true
+export function render(canvas,id,phase,angle){
+  if(supported){
+    try{
+      draw(canvas,id,phase,angle,frame,patterns[id].kind,db[id])
+      return true
+    }catch{supported=false}
+  }
+  if(canvas.width!==680){canvas.width=680;canvas.height=448}
+  drawCoach(canvas,id,phase)
+  return false
+}`)

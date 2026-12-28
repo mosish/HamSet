@@ -13,3 +13,23 @@ ol{padding-inline:2.5rem 1rem}
 li{margin-block:.5rem}
 button{color:#190900;background:#ff924c}
 :focus-visible{outline:2px solid #ff924c}
+html:has(dialog[open]){overflow:hidden}
+*{box-sizing:border-box}
+dialog{width:min(96vw,36rem);max-height:92svh;padding:0 1rem 1rem;color:inherit;background:#160f0f;border:1px solid #ffffff24;border-radius:20px;overscroll-behavior:contain}
+dialog::backdrop{background:#000a}
+.controls,.bar,.entry{display:flex;align-items:center;gap:.6rem}
+.bar{position:sticky;top:0;background:#160f0f;justify-content:space-between;padding-top:.7rem;z-index:1}
+.bar button{width:auto;padding:.45rem 1rem}
+.controls button,select,.entry,.option,.bar button{color:inherit;background:#251c1b}
+.controls button,select{min-width:0;flex:1;padding:.55rem .3rem;font-size:14px;min-height:44px}
+select{font-family:inherit;border:1px solid #ffffff24;border-radius:12px}
+button[aria-pressed=true]{background:#ff924c;color:#190900}
+.entry,.option{text-align:right;overflow-wrap:anywhere}
+.entry img,.entry b{width:26%;flex-shrink:0;border-radius:8px;font-size:14px}
+.entry small,dialog small{text-align:right}
+label{display:inline-flex;align-items:center;font-size:14px;min-height:44px;margin-inline-end:.8rem;gap:.3rem}
+input[type=checkbox]{width:17px;height:17px;margin:0;accent-color:#ff924c}
+video,canvas{width:100%;aspect-ratio:16/9;border-radius:14px;background:#1e1f23}
+canvas{touch-action:pan-y}
+dialog h2{margin:.5rem 0;font-size:1.2rem}
+dialog small{margin-bottom:.6rem}

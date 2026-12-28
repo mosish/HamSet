@@ -1,30 +1,65 @@
 // Run after npm run build with Playwright available on NODE_PATH.
 const {chromium,webkit,devices}=require('playwright')
 const assert=require('node:assert/strict')
-const path=require('node:path')
-async function check(engine,device){
+async function check(engine,device,url){
   const browser=await engine.launch(engine===chromium && process.env.CHROME ? {channel:'chrome'} : {})
   try {
     const p=await browser.newPage(devices[device])
-    p.setDefaultTimeout(5000)
+    p.setDefaultTimeout(12000)
     const errors=[]
     p.on('pageerror',e=>errors.push(e.message))
-    await p.route('https://library.test/**',r=>{
-      const file=new URL(r.request().url()).pathname
-      if(file!=='/' && !/^\/assets\/[\w.-]+$/.test(file))return r.abort()
-      return r.fulfill({path:path.join(__dirname,'../dist',file==='/'?'index.html':file)})
-    })
-    await p.goto('https://library.test/')
-    await p.getByText('۶۷۹ حرکت').waitFor()
+    await p.goto(url)
+    await p.waitForFunction(()=>navigator.serviceWorker.controller!==null)
+    await p.getByText('۷۱۵ حرکت').waitFor()
+    await p.getByLabel('فقط انیمیشن HD').check()
+    await p.getByText('۷۰۲ حرکت').waitFor()
+    await p.getByLabel('فقط انیمیشن HD').uncheck()
     const input=p.getByRole('searchbox')
     await input.fill('Dumbbell Bench Press')
-    await p.locator('summary').filter({hasText:'پرس سینه دمبل'}).first().click()
-    assert(await p.locator('details[open] li').count())
+    await p.locator('.entry').filter({hasText:'پرس سینه دمبل'}).first().click()
+    assert(await p.locator('dialog li').count())
+    await p.locator('dialog [role=status]').filter({hasText:/چرخاندن|دوبعدی/}).waitFor({timeout:15000})
+    await p.getByText('انیمیشن هم‌ست HD').click()
+    assert.match(await p.locator('video').getAttribute('src'),/hd\/2002\.mp4$/)
+    await p.locator('video').evaluate(video=>video.play())
+    await p.waitForFunction(()=>document.querySelector('video').currentTime>0)
+    assert.equal(await p.locator('.option').count(),3)
+    await p.getByText('گزینه‌های بیشتر').click()
+    assert(await p.locator('.option').count()>3)
+    await p.locator('.option').first().click()
+    await p.getByText('بازگشت',{exact:true}).click()
+    await p.getByText('بستن',{exact:true}).click()
+    assert.equal(await input.inputValue(),'Dumbbell Bench Press')
     await input.fill('اسکوات')
-    await p.locator('summary').first().waitFor()
+    await p.locator('.entry').first().waitFor()
     assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+    await p.getByLabel('راهنماهای تکمیلی').check()
+    await input.fill('')
+    await p.getByText('۱٬۱۵۵ حرکت').waitFor()
+    assert.deepEqual(await p.evaluate(async()=>{
+      const resp=await fetch('./hd/2001.mp4',{headers:{Range:'bytes=0-31'}})
+      return [resp.status,(await resp.arrayBuffer()).byteLength]
+    }),[206,32])
+    if(engine===chromium){
+      await p.context().setOffline(true)
+      await p.reload()
+      await p.getByText('۷۱۵ حرکت').waitFor()
+      await input.fill('Barbell Bench Press')
+      await p.locator('.entry').first().click()
+      await p.locator('dialog li').first().waitFor()
+      assert.equal(await p.evaluate(async()=>(await fetch('./hd/2001.mp4')).status),200)
+    }
     assert.deepEqual(errors,[])
     console.log(device,'browser emulation passed')
   }finally{await browser.close()}
 }
-check(chromium,'Pixel 7').then(()=>check(webkit,'iPhone 13')).catch(e=>{console.error(e);process.exitCode=1})
+async function run(){
+  const {preview}=await import('vite')
+  const server=await preview({root:__dirname+'/..',preview:{host:'127.0.0.1',port:0}})
+  try{
+    const url=server.resolvedUrls.local[0]
+    await check(chromium,'Pixel 7',url)
+    await check(webkit,'iPhone 13',url)
+  }finally{await server.close()}
+}
+run().catch(e=>{console.error(e);process.exitCode=1})
