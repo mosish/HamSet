@@ -61,7 +61,7 @@ async function run(){
       s.plans[key(0)]={...plan,off:false,ids:[225],before:[],after:[],sets:2,reps:8,rest:120};
       save(); render(); beginNow();
     });
-    assert(await p.locator('main .hamset-still').isVisible());
+    await p.waitForFunction(()=>document.querySelector('main video')?.currentTime>0);
     assert.equal(await p.locator('main canvas').count(),0);
     await p.fill('#reps','9');
     await p.fill('#kg','17.5');
