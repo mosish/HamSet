@@ -33,3 +33,5 @@ video,canvas{width:100%;aspect-ratio:16/9;border-radius:14px;background:#1e1f23}
 canvas{touch-action:pan-y}
 dialog h2{margin:.5rem 0;font-size:1.2rem}
 dialog small{margin-bottom:.6rem}
+
+.hamset-still{display:block;width:100%;height:min(56vw,34svh);object-fit:contain}

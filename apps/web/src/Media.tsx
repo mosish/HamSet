@@ -1,3 +1,4 @@
+import display from '../../../mobile/display.json'
 import {useEffect,useRef,useState} from 'react'
 import type {Exercise} from './catalog'
 
@@ -52,19 +53,26 @@ function Model({id}:{id:number}){
   </section>
 }
 
+export function imageUrl(item:Exercise){
+  const key=item.hd ?? (item.model===undefined?undefined:'native-'+item.model)
+  return key===undefined?undefined:import.meta.env.BASE_URL+'posters/'+key+'.webp'
+}
+
 export function Media({item}:{item:Exercise}){
-  const [movie,setMovie]=useState(item.model===undefined)
+  const [movie,setMovie]=useState(false)
   const [failed,setFailed]=useState(false)
   const base=import.meta.env.BASE_URL
   return <>
-    {item.hd && item.model!==undefined && <div className="controls">
-      <button aria-pressed={!movie} onClick={()=>setMovie(false)}>مدل ۳۶۰°</button>
+    {(!movie || failed) && !(display.models && item.model!==undefined && !movie) && imageUrl(item) &&
+      <img className="hamset-still" src={imageUrl(item)} alt={item.title}/>}
+    {item.hd && <div className="controls">
+      <button aria-pressed={!movie} onClick={()=>setMovie(false)}>{display.models && item.model!==undefined?'مدل ۳۶۰°':'تصویر هم‌ست'}</button>
       <button aria-pressed={movie} onClick={()=>setMovie(true)}>انیمیشن هم‌ست HD</button>
     </div>}
-    {!movie && item.model!==undefined && <Model id={item.model}/>}
+    {display.models && !movie && item.model!==undefined && <Model id={item.model}/>}
     {movie && item.hd && (failed?
       <div role="alert">دریافت انیمیشن ممکن نشد.<button onClick={()=>setFailed(false)}>تلاش دوباره</button></div>:
-      <video playsInline controls muted loop preload="none" aria-label={item.title}
+      <video autoPlay playsInline controls muted loop preload="none" aria-label={item.title}
         onError={()=>setFailed(true)} poster={base+'posters/'+item.hd+'.webp'} src={base+'hd/'+item.hd+'.mp4'}/>)}
   </>
 }

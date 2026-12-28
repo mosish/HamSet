@@ -39,6 +39,7 @@ for(const folder of ['hd','posters','licenses'])mkdirSync('public/'+folder,{recu
 for(const size of [180,192,512])copyFileSync(legacy('icon'+size+'.png'),'public/icon'+size+'.png')
 const manifest=JSON.parse(read('manifest.webmanifest'))
 writeFileSync('public/library.webmanifest',JSON.stringify({...manifest,id:'./library-preview',name:'کتابخانه هم‌ست',short_name:'هم‌ست · تمرین'}))
+for(const key of Object.keys(steps))copyFileSync(legacy('media/thumbs/'+key+'.webp'),'public/posters/native-'+key+'.webp')
 for(const license of ['font-license','three-license'])copyFileSync(legacy('media/'+license),'public/licenses/'+license+'.txt')
 const streams=new Set(rows.filter(x=>x.hd).map(x=>x.hd))
 const ready=new Set()

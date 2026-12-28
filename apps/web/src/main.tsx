@@ -1,3 +1,4 @@
+import {imageUrl} from './Media'
 import {useState} from 'react'
 import {createRoot} from 'react-dom/client'
 import {filterCatalog, type Exercise} from './catalog'
@@ -31,7 +32,7 @@ function Library({rows}:{rows:Exercise[]}){
     <p role="status">{results.length?fa.format(results.length)+' حرکت':'حرکتی پیدا نشد.'}</p>
     {!results.length&&<button onClick={()=>{setFilters(initial);setQuery('')}}>پاک کردن فیلترها</button>}
     {results.slice(0,limit).map(x=><button className="entry" key={x.id} onClick={()=>select(x)}>
-      {x.hd?<img alt="" loading="lazy" onError={e=>{e.currentTarget.hidden=true}} src={import.meta.env.BASE_URL+'posters/'+x.hd+'.webp'}/>:<b>{x.model===undefined?'راهنما':'۳۶۰°'}</b>}
+      {imageUrl(x)?<img alt="" loading="lazy" onError={e=>{e.currentTarget.hidden=true}} src={imageUrl(x)}/>:<b>راهنما</b>}
       <div>{x.title}<small dir="ltr">{x.name}</small></div>
     </button>)}
     {results.length>limit && <button onClick={()=>setLimit(limit+24)}>نمایش بیشتر</button>}

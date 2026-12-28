@@ -746,6 +746,6 @@ function animateCoach(time) {
   }
   requestAnimationFrame(animateCoach);
 }
-requestAnimationFrame(animateCoach);
+if (/*MODELS*/false) requestAnimationFrame(animateCoach);
 if ("serviceWorker" in navigator && location.protocol !== "file:")
   navigator.serviceWorker.register("./sw.js").catch(console.error);

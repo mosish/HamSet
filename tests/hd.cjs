@@ -5,6 +5,7 @@ module.exports=async p=>{
  const report=await p.evaluate(()=>{
    const defaultRows=exerciseCatalog.filter(x=>typeof x.id==="number"||x.video)
    return {
+     stills:defaultRows.every(x=>stillImage(x.id).includes("data:image/webp")),
      hd:defaultRows.filter(x=>hdId(x.id)).length,
      missing:defaultRows.filter(x=>!hdId(x.id)).map(x=>x.id),
      choices:defaultRows.map(x=>alternativeChoices(x.id).length),
@@ -12,6 +13,7 @@ module.exports=async p=>{
    }
  })
  console.log('HD coverage',report.hd,'unmatched',report.missing,'variant overrides',report.aliases)
+ assert(report.stills)
  assert.equal(report.hd,702)
  await p.evaluate(()=>info(225))
  const panel=p.locator('dialog .hd-alternatives')
@@ -21,20 +23,22 @@ module.exports=async p=>{
  await panel.locator('summary').click()
  assert.equal(await panel.locator('.exercise:visible').count(),3)
  assert(!urls.some(x=>x.endsWith('.mp4')))
- await p.click('dialog .motionTabs button:last-child')
+ assert.equal(await p.locator('dialog canvas,dialog .motionTabs').count(),0)
+ assert(await p.locator('dialog .hamset-still').isVisible())
+ await p.click('dialog .hamset-media > button')
  const playback=()=>p.waitForFunction(()=>{
    const v=document.querySelector('dialog .hd-player video')
    return !!v && v.videoWidth>0 && v.currentTime>0 && !v.paused
  })
  await playback()
  assert.equal(await p.locator('dialog video').getAttribute('data-src'),'media/hd/2002.mp4')
- await p.click('dialog .motionTabs button:first-child')
- assert(await p.locator('dialog .trainer').isVisible())
+ await p.click('dialog .hamset-media > button')
+ assert(await p.locator('dialog .hamset-still').isVisible())
  await panel.locator('.exercise button').first().click()
  assert(!await p.getByRole('heading',{name:'پرس سینه دمبل',exact:true}).isVisible())
  await p.evaluate(()=>{dismissPanel();info('planfit:ab-wheel')})
- assert.equal(await p.locator('dialog video').getAttribute('src'),'media/hd/5011.mp4')
- await p.locator('dialog .hd-player video').evaluate(v=>v.play().catch(()=>{}))
+ assert.equal(await p.locator('dialog video').getAttribute('data-src'),'media/hd/5011.mp4')
+ await p.click('dialog .hamset-media > button')
  await playback()
  await p.evaluate(()=>{dismissPanel();go(0);plan={...plan,ids:[225,96],off:false};swap(0)})
  await panel.locator('.exercise button').first().click()
@@ -55,5 +59,5 @@ module.exports=async p=>{
    }
    return [...seen]
  })
- console.log('PASS HD loading, model return, alternatives and replacement. Small group sizes:',counts)
+ console.log('PASS HD loading, image return, alternatives and replacement. Small group sizes:',counts)
 }
