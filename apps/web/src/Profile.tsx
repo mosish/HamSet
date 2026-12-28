@@ -1,3 +1,6 @@
+import {ImportBackup,downloadBackup} from './ImportBackup'
+import {validateWork} from './migration'
+import type {RecordV1} from './profileStore'
 import {useEffect,useMemo,useState} from 'react'
 import type {Exercise} from './catalog'
 import {questionnaire,days,type Field} from './questionnaire'
@@ -25,7 +28,9 @@ function Question({field,values}:{field:Field,values:string[]}){
 }
 export function Profile({rows,select}:{rows:Exercise[],select:(x:Exercise)=>void}){
   const pages=useMemo(()=>questionnaire(Object.fromEntries(rows.filter(r=>typeof r.id==='number'&&r.group!==10).map(r=>[r.id,r.title]))),[rows])
-  const [saved,setSaved]=useState<Answers>()
+  const [record,setRecord]=useState<RecordV1>()
+  const saved=record?.answers
+  const ids=useMemo(()=>new Set(rows.flatMap(r=>r.legacyId?[r.id,r.legacyId]:[r.id])),[rows])
   const [draft,setDraft]=useState<Answers>({})
   const [step,go]=useState(-1)
   const [busy,setBusy]=useState(true)
@@ -35,17 +40,18 @@ export function Profile({rows,select}:{rows:Exercise[],select:(x:Exercise)=>void
   useEffect(()=>{
     profileStore('read').then(value=>{
       if(value===undefined)return
-      const record=value as {version:number,answers:Answers}
+      const record=value
       if(record?.version!==1||!record.answers||!valid(pages.flatMap(p=>p[1]),record.answers))throw Error()
-      setSaved(record.answers)
+      if(record.work!==undefined)validateWork(record.work,ids)
+      setRecord(record)
     }).catch(()=>{block(true);warn('خواندن پروفایل ممکن نیست. برای حفظ اطلاعات، ذخیره غیرفعال شد.')}).finally(()=>setBusy(false))
-  },[pages])
+  },[pages,ids])
   function move(n:number){warn('');go(n);window.scrollTo(0,0)}
-  async function persist(clear=false){
+  async function persist(clear=false,imported?:RecordV1){
     setBusy(true)
     try{
-      await profileStore(clear?'delete':'save',draft)
-      setSaved(clear?undefined:draft);setDraft({});confirmRemove(false);move(-1)
+      const value=await profileStore(clear?'delete':'save',record,imported??{...record,version:1,answers:draft})
+      setRecord(value);setDraft({});confirmRemove(false);move(-1)
     }catch{warn(clear?"حذف انجام نشد. دوباره تلاش کنید.":failure)}finally{setBusy(false)}
   }
   const alert=error&&<p role="alert" ref={el=>el?.scrollIntoView({block:"center"})}>{error}</p>
@@ -88,6 +94,8 @@ export function Profile({rows,select}:{rows:Exercise[],select:(x:Exercise)=>void
     {!saved&&<p>با پاسخ به پرسش‌ها، پیش‌نویس برنامهٔ هفتگی خود را ببینید. اطلاعات فقط روی همین مرورگر می‌ماند.</p>}
     {alert}
     <button onClick={()=>{setDraft(saved??{});confirmRemove(false);move(0)}}>{saved?'ویرایش پروفایل':'شروع پرسش‌نامه'}</button>
+    {!saved&&<ImportBackup fields={pages.flatMap(p=>p[1])} ids={ids} save={data=>persist(false,data)}/>}
+    {record?.work?.source&&<button onClick={()=>downloadBackup(record.work!.source!)}>دریافت فایل اصلی انتقال</button>}
     {saved&&(plan?<><small>پیش‌نویس بر اساس روزها، زمان، سطح، هدف، تجهیزات و ترجیحات انتخابی است. متن آزاد و اطلاعات پزشکی تحلیل نمی‌شوند. استراحت فرضی ۶۰ ثانیه است.</small>
       {days.map((day,i)=>{
         const d=planDay(plan.choices,plan.prefs,i)
@@ -101,6 +109,6 @@ export function Profile({rows,select}:{rows:Exercise[],select:(x:Exercise)=>void
             </button>
           })}</section>
       })}</>:<p>به دلیل محدودیت ثبت‌شده یا درخواست شما، پیشنهاد خودکار تا بررسی متوقف است.</p>)}
-    {saved&&<div className="controls">{remove?<><button onClick={()=>persist(true)}>تأیید حذف پروفایل</button><button onClick={()=>confirmRemove(false)}>لغو</button></>:<button onClick={()=>confirmRemove(true)}>حذف پروفایل محلی</button>}</div>}
+    {saved&&<div className="controls">{remove?<><small>برنامه‌ها، سوابق و نسخه اصلی انتقال هم از این مرورگر حذف می‌شوند.</small><button onClick={()=>persist(true)}>تأیید حذف پروفایل</button><button onClick={()=>confirmRemove(false)}>لغو</button></>:<button onClick={()=>confirmRemove(true)}>حذف پروفایل محلی</button>}</div>}
   </section>
 }

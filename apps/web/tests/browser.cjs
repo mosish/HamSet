@@ -110,6 +110,23 @@ async function check(engine,device,url){
     await p.getByText('حذف پروفایل محلی').click()
     await p.getByText('تأیید حذف پروفایل').click()
     await p.getByText('شروع پرسش‌نامه').waitFor()
+    await p.getByText('انتقال از نسخه قبلی').click()
+    const upload=raw=>p.locator('input[type=file]').setInputFiles({name:'backup.json',mimeType:'application/json',buffer:Buffer.from(raw)})
+    await upload('{')
+    await p.locator('.intake [role=alert]').waitFor()
+    const date='2026-01-03',step={id:225,time:0,j:1,kg:5,reps:10}
+    const raw=JSON.stringify({p:{name:'مهمان',days:[0],home:0,gear:[],focus:[],risk:[],goal:0,level:1,min:30,rest:60},
+      plans:{[date]:{ids:[225],before:[],after:[],sets:2,reps:10,rest:60,gear:[],risk:[],targets:[]}},history:[],
+      run:{date,i:0,q:[step,{...step,j:2}],log:[],since:1,elapsed:0,until:0,rest:60,resting:false}})
+    await upload(raw)
+    await p.getByText('انصراف از انتقال').click()
+    await upload(raw)
+    await p.getByText('تأیید انتقال').click()
+    await p.getByText('برنامه هفتگی مهمان').waitFor()
+    await p.reload()
+    await p.getByText('برنامه من',{exact:true}).click()
+    await p.getByText('دریافت فایل اصلی انتقال').waitFor()
+    assert.equal(await p.locator('input[type=file]').count(),0)
     assert.deepEqual(errors,[])
     console.log(device,'browser emulation passed')
   }finally{await browser.close()}

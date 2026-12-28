@@ -3,6 +3,7 @@ export interface Exercise {
   id: ExerciseKey
   title: string
   name: string
+  legacyId?: ExerciseKey
   alias?: string
   hd?: string
   model?: number

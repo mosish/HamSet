@@ -1,3 +1,4 @@
+import type {Work} from './migration'
 import type {Field} from './questionnaire'
 import type {Groups,Preferences} from './planner'
 export type Answers=Record<string,string[]>
@@ -30,7 +31,8 @@ export function preparePlan(groups:Groups,a:Answers){
 }
 
 // Only the current device's preview profile. Never open the Phase 0 store.
-export async function profileStore(action:'read'|'delete'|'save',answers?:Answers){
+export type RecordV1={version:1,answers:Answers,work?:Work,revision?:string}
+export async function profileStore(action:'read'|'delete'|'save',expected?:RecordV1,next?:RecordV1){
   const db=await new Promise<IDBDatabase>((resolve,reject)=>{
     const req=indexedDB.open('hamset-preview-profile',1)
     req.onupgradeneeded=()=>req.result.createObjectStore('profiles')
@@ -38,14 +40,25 @@ export async function profileStore(action:'read'|'delete'|'save',answers?:Answer
     req.onsuccess=()=>resolve(req.result)
   })
   try{
-    return await new Promise<unknown>((resolve,reject)=>{
+    return await new Promise<RecordV1|undefined>((resolve,reject)=>{
       const tx=db.transaction('profiles',action==='read'?'readonly':'readwrite')
       const store=tx.objectStore('profiles')
-      if(action==='save')store.put({version:1,answers},'local')
-      if(action==='delete')store.delete('local')
       const read=store.get('local')
-      tx.oncomplete=()=>resolve(read.result)
+      let result:RecordV1|undefined
+      tx.oncomplete=()=>resolve(result)
       tx.onabort=()=>reject(tx.error)
+      read.onsuccess=()=>{
+        result=read.result
+        if(action==='read')return
+        if(JSON.stringify(result)!==JSON.stringify(expected)){tx.abort();return}
+        if(action==='delete'){store.delete('local');result=undefined;return}
+        if(!next){tx.abort();return}
+        result={...next,revision:crypto.randomUUID()}
+        store.put(result,'local').onsuccess=()=>{
+          const verify=store.get('local')
+          verify.onsuccess=()=>{if(JSON.stringify(verify.result)!==JSON.stringify(result))tx.abort()}
+        }
+      }
     })
   }finally{db.close()}
 }
