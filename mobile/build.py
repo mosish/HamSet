@@ -1,6 +1,9 @@
 from pathlib import Path
 import json,base64,re,subprocess
-engine=subprocess.check_output(['node_modules/.bin/esbuild','anatomy.mjs','--bundle','--minify','--format=iife'],text=True)
+# Let esbuild's JS API resolve the platform binary, including on Windows.
+engine=subprocess.check_output(['node', '-e',
+    "require('esbuild').buildSync({entryPoints:['anatomy.mjs'],bundle:true,minify:true,format:'iife'})"
+], encoding='utf-8')
 
 def uri(p,mime='image/jpeg'):
  return 'data:'+mime+';base64,'+base64.b64encode(Path(p).read_bytes()).decode()
@@ -42,11 +45,12 @@ for i,x in data.items():x['images']=[uri(f'media/{i}-{j}.jpg') for j in range(2)
 for i,x in data.items():x["thumbnail"]=uri(f"media/thumbs/{i}.webp","image/webp")
 css=Path('style.css').read_text().replace('hero.jpg',uri('hero.jpg'))
 for w in (400,700):css=css.replace(str(w)+'.woff2',uri(f'media/vazirmatn-arabic-{w}-normal.woff2','font/woff2'))
-Path('index.html').write_text('<!doctype html><html dir="rtl" lang="fa"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#100909"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon180.png"><title>HamSet | هم‌ست</title><style>'+css+'</style><body><header></header><main></main><dialog></dialog><script>'+engine+'</script><script>const icons='+json.dumps(icons)+',db='+json.dumps(data)+',planfit='+json.dumps(planfit)+';\n'+Path('coach.js').read_text()+'\n;'+'const motionSources='+json.dumps(movies)+';'+Path('app.js').read_text()+'</script></body></html>')
-with open('index.html','a') as f:
- f.write('<!-- '+Path('media/font-license').read_text()+' '+Path('media/icons-license').read_text()+' -->')
+html=('<!doctype html><html dir="rtl" lang="fa"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#100909"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon180.png"><title>HamSet | هم‌ست</title><style>'+css+'</style><body><header></header><main></main><dialog></dialog><script>'+engine+'</script><script>const icons='+json.dumps(icons)+',db='+json.dumps(data)+',planfit='+json.dumps(planfit)+';\n'+Path('coach.js').read_text()+'\n;'+'const motionSources='+json.dumps(movies)+';'+Path('app.js').read_text()+'</script></body></html>')
+html+=('<!-- '+Path('media/font-license').read_text()+' '+Path('media/icons-license').read_text()+' -->')
+
+Path('index.html').write_bytes(html.encode('utf-8'))
 
 import hashlib
 assets=['index.html','manifest.webmanifest','icon180.png','icon192.png','icon512.png','worker.js']
 version=hashlib.sha256(b''.join(Path(i).read_bytes() for i in assets)).hexdigest()[:16]
-Path('sw.js').write_text(Path('worker.js').read_text().replace('BUILD_ID',version))
+Path('sw.js').write_bytes(Path('worker.js').read_text().replace('BUILD_ID',version).encode('utf-8'))

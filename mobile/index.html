@@ -6578,7 +6578,7 @@ function applyEdit() {
     return ($("#err").textContent = "حداقل یک روز یا عضله انتخاب کن.");
   if (!mode) {
     s.p = draft;
-    s.plans = {};
+    // Dated plans include manual edits. Only unsaved days inherit new defaults.
   } else {
     let p = generate({ ...draft, off: false });
     if (mode === 2) p.ids.push(...draft.ids.filter(id => planfitById.has(id)));

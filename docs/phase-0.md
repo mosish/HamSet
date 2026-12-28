@@ -2,7 +2,7 @@
 
 [Source snapshot](https://github.com/mosish/HamSet/tree/21e84eb60e2ddd0e9d1fe55ad3bc31a155374b33) · [Regression test](../tests/legacy.cjs)
 
-This branch adds tests and migration guidance only. The public release stays on main. The separate local questionnaire prototype is a second reference for the React migration.
+This branch includes the dated-plan fix, rebuilt shell, regression tests and migration guidance. The public release stays on main. The separate local questionnaire prototype is a second reference for the React migration.
 
 ## Reproduce the baseline
 
@@ -14,7 +14,7 @@ npx playwright install chromium
 node tests/legacy.cjs
 ```
 
-Set CHROME=1 to use installed Chrome instead. For a full rebuild run npm ci and npm test inside mobile/ with Python 3 available, then repeat the browser test from the root. The local baseline run used installed Chrome and the pinned prebuilt files. A clean rebuild and physical devices remain open.
+Set CHROME=1 to use installed Chrome instead. For a full rebuild run npm ci and npm test inside mobile/ with Python 3 available, then repeat the browser test from the root. Verified on Windows with Node 24.22.1, npm 10.9.4, Python 3.15.3 (UTF-8 mode), Playwright 1.62.1 and installed Chrome. Starting from the pinned source archive, npm ci and npm test succeeded with both prebuilt outputs moved aside. The regenerated HTML matched the pinned release byte for byte except for the settings fix. The service worker cache version changed. Physical devices remain open.
 
 | Check | Observed |
 |---|---|
@@ -23,12 +23,12 @@ Set CHROME=1 to use installed Chrome instead. For a full rebuild run npm ci and 
 | Service worker | After first online install, offline reload kept the fixture profile and rest state. The server exposes shell assets only. Remote MP4 playback was outside this test. |
 | Logging | Set one retained 9 reps and 17.5 kg. After offline resume the second set completed once. A later partial session stayed distinct. |
 | Identifiers | Numeric zero, Planfit slug, repeated ID and order survived reload. Restoring a synthetic localStorage snapshot recovered the original record. |
-| Training preferences | Reproduced loss of both dated plans after applying preferences. History survived. This is a known defect reported as a warning, not a required behavior. |
+| Training preferences | Regression failed on the pinned build and passed after the fix. A level change persisted across reload while both dated plans, the paused session and history stayed intact. |
 | Local intake | Separate prototype test passed creation, editing, reload, exclusions, bodyweight filtering, recommendation hold and history retention. The prototype is outside this branch. |
 
 ## Audit and priorities
 
-1. **Protect manual plans before porting settings.** In [app.js](../mobile/app.js), applyEdit replaces the entire plans map when saving global preferences. Preserve every user-edited day, even without a custom flag. Recalculate only known generated suggestions. Replace the warning with an assertion once fixed. Test a future manual day and an active session together.
+1. **Keep dated plans independent of global defaults.** The settings save now updates the profile only. Existing dated plans may contain manual edits even without a custom flag. Unsaved days use current preferences. The fix cannot recover records already erased by earlier builds.
 2. **Protect local records.** Startup parses hamset1 directly and save rewrites the full object. Add schema checks, parse recovery, failed-write feedback and an export path before any data conversion. Never replace unreadable data with defaults. Do not copy sensitive intake answers into each plan.
 3. **Isolate code gradually.** Extract pure catalog lookup, eligibility, scheduling and session transitions from app.js into TypeScript with fixture parity first. Introduce React + Vite behind an opt-in entry. Retain the Persian CSS, coach.js and anatomy.mjs during initial comparison. Replace inline handlers with component events before tightening script policy.
 4. **Separate media from the shell.** [build.py](../mobile/build.py) produces a 21,470,951-byte HTML release in this snapshot. Measure transfer separately. [worker.js](../mobile/worker.js) precaches five shell files and deletes older caches sharing its prefix. Give downloads a separate namespace and test updates during an active run. Keep existing deployment scope and manifest identity.

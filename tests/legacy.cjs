@@ -80,11 +80,17 @@ async function run(){
     await p.reload();
     assert.deepEqual(await p.evaluate(()=>s.plans[key(1)].ids),[0,'planfit:ab-wheel',225,225]);
     console.log('PASS zero ID, slug, ordering and repeated exercise');
-    await p.evaluate(()=>{edit(0,'preferences');applyEdit()});
+    await p.evaluate(()=>{beginNow();advance(true);pause();go(2)});
+    const beforeEdit=await state();
+    assert.equal(beforeEdit.run.log.length,1);
+    await p.evaluate(()=>{edit(0,'preferences');draft.level=(draft.level+1)%3;applyEdit()});
+    await p.reload();
     const afterEdit=await state();
-    if (!Object.keys(afterEdit.plans).length)
-      console.warn('KNOWN RISK: applying training preferences cleared all dated plans');
+    assert.equal(afterEdit.p.level,(beforeEdit.p.level+1)%3);
+    assert.deepEqual(afterEdit.plans,beforeEdit.plans,'settings must preserve dated plans');
+    assert.deepEqual(afterEdit.run,beforeEdit.run);
     assert.deepEqual(afterEdit.history,partial.history);
+    console.log('PASS preference change preserved both dated plans, active session and history');
     await p.evaluate(raw=>localStorage.setItem('hamset1',raw),snapshot);
     await p.reload();
     assert.deepEqual(await state(),JSON.parse(snapshot));
