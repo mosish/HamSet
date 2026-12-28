@@ -269,12 +269,12 @@ const initial = {
   focus: [],
   steps: 10000,
 };
-const s = JSON.parse(localStorage.getItem("hamset1") || "null") || {
+const s = recovery.load({
     p: initial,
     plans: {},
     history: [],
-  },
-  save = () => localStorage.setItem("hamset1", JSON.stringify(s));
+  }),
+  save = () => recovery.save(s);
 const today = new Date();
 today.setHours(12, 0, 0, 0);
 const date = (d) => {
@@ -365,7 +365,7 @@ function go(i) {
 }
 
 function paintTheme() {
-  const light = localStorage.getItem("hamset-theme") === "day";
+  const light = recovery.theme() === "day";
   document.documentElement.dataset.theme = light ? "day" : "night";
   $("meta[name=theme-color]").content = light ? "#fff5ed" : "#100909";
   const b = $("#theme");
@@ -373,8 +373,7 @@ function paintTheme() {
   b.setAttribute("aria-label", light ? "حالت شب" : "حالت روز");
 }
 function switchTheme() {
-  localStorage.setItem(
-    "hamset-theme",
+  recovery.setTheme(
     document.documentElement.dataset.theme === "day" ? "night" : "day",
   );
   paintTheme();
@@ -933,6 +932,7 @@ function profile() {
   const p = s.p;
   main.innerHTML = `<section class="narrow stack">
     <h1>پروفایل</h1>
+    ${btn("پشتیبان و بازیابی", "recovery.panel()", "wide")}
     <section class="panel profile-heading"><span class="profile-avatar">${ic("user-round")}</span><div><h2>${esc(p.name)}</h2><small>${goals[p.goal] || "برنامهٔ تمرینی هم‌ست"}</small></div></section>
     <details class="panel"><summary>اطلاعات شخصی</summary><div class="form">
       ${field("name", "نام", p.name, "text")}
@@ -1113,6 +1113,7 @@ function advance(ok) {
   player();
 }
 function tick() {
+  if (recovery.blocked) return;
   if (page !== 3 || !s.run) return;
   let r = s.run,
     t = seconds(r),
@@ -1216,10 +1217,11 @@ function historyPage() {
       '<section class="panel">هنوز تمرینی ثبت نشده است.</section>') +
     "</div>";
 }
-render();
+if (recovery.blocked) recovery.panel();
+else render();
 
 window.addEventListener("pagehide", () => {
-  if (s.run?.since) {
+  if (!recovery.blocked && s.run?.since) {
     s.run.elapsed += Date.now() - s.run.since;
     s.run.since = 0;
     save();

@@ -4,7 +4,7 @@
   "description": "",
   "scripts": {
     "build": "python3 build.py",
-    "test": "node --check coach.js && node --check app.js && python3 build.py",
+    "test": "node --check coach.js && node --check recovery.js && node --check app.js && python3 build.py",
     "start": "python3 -m http.server 8731 --bind 127.0.0.1"
   },
   "keywords": [],

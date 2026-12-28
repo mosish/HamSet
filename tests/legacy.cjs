@@ -96,6 +96,8 @@ async function run(){
     assert.deepEqual(await state(),JSON.parse(snapshot));
     assert.deepEqual(errors,[]);
     console.log('PASS synthetic snapshot restore');
+    await require('./recovery.cjs')(p);
+    assert.deepEqual(errors,[]);
   } finally {await browser.close()}
 }
 run().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>server.close());

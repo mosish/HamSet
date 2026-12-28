@@ -33,6 +33,21 @@ Set CHROME=1 to use installed Chrome instead. For a full rebuild run npm ci and 
 3. **Isolate code gradually.** Extract pure catalog lookup, eligibility, scheduling and session transitions from app.js into TypeScript with fixture parity first. Introduce React + Vite behind an opt-in entry. Retain the Persian CSS, coach.js and anatomy.mjs during initial comparison. Replace inline handlers with component events before tightening script policy.
 4. **Separate media from the shell.** [build.py](../mobile/build.py) produces a 21,470,951-byte HTML release in this snapshot. Measure transfer separately. [worker.js](../mobile/worker.js) precaches five shell files and deletes older caches sharing its prefix. Give downloads a separate namespace and test updates during an active run. Keep existing deployment scope and manifest identity.
 
+## Backup and recovery on the Phase 0 branch
+
+Open Profile → **پشتیبان و بازیابی**. Use **دریافت فایل فعلی** to export the current raw data before making changes. Save it privately. It can contain personal answers. File exports are for inspection and manual recovery. This build does not accept arbitrary file uploads.
+
+1. Choose **ساخت یا جایگزینی نسخه مرورگر** to validate and stage the last saved guest profile, dated plans, sessions, active workout and theme. A fresh profile needs a saved change first. Staging replaces the previous checkpoint. IndexedDB and localStorage share the same browser origin, so this is not an independent backup.
+2. **بازیابی نسخه مرورگر** verifies the staged records against their captured JSON and asks for confirmation before replacing hamset1. Export current data first. The previous raw value is retained in IndexedDB for download until the next restore or backup deletion. Theme and imported clips are left alone.
+3. **حذف نسخه‌های پشتیبان مرورگر** clears checkpoint and pre-restore copies only. It does not erase the working profile or downloaded files.
+4. If startup cannot validate stored data, normal writes are blocked. Export the original bytes as a JSON text file even when malformed. If storage access is denied, restore browser permissions and reload. If a save fails, download unsaved changes before closing the tab. Free space and retry. A detected stale writer should export and reload instead. The last-value check is best effort, not a cross-tab lock.
+
+[Recovery module](../mobile/recovery.js) stores a versioned guest checkpoint in hamset-phase0-guest. The records and marker are committed together, then independently read back. Session keys count from the oldest entry to preserve duplicate same-day workouts when new sessions are prepended. These staging keys are not cloud UUIDs. The app still runs from hamset1. Do not remove legacy storage or assume the final IndexedDB cutover is complete.
+
+### Failure tests
+
+The [recovery suite](../tests/recovery.cjs) runs inside the existing browser test. The loopback origin is disposable and offline after installation. Checks passed for repeated staging, an interrupted transaction, injected IndexedDB quota failure, malformed JSON and shapes, invalid dates and cursors, raw download, cancelled and confirmed restore, actual Chromium localStorage quota exhaustion, simulated failed saves, retry, stale changes, corrupt checkpoint rejection, backup deletion and denied access. Real-device eviction, termination during a write and concurrent multi-device sync remain separate gates.
+
 ## Migration contract
 
 | Source | Destination and invariant |
