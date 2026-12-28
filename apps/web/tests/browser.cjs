@@ -20,6 +20,7 @@ async function check(engine,device,url){
     assert(await p.locator('dialog li').count())
     assert.equal(await p.locator('dialog canvas').count(),0)
     await p.waitForFunction(()=>document.querySelector('video')?.currentTime>0)
+    assert.equal(await p.locator('dialog button').filter({hasText:'انیمیشن هم‌ست'}).count(),0)
     await p.tap('video')
     assert(await p.locator('video').evaluate(v=>v.paused))
     await p.tap('video')

@@ -66,18 +66,26 @@ export function Media({item}:{item:Exercise}){
     else video.pause()
   }
   const [failed,setFailed]=useState(false)
+  const player=useRef<HTMLVideoElement>(null)
+  useEffect(()=>{
+    const video=player.current
+    if(video){
+      video.muted=true
+      void video.play().catch(()=>{})
+    }
+  },[item.hd,movie,failed])
   const base=import.meta.env.BASE_URL
   return <>
     {(!movie || failed) && !(display.models && item.model!==undefined && !movie) && imageUrl(item) &&
       <img className="hamset-still" src={imageUrl(item)} alt={item.title}/>}
-    {item.hd && <div className="controls">
+    {display.models && item.model!==undefined && item.hd && <div className="controls">
       <button aria-pressed={!movie} onClick={()=>setMovie(false)}>{display.models && item.model!==undefined?'مدل ۳۶۰°':'تصویر هم‌ست'}</button>
       <button aria-pressed={movie} onClick={()=>setMovie(true)}>انیمیشن هم‌ست HD</button>
     </div>}
     {display.models && !movie && item.model!==undefined && <Model id={item.model}/>}
     {movie && item.hd && (failed?
       <div role="alert">دریافت انیمیشن ممکن نشد.<button onClick={()=>setFailed(false)}>تلاش دوباره</button></div>:
-      <video autoPlay playsInline muted loop role="button" tabIndex={0} aria-pressed={playing}
+      <video ref={player} autoPlay playsInline muted loop role="button" tabIndex={0} aria-pressed={playing}
         onPlaying={()=>setPlaying(true)} onPause={()=>setPlaying(false)}
         onClick={e=>toggle(e.currentTarget)}
         onKeyDown={e=>{

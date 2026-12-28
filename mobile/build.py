@@ -76,5 +76,7 @@ Path('index.html').write_bytes(html.encode('utf-8'))
 
 import hashlib
 assets=['index.html','manifest.webmanifest','icon180.png','icon192.png','icon512.png','worker.js']
+clips=['media/hd/'+key+'.mp4' for key in matches['offline']]
+assets.extend(clips)
 version=hashlib.sha256(b''.join(Path(i).read_bytes() for i in assets)).hexdigest()[:16]
-Path('sw.js').write_bytes(Path('worker.js').read_text().replace('BUILD_ID',version).encode('utf-8'))
+Path('sw.js').write_bytes(Path('worker.js').read_text().replace('BUILD_ID',version).replace('/*OFFLINE_CLIPS*/[]',json.dumps(clips)).encode('utf-8'))
