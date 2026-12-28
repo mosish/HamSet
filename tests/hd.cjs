@@ -1,0 +1,59 @@
+const assert=require('node:assert/strict')
+module.exports=async p=>{
+ const urls=[]
+ p.on('request',req=>urls.push(req.url()))
+ const report=await p.evaluate(()=>{
+   const defaultRows=exerciseCatalog.filter(x=>typeof x.id==="number"||x.video)
+   return {
+     hd:defaultRows.filter(x=>hdId(x.id)).length,
+     missing:defaultRows.filter(x=>!hdId(x.id)).map(x=>x.id),
+     choices:defaultRows.map(x=>alternativeChoices(x.id).length),
+     aliases:planfit.filter(x=>x.hd && hdId("planfit:"+x.slug)!==x.hd).map(x=>x.slug)
+   }
+ })
+ console.log('HD coverage',report.hd,'unmatched',report.missing,'variant overrides',report.aliases)
+ assert.equal(report.hd,702)
+ await p.evaluate(()=>info(225))
+ const panel=p.locator('dialog .hd-alternatives')
+ assert.equal(await panel.locator('.exercise:visible').count(),3)
+ await panel.locator('summary').click()
+ assert(await panel.locator('.exercise:visible').count()>3)
+ await panel.locator('summary').click()
+ assert.equal(await panel.locator('.exercise:visible').count(),3)
+ assert(!urls.some(x=>x.endsWith('.mp4')))
+ await p.click('dialog .motionTabs button:last-child')
+ const playback=()=>p.waitForFunction(()=>{
+   const v=document.querySelector('dialog .hd-player video')
+   return !!v && v.videoWidth>0 && v.currentTime>0 && !v.paused
+ })
+ await playback()
+ assert.equal(await p.locator('dialog video').getAttribute('data-src'),'media/hd/2002.mp4')
+ await p.click('dialog .motionTabs button:first-child')
+ assert(await p.locator('dialog .trainer').isVisible())
+ await panel.locator('.exercise button').first().click()
+ assert(!await p.getByRole('heading',{name:'پرس سینه دمبل',exact:true}).isVisible())
+ await p.evaluate(()=>{dismissPanel();info('planfit:ab-wheel')})
+ assert.equal(await p.locator('dialog video').getAttribute('src'),'media/hd/5011.mp4')
+ await p.locator('dialog .hd-player video').evaluate(v=>v.play().catch(()=>{}))
+ await playback()
+ await p.evaluate(()=>{dismissPanel();go(0);plan={...plan,ids:[225,96],off:false};swap(0)})
+ await panel.locator('.exercise button').first().click()
+ const ids=await p.evaluate(()=>plan.ids)
+ assert.notEqual(ids[0],225)
+ assert.equal(ids[1],96)
+ assert(!urls.some(u=>u.includes('planfit.ai')||u.includes('/media/planfit/')))
+ const counts=await p.evaluate(()=>{
+   const seen=new Set()
+   for(const x of exerciseCatalog){
+     const n=alternativeChoices(x.id).length
+     if(n>4||seen.has(n))continue
+     const root=document.createElement("section")
+     root.innerHTML=alternativesPanel(x.id)
+     if(root.querySelectorAll('.hd-alternatives > .exercise').length!==Math.min(n,3)||
+       !!root.querySelector('summary')!==(n>3))throw Error('wrong alternatives count')
+     seen.add(n)
+   }
+   return [...seen]
+ })
+ console.log('PASS HD loading, model return, alternatives and replacement. Small group sizes:',counts)
+}

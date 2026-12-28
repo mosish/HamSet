@@ -1,0 +1,6942 @@
+{
+  "10001": {
+    "id": "10001",
+    "name": "Bench Lat Stretch",
+    "src": "gif/Bench Lat Stretch.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 14659473
+  },
+  "10002": {
+    "id": "10002",
+    "name": "Thread the Needle 2",
+    "src": "gif/Thread the Needle 2.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 20635847
+  },
+  "10003": {
+    "id": "10003",
+    "name": "Standing Overhead Stretch",
+    "src": "gif/Standing Overhead Stretch.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 179,
+    "bytes": 5121020
+  },
+  "10004": {
+    "id": "10004",
+    "name": "Standing Side Bend 1",
+    "src": "gif/Standing Side Bend 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 356,
+    "bytes": 19747087
+  },
+  "10005": {
+    "id": "10005",
+    "name": "Standing Side Neck Stretch",
+    "src": "gif/Standing Side Neck Stretch.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 8810625
+  },
+  "10006": {
+    "id": "10006",
+    "name": "Overhead Triceps Stretch 1",
+    "src": "gif/Overhead Triceps Stretch 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 5995182
+  },
+  "10008": {
+    "id": "10008",
+    "name": "Overhead Shoulder Stretch",
+    "src": "gif/Overhead Shoulder Stretch.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 5307662
+  },
+  "10009": {
+    "id": "10009",
+    "name": "Arm Crossovers 4",
+    "src": "gif/Arm Crossovers 4.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 8778510
+  },
+  "1001": {
+    "id": "1001",
+    "name": "Barbell Deadlift 1",
+    "src": "gif/Barbell Deadlift 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 18941208
+  },
+  "10010": {
+    "id": "10010",
+    "name": "Behind the Back Chest Stretch",
+    "src": "gif/Behind the Back Chest Stretch.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 227,
+    "bytes": 4601867
+  },
+  "10011": {
+    "id": "10011",
+    "name": "Dynamic Chest Stretch",
+    "src": "gif/Dynamic Chest Stretch.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 174,
+    "bytes": 5389401
+  },
+  "10012": {
+    "id": "10012",
+    "name": "Standing Chest Stretch",
+    "src": "gif/Standing Chest Stretch.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 206,
+    "bytes": 14891001
+  },
+  "10013": {
+    "id": "10013",
+    "name": "Wall Chest Stretch",
+    "src": "gif/Wall Chest Stretch.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 2555277
+  },
+  "10016": {
+    "id": "10016",
+    "name": "Shoulder External Rotation",
+    "src": "gif/Shoulder External Rotation.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 199,
+    "bytes": 2517404
+  },
+  "10017": {
+    "id": "10017",
+    "name": "Standing Torso Rotation",
+    "src": "gif/Standing Torso Rotation.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 199,
+    "bytes": 3554016
+  },
+  "10018": {
+    "id": "10018",
+    "name": "Overhead Arm Raise 3",
+    "src": "gif/Overhead Arm Raise 3.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 198,
+    "bytes": 6392576
+  },
+  "10019": {
+    "id": "10019",
+    "name": "Elbow Circles",
+    "src": "gif/Elbow Circles.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 197,
+    "bytes": 4690332
+  },
+  "1002": {
+    "id": "1002",
+    "name": "Barbell Bent Over Row 1",
+    "src": "gif/Barbell Bent Over Row 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 196,
+    "bytes": 11771490
+  },
+  "10020": {
+    "id": "10020",
+    "name": "Butterfly Stretch",
+    "src": "gif/Butterfly Stretch.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 173,
+    "bytes": 10439743
+  },
+  "10021": {
+    "id": "10021",
+    "name": "Supine Hamstring Stretch",
+    "src": "gif/Supine Hamstring Stretch.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 214,
+    "bytes": 15325217
+  },
+  "10022": {
+    "id": "10022",
+    "name": "Standing Knee Hug 1",
+    "src": "gif/Standing Knee Hug 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 9822901
+  },
+  "10023": {
+    "id": "10023",
+    "name": "Prone Quad Stretch",
+    "src": "gif/Prone Quad Stretch.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 13430911
+  },
+  "10024": {
+    "id": "10024",
+    "name": "Frog Stretch",
+    "src": "gif/Frog Stretch.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 227,
+    "bytes": 29287386
+  },
+  "10025": {
+    "id": "10025",
+    "name": "Seated Hamstring Stretch",
+    "src": "gif/Seated Hamstring Stretch.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 214,
+    "bytes": 17305912
+  },
+  "10026": {
+    "id": "10026",
+    "name": "Lying Knee to Chest Stretch",
+    "src": "gif/Lying Knee to Chest Stretch.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 23758992
+  },
+  "10027": {
+    "id": "10027",
+    "name": "Standing Forward Fold 2",
+    "src": "gif/Standing Forward Fold 2.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 199,
+    "bytes": 14994575
+  },
+  "10028": {
+    "id": "10028",
+    "name": "Supported Squat Stretch",
+    "src": "gif/Supported Squat Stretch.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 10802304
+  },
+  "10029": {
+    "id": "10029",
+    "name": "Lat Foam Roll",
+    "src": "gif/Lat Foam Roll.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 30013714
+  },
+  "1003": {
+    "id": "1003",
+    "name": "Pull Up 1",
+    "src": "gif/Pull Up 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 195,
+    "bytes": 16042886
+  },
+  "10030": {
+    "id": "10030",
+    "name": "Thoracic Spine Foam Roll",
+    "src": "gif/Thoracic Spine Foam Roll.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 179,
+    "bytes": 34304582
+  },
+  "10031": {
+    "id": "10031",
+    "name": "Upper Back Foam Roll",
+    "src": "gif/Upper Back Foam Roll.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 34025168
+  },
+  "10032": {
+    "id": "10032",
+    "name": "Abdominal Foam Roll",
+    "src": "gif/Abdominal Foam Roll.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 179,
+    "bytes": 22321245
+  },
+  "10033": {
+    "id": "10033",
+    "name": "Glute Foam Roll",
+    "src": "gif/Glute Foam Roll.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 28001680
+  },
+  "10034": {
+    "id": "10034",
+    "name": "Hamstring Foam Roll 1",
+    "src": "gif/Hamstring Foam Roll 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 27496904
+  },
+  "10035": {
+    "id": "10035",
+    "name": "Inner Thigh Foam Roll",
+    "src": "gif/Inner Thigh Foam Roll.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 27302694
+  },
+  "10036": {
+    "id": "10036",
+    "name": "Quadriceps Foam Roll",
+    "src": "gif/Quadriceps Foam Roll.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 179,
+    "bytes": 24957963
+  },
+  "10037": {
+    "id": "10037",
+    "name": "Standing Quad Stretch",
+    "src": "gif/Standing Quad Stretch.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 339,
+    "bytes": 23935707
+  },
+  "10038": {
+    "id": "10038",
+    "name": "Adductor Foam Roll",
+    "src": "gif/Adductor Foam Roll.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 179,
+    "bytes": 26324324
+  },
+  "10039": {
+    "id": "10039",
+    "name": "Shin Foam Roll 1",
+    "src": "gif/Shin Foam Roll 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 31079897
+  },
+  "1004": {
+    "id": "1004",
+    "name": "Cable Deadlift 1",
+    "src": "gif/Cable Deadlift 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 15315598
+  },
+  "10040": {
+    "id": "10040",
+    "name": "Shin Foam Roll 2",
+    "src": "gif/Shin Foam Roll 2.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 27229703
+  },
+  "10041": {
+    "id": "10041",
+    "name": "Single Leg Calf Foam Roll",
+    "src": "gif/Single Leg Calf Foam Roll.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 31167984
+  },
+  "10042": {
+    "id": "10042",
+    "name": "Calf Foam Roll",
+    "src": "gif/Calf Foam Roll.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 27168496
+  },
+  "10043": {
+    "id": "10043",
+    "name": "Hamstring Foam Roll 2",
+    "src": "gif/Hamstring Foam Roll 2.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 31497012
+  },
+  "10044": {
+    "id": "10044",
+    "name": "Bodyweight Squat 3",
+    "src": "gif/Bodyweight Squat 3.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 16306234
+  },
+  "10046": {
+    "id": "10046",
+    "name": "Neck Flexion Stretch",
+    "src": "gif/Neck Flexion Stretch.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 187,
+    "bytes": 1552002
+  },
+  "10048": {
+    "id": "10048",
+    "name": "Neck Rotation",
+    "src": "gif/Neck Rotation.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 187,
+    "bytes": 1630563
+  },
+  "10049": {
+    "id": "10049",
+    "name": "Side Neck Stretch",
+    "src": "gif/Side Neck Stretch.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 174,
+    "bytes": 4024324
+  },
+  "1005": {
+    "id": "1005",
+    "name": "Lat Pulldown 1",
+    "src": "gif/Lat Pulldown 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 7057510
+  },
+  "10050": {
+    "id": "10050",
+    "name": "Cat Cow Stretch",
+    "src": "gif/Cat Cow Stretch.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 201,
+    "bytes": 19705587
+  },
+  "10052": {
+    "id": "10052",
+    "name": "Hip Circles",
+    "src": "gif/Hip Circles.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 227,
+    "bytes": 7245977
+  },
+  "10053": {
+    "id": "10053",
+    "name": "Standing Side Bend 2",
+    "src": "gif/Standing Side Bend 2.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 9931787
+  },
+  "10054": {
+    "id": "10054",
+    "name": "Cobra Stretch 2",
+    "src": "gif/Cobra Stretch 2.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 214,
+    "bytes": 20195512
+  },
+  "10055": {
+    "id": "10055",
+    "name": "Cross Body Shoulder Stretch",
+    "src": "gif/Cross Body Shoulder Stretch.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 4647733
+  },
+  "10056": {
+    "id": "10056",
+    "name": "Seated Chest Stretch",
+    "src": "gif/Seated Chest Stretch.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 31874298
+  },
+  "10057": {
+    "id": "10057",
+    "name": "Arm Swings",
+    "src": "gif/Arm Swings.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 179,
+    "bytes": 3760570
+  },
+  "10059": {
+    "id": "10059",
+    "name": "Overhead Triceps Stretch 2",
+    "src": "gif/Overhead Triceps Stretch 2.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 2983409
+  },
+  "1006": {
+    "id": "1006",
+    "name": "Back Extension 1",
+    "src": "gif/Back Extension 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 186,
+    "bytes": 12960328
+  },
+  "10060": {
+    "id": "10060",
+    "name": "Alternating Arm Swings 2",
+    "src": "gif/Alternating Arm Swings 2.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 200,
+    "bytes": 5997856
+  },
+  "10063": {
+    "id": "10063",
+    "name": "Seated Overhead Triceps Stretch",
+    "src": "gif/Seated Overhead Triceps Stretch.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 3306848
+  },
+  "10064": {
+    "id": "10064",
+    "name": "Low Lunge Stretch",
+    "src": "gif/Low Lunge Stretch.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 15542875
+  },
+  "10065": {
+    "id": "10065",
+    "name": "Standing Calf Stretch",
+    "src": "gif/Standing Calf Stretch.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 179,
+    "bytes": 19211755
+  },
+  "10067": {
+    "id": "10067",
+    "name": "Standing Forward Fold 3",
+    "src": "gif/Standing Forward Fold 3.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 196,
+    "bytes": 12468646
+  },
+  "10069": {
+    "id": "10069",
+    "name": "Plow Pose to Shoulder Stand",
+    "src": "gif/Plow Pose to Shoulder Stand.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 201,
+    "bytes": 5346566
+  },
+  "1008": {
+    "id": "1008",
+    "name": "One Arm Dumbbell Row",
+    "src": "gif/One Arm Dumbbell Row.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 196,
+    "bytes": 10730929
+  },
+  "1009": {
+    "id": "1009",
+    "name": "Seated Cable Row 1",
+    "src": "gif/Seated Cable Row 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 179,
+    "bytes": 13540949
+  },
+  "1011": {
+    "id": "1011",
+    "name": "Machine Row 1",
+    "src": "gif/Machine Row 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 11070506
+  },
+  "1012": {
+    "id": "1012",
+    "name": "Dumbbell Deadlift",
+    "src": "gif/Dumbbell Deadlift.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 17173151
+  },
+  "1013": {
+    "id": "1013",
+    "name": "Bent Over Row 1",
+    "src": "gif/Bent Over Row 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 13009584
+  },
+  "1014": {
+    "id": "1014",
+    "name": "Renegade Row",
+    "src": "gif/Renegade Row.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 314,
+    "bytes": 41292620
+  },
+  "1015": {
+    "id": "1015",
+    "name": "Incline Dumbbell Row",
+    "src": "gif/Incline Dumbbell Row.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 4952087
+  },
+  "1016": {
+    "id": "1016",
+    "name": "Inverted Row",
+    "src": "gif/Inverted Row.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 195,
+    "bytes": 11306237
+  },
+  "1017": {
+    "id": "1017",
+    "name": "Chest Supported T Bar Row 1",
+    "src": "gif/Chest Supported T Bar Row 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 175,
+    "bytes": 7796059
+  },
+  "1018": {
+    "id": "1018",
+    "name": "T Bar Row",
+    "src": "gif/T Bar Row.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 14453728
+  },
+  "1019": {
+    "id": "1019",
+    "name": "Wide Grip Lat Pulldown 1",
+    "src": "gif/Wide Grip Lat Pulldown 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 7134859
+  },
+  "1020": {
+    "id": "1020",
+    "name": "Machine High Row 1",
+    "src": "gif/Machine High Row 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 6814426
+  },
+  "1022": {
+    "id": "1022",
+    "name": "Smith Machine Row 1",
+    "src": "gif/Smith Machine Row 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 5592136
+  },
+  "1023": {
+    "id": "1023",
+    "name": "Straight Arm Cable Pulldown 1",
+    "src": "gif/Straight Arm Cable Pulldown 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 196,
+    "bytes": 8313989
+  },
+  "1024": {
+    "id": "1024",
+    "name": "Bent Over Dumbbell Row 1",
+    "src": "gif/Bent Over Dumbbell Row 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 12907906
+  },
+  "1025": {
+    "id": "1025",
+    "name": "Bent Over Row 2",
+    "src": "gif/Bent Over Row 2.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 179,
+    "bytes": 16122218
+  },
+  "1026": {
+    "id": "1026",
+    "name": "Underhand Barbell Row",
+    "src": "gif/Underhand Barbell Row.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 174,
+    "bytes": 18725624
+  },
+  "1027": {
+    "id": "1027",
+    "name": "Single Arm Lat Pulldown 1",
+    "src": "gif/Single Arm Lat Pulldown 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 6298396
+  },
+  "1028": {
+    "id": "1028",
+    "name": "Smith Machine Deadlift 1",
+    "src": "gif/Smith Machine Deadlift 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 174,
+    "bytes": 9897431
+  },
+  "1029": {
+    "id": "1029",
+    "name": "Machine Back Extension",
+    "src": "gif/Machine Back Extension.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 13405279
+  },
+  "1030": {
+    "id": "1030",
+    "name": "Barbell Good Morning",
+    "src": "gif/Barbell Good Morning.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 196,
+    "bytes": 20479502
+  },
+  "1031": {
+    "id": "1031",
+    "name": "Dumbbell Romanian Deadlift 1",
+    "src": "gif/Dumbbell Romanian Deadlift 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 16352211
+  },
+  "1032": {
+    "id": "1032",
+    "name": "Machine High Row 2",
+    "src": "gif/Machine High Row 2.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 8113507
+  },
+  "1033": {
+    "id": "1033",
+    "name": "Machine Lat Pulldown 1",
+    "src": "gif/Machine Lat Pulldown 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 10692493
+  },
+  "1034": {
+    "id": "1034",
+    "name": "Bent Over Dumbbell Row 2",
+    "src": "gif/Bent Over Dumbbell Row 2.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 174,
+    "bytes": 8818919
+  },
+  "1035": {
+    "id": "1035",
+    "name": "Stability Ball Back Extension",
+    "src": "gif/Stability Ball Back Extension.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 16642851
+  },
+  "1036": {
+    "id": "1036",
+    "name": "Single Arm Lat Pulldown 2",
+    "src": "gif/Single Arm Lat Pulldown 2.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 6168317
+  },
+  "1037": {
+    "id": "1037",
+    "name": "Machine Lat Pulldown 2",
+    "src": "gif/Machine Lat Pulldown 2.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 7276970
+  },
+  "1038": {
+    "id": "1038",
+    "name": "Seated Machine Row 1",
+    "src": "gif/Seated Machine Row 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 12007577
+  },
+  "1039": {
+    "id": "1039",
+    "name": "Machine High Row 3",
+    "src": "gif/Machine High Row 3.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 10051347
+  },
+  "1040": {
+    "id": "1040",
+    "name": "Superman 1",
+    "src": "gif/Superman 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 13447501
+  },
+  "1041": {
+    "id": "1041",
+    "name": "Prone Lat Pulldown 1",
+    "src": "gif/Prone Lat Pulldown 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 10937958
+  },
+  "1042": {
+    "id": "1042",
+    "name": "Seated Resistance Band Row",
+    "src": "gif/Seated Resistance Band Row.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 21212733
+  },
+  "1043": {
+    "id": "1043",
+    "name": "Landmine Row",
+    "src": "gif/Landmine Row.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 13236092
+  },
+  "1044": {
+    "id": "1044",
+    "name": "Prone Back Extension 1",
+    "src": "gif/Prone Back Extension 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 356,
+    "bytes": 47538601
+  },
+  "1045": {
+    "id": "1045",
+    "name": "Deadlift",
+    "src": "gif/Deadlift.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 13241939
+  },
+  "1046": {
+    "id": "1046",
+    "name": "Barbell Bent Over Row 2",
+    "src": "gif/Barbell Bent Over Row 2.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 9394387
+  },
+  "1047": {
+    "id": "1047",
+    "name": "Smith Machine Row 2",
+    "src": "gif/Smith Machine Row 2.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 7131484
+  },
+  "1048": {
+    "id": "1048",
+    "name": "Seated Cable Row 2",
+    "src": "gif/Seated Cable Row 2.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 5535649
+  },
+  "1049": {
+    "id": "1049",
+    "name": "Seated Cable Row 3",
+    "src": "gif/Seated Cable Row 3.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 5839488
+  },
+  "1050": {
+    "id": "1050",
+    "name": "Seated Cable Row 4",
+    "src": "gif/Seated Cable Row 4.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 174,
+    "bytes": 5485297
+  },
+  "1051": {
+    "id": "1051",
+    "name": "Single Arm Kettlebell Row",
+    "src": "gif/Single Arm Kettlebell Row.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 8027264
+  },
+  "1052": {
+    "id": "1052",
+    "name": "Standing Cable Row",
+    "src": "gif/Standing Cable Row.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 174,
+    "bytes": 5986043
+  },
+  "1053": {
+    "id": "1053",
+    "name": "Ring Row",
+    "src": "gif/Ring Row.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 21685092
+  },
+  "1054": {
+    "id": "1054",
+    "name": "Assisted Pull Up 1",
+    "src": "gif/Assisted Pull Up 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 12411771
+  },
+  "1055": {
+    "id": "1055",
+    "name": "Assisted Chin Up",
+    "src": "gif/Assisted Chin Up.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 179,
+    "bytes": 12288456
+  },
+  "1056": {
+    "id": "1056",
+    "name": "Chin Up 1",
+    "src": "gif/Chin Up 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 174,
+    "bytes": 13879046
+  },
+  "1057": {
+    "id": "1057",
+    "name": "Wide Grip Pull Up 1",
+    "src": "gif/Wide Grip Pull Up 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 174,
+    "bytes": 14118585
+  },
+  "1058": {
+    "id": "1058",
+    "name": "Pull Up 2",
+    "src": "gif/Pull Up 2.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 12014265
+  },
+  "1059": {
+    "id": "1059",
+    "name": "Foot Assisted Pull Up",
+    "src": "gif/Foot Assisted Pull Up.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 16991009
+  },
+  "1060": {
+    "id": "1060",
+    "name": "Kipping Pull Up",
+    "src": "gif/Kipping Pull Up.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 54,
+    "bytes": 3475503
+  },
+  "1061": {
+    "id": "1061",
+    "name": "Jumping Pull Up",
+    "src": "gif/Jumping Pull Up.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 131,
+    "bytes": 9217367
+  },
+  "1062": {
+    "id": "1062",
+    "name": "Assisted Pull Up 2",
+    "src": "gif/Assisted Pull Up 2.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 174,
+    "bytes": 11728560
+  },
+  "1063": {
+    "id": "1063",
+    "name": "Neutral Grip Pull Up",
+    "src": "gif/Neutral Grip Pull Up.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 174,
+    "bytes": 12787300
+  },
+  "1064": {
+    "id": "1064",
+    "name": "Pull Up 3",
+    "src": "gif/Pull Up 3.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 174,
+    "bytes": 12055346
+  },
+  "1065": {
+    "id": "1065",
+    "name": "Close Grip Pull Up",
+    "src": "gif/Close Grip Pull Up.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 12715318
+  },
+  "1066": {
+    "id": "1066",
+    "name": "Chin Up 2",
+    "src": "gif/Chin Up 2.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 11148335
+  },
+  "1067": {
+    "id": "1067",
+    "name": "Lat Pulldown 2",
+    "src": "gif/Lat Pulldown 2.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 7063151
+  },
+  "1068": {
+    "id": "1068",
+    "name": "Close Grip Lat Pulldown 1",
+    "src": "gif/Close Grip Lat Pulldown 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 174,
+    "bytes": 5968437
+  },
+  "1069": {
+    "id": "1069",
+    "name": "Wide Grip Lat Pulldown 2",
+    "src": "gif/Wide Grip Lat Pulldown 2.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 6788100
+  },
+  "1070": {
+    "id": "1070",
+    "name": "Straight Arm Cable Pulldown 2",
+    "src": "gif/Straight Arm Cable Pulldown 2.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 5792220
+  },
+  "1071": {
+    "id": "1071",
+    "name": "Prone T Raise",
+    "src": "gif/Prone T Raise.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 174,
+    "bytes": 7941194
+  },
+  "1072": {
+    "id": "1072",
+    "name": "Prone Y Raise 1",
+    "src": "gif/Prone Y Raise 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 174,
+    "bytes": 9108612
+  },
+  "1073": {
+    "id": "1073",
+    "name": "Prone W Raise 1",
+    "src": "gif/Prone W Raise 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 174,
+    "bytes": 7843913
+  },
+  "1074": {
+    "id": "1074",
+    "name": "Ring Pull Up",
+    "src": "gif/Ring Pull Up.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 179,
+    "bytes": 12349584
+  },
+  "1075": {
+    "id": "1075",
+    "name": "Scapular Pull Up",
+    "src": "gif/Scapular Pull Up.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 174,
+    "bytes": 3642503
+  },
+  "1076": {
+    "id": "1076",
+    "name": "Chest Supported Machine Row 1",
+    "src": "gif/Chest Supported Machine Row 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 11140845
+  },
+  "1077": {
+    "id": "1077",
+    "name": "Chin Up 3",
+    "src": "gif/Chin Up 3.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 179,
+    "bytes": 13095721
+  },
+  "1078": {
+    "id": "1078",
+    "name": "Wide Grip Pull Up 2",
+    "src": "gif/Wide Grip Pull Up 2.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 13274488
+  },
+  "1079": {
+    "id": "1079",
+    "name": "Seated Cable High Row",
+    "src": "gif/Seated Cable High Row.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 5866187
+  },
+  "1080": {
+    "id": "1080",
+    "name": "Single Arm Cable Pulldown",
+    "src": "gif/Single Arm Cable Pulldown.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 4998658
+  },
+  "1081": {
+    "id": "1081",
+    "name": "L Sit Pull Up",
+    "src": "gif/L Sit Pull Up.gif",
+    "width": 1280,
+    "height": 720,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 6208591
+  },
+  "1082": {
+    "id": "1082",
+    "name": "Single Arm Assisted Pull Up",
+    "src": "gif/Single Arm Assisted Pull Up.gif",
+    "width": 1280,
+    "height": 720,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 7543119
+  },
+  "1083": {
+    "id": "1083",
+    "name": "Machine Lat Pulldown 3",
+    "src": "gif/Machine Lat Pulldown 3.gif",
+    "width": 1280,
+    "height": 720,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 4795882
+  },
+  "1084": {
+    "id": "1084",
+    "name": "Lat Pulldown 3",
+    "src": "gif/Lat Pulldown 3.gif",
+    "width": 1280,
+    "height": 720,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 4421209
+  },
+  "1085": {
+    "id": "1085",
+    "name": "Chest Supported Machine Row 2",
+    "src": "gif/Chest Supported Machine Row 2.gif",
+    "width": 1280,
+    "height": 720,
+    "fps": 30.0,
+    "frames": 179,
+    "bytes": 4843423
+  },
+  "1086": {
+    "id": "1086",
+    "name": "Machine High Row 4",
+    "src": "gif/Machine High Row 4.gif",
+    "width": 1280,
+    "height": 720,
+    "fps": 30.0,
+    "frames": 179,
+    "bytes": 6826760
+  },
+  "1087": {
+    "id": "1087",
+    "name": "Machine Lat Pulldown 4",
+    "src": "gif/Machine Lat Pulldown 4.gif",
+    "width": 1280,
+    "height": 720,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 6146082
+  },
+  "1088": {
+    "id": "1088",
+    "name": "Plate Loaded Row 1",
+    "src": "gif/Plate Loaded Row 1.gif",
+    "width": 1280,
+    "height": 720,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 4864249
+  },
+  "1089": {
+    "id": "1089",
+    "name": "Machine Lat Pulldown 5",
+    "src": "gif/Machine Lat Pulldown 5.gif",
+    "width": 1280,
+    "height": 720,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 6146082
+  },
+  "1090": {
+    "id": "1090",
+    "name": "Machine High Row 5",
+    "src": "gif/Machine High Row 5.gif",
+    "width": 1280,
+    "height": 720,
+    "fps": 30.0,
+    "frames": 179,
+    "bytes": 6826760
+  },
+  "1091": {
+    "id": "1091",
+    "name": "Wide Grip Machine Pulldown",
+    "src": "gif/Wide Grip Machine Pulldown.gif",
+    "width": 1280,
+    "height": 720,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 7246547
+  },
+  "1092": {
+    "id": "1092",
+    "name": "Lever Deadlift",
+    "src": "gif/Lever Deadlift.gif",
+    "width": 1280,
+    "height": 720,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 8392980
+  },
+  "1093": {
+    "id": "1093",
+    "name": "Plate Loaded Row 2",
+    "src": "gif/Plate Loaded Row 2.gif",
+    "width": 1280,
+    "height": 720,
+    "fps": 30.0,
+    "frames": 179,
+    "bytes": 3497135
+  },
+  "1094": {
+    "id": "1094",
+    "name": "Seated Machine Row 2",
+    "src": "gif/Seated Machine Row 2.gif",
+    "width": 1280,
+    "height": 720,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 5336534
+  },
+  "1095": {
+    "id": "1095",
+    "name": "Machine High Row 6",
+    "src": "gif/Machine High Row 6.gif",
+    "width": 1280,
+    "height": 720,
+    "fps": 30.0,
+    "frames": 179,
+    "bytes": 5458864
+  },
+  "1096": {
+    "id": "1096",
+    "name": "Single Arm Machine Row",
+    "src": "gif/Single Arm Machine Row.gif",
+    "width": 1280,
+    "height": 720,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 3459953
+  },
+  "1097": {
+    "id": "1097",
+    "name": "Machine Lat Pulldown 6",
+    "src": "gif/Machine Lat Pulldown 6.gif",
+    "width": 1280,
+    "height": 720,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 4795882
+  },
+  "1098": {
+    "id": "1098",
+    "name": "Machine High Row 7",
+    "src": "gif/Machine High Row 7.gif",
+    "width": 1280,
+    "height": 720,
+    "fps": 30.0,
+    "frames": 179,
+    "bytes": 5458864
+  },
+  "1099": {
+    "id": "1099",
+    "name": "Machine Lat Pulldown 7",
+    "src": "gif/Machine Lat Pulldown 7.gif",
+    "width": 1280,
+    "height": 720,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 4852817
+  },
+  "1101": {
+    "id": "1101",
+    "name": "Machine High Row 8",
+    "src": "gif/Machine High Row 8.gif",
+    "width": 1280,
+    "height": 720,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 5620268
+  },
+  "1102": {
+    "id": "1102",
+    "name": "Cable Deadlift 2",
+    "src": "gif/Cable Deadlift 2.gif",
+    "width": 1280,
+    "height": 720,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 8152708
+  },
+  "1103": {
+    "id": "1103",
+    "name": "Alternating Superman 1",
+    "src": "gif/Alternating Superman 1.gif",
+    "width": 1280,
+    "height": 720,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 10021358
+  },
+  "1104": {
+    "id": "1104",
+    "name": "Back Extension 2",
+    "src": "gif/Back Extension 2.gif",
+    "width": 1280,
+    "height": 720,
+    "fps": 30.0,
+    "frames": 174,
+    "bytes": 5874154
+  },
+  "1105": {
+    "id": "1105",
+    "name": "Weighted Back Extension",
+    "src": "gif/Weighted Back Extension.gif",
+    "width": 1280,
+    "height": 720,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 6656173
+  },
+  "1106": {
+    "id": "1106",
+    "name": "Barbell Back Extension",
+    "src": "gif/Barbell Back Extension.gif",
+    "width": 1280,
+    "height": 720,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 8061197
+  },
+  "1107": {
+    "id": "1107",
+    "name": "Cable Shrug",
+    "src": "gif/Cable Shrug.gif",
+    "width": 1280,
+    "height": 720,
+    "fps": 30.0,
+    "frames": 179,
+    "bytes": 2841366
+  },
+  "1108": {
+    "id": "1108",
+    "name": "Wide Grip Lat Pulldown 3",
+    "src": "gif/Wide Grip Lat Pulldown 3.gif",
+    "width": 1280,
+    "height": 720,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 5214026
+  },
+  "1109": {
+    "id": "1109",
+    "name": "Dumbbell Seal Row",
+    "src": "gif/Dumbbell Seal Row.gif",
+    "width": 1280,
+    "height": 720,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 6663387
+  },
+  "1110": {
+    "id": "1110",
+    "name": "Barbell Seal Row",
+    "src": "gif/Barbell Seal Row.gif",
+    "width": 1280,
+    "height": 720,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 7675102
+  },
+  "1111": {
+    "id": "1111",
+    "name": "Incline Dumbbell W Raise 1",
+    "src": "gif/Incline Dumbbell W Raise 1.gif",
+    "width": 1280,
+    "height": 720,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 6457303
+  },
+  "1113": {
+    "id": "1113",
+    "name": "Incline Dumbbell Reverse Fly 1",
+    "src": "gif/Incline Dumbbell Reverse Fly 1.gif",
+    "width": 1280,
+    "height": 720,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 4693394
+  },
+  "1114": {
+    "id": "1114",
+    "name": "Incline Dumbbell Y Raise 1",
+    "src": "gif/Incline Dumbbell Y Raise 1.gif",
+    "width": 1280,
+    "height": 720,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 3481301
+  },
+  "1115": {
+    "id": "1115",
+    "name": "Alternating Superman 2",
+    "src": "gif/Alternating Superman 2.gif",
+    "width": 1280,
+    "height": 720,
+    "fps": 30.0,
+    "frames": 179,
+    "bytes": 6048831
+  },
+  "1116": {
+    "id": "1116",
+    "name": "Incline Dumbbell W Raise 2",
+    "src": "gif/Incline Dumbbell W Raise 2.gif",
+    "width": 1280,
+    "height": 720,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 6425392
+  },
+  "1117": {
+    "id": "1117",
+    "name": "Incline Dumbbell Rear Delt Extension 1",
+    "src": "gif/Incline Dumbbell Rear Delt Extension 1.gif",
+    "width": 1280,
+    "height": 720,
+    "fps": 30.0,
+    "frames": 179,
+    "bytes": 6038545
+  },
+  "1118": {
+    "id": "1118",
+    "name": "Incline Dumbbell Reverse Fly 2",
+    "src": "gif/Incline Dumbbell Reverse Fly 2.gif",
+    "width": 1280,
+    "height": 720,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 4671813
+  },
+  "1119": {
+    "id": "1119",
+    "name": "Lat Pulldown 4",
+    "src": "gif/Lat Pulldown 4.gif",
+    "width": 1280,
+    "height": 720,
+    "fps": 30.0,
+    "frames": 179,
+    "bytes": 4867397
+  },
+  "1125": {
+    "id": "1125",
+    "name": "Trap Bar Deadlift 1",
+    "src": "gif/Trap Bar Deadlift 1.gif",
+    "width": 1280,
+    "height": 720,
+    "fps": 30.0,
+    "frames": 174,
+    "bytes": 10893359
+  },
+  "1128": {
+    "id": "1128",
+    "name": "Hand Release Push Up 1",
+    "src": "gif/Hand Release Push Up 1.gif",
+    "width": 1280,
+    "height": 720,
+    "fps": 30.0,
+    "frames": 196,
+    "bytes": 14024810
+  },
+  "1138": {
+    "id": "1138",
+    "name": "Arm Circles 1",
+    "src": "gif/Arm Circles 1.gif",
+    "width": 1280,
+    "height": 720,
+    "fps": 30.0,
+    "frames": 86,
+    "bytes": 1720401
+  },
+  "1168": {
+    "id": "1168",
+    "name": "Bent Over Dumbbell Row 4",
+    "src": "gif/Bent Over Dumbbell Row 4.gif",
+    "width": 1280,
+    "height": 720,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 7080633
+  },
+  "2001": {
+    "id": "2001",
+    "name": "Barbell Bench Press 1",
+    "src": "gif/Barbell Bench Press 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 8293657
+  },
+  "2002": {
+    "id": "2002",
+    "name": "Dumbbell Bench Press 1",
+    "src": "gif/Dumbbell Bench Press 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 196,
+    "bytes": 13290114
+  },
+  "2003": {
+    "id": "2003",
+    "name": "Dumbbell Pullover",
+    "src": "gif/Dumbbell Pullover.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 154,
+    "bytes": 9049548
+  },
+  "2004": {
+    "id": "2004",
+    "name": "Pec Deck Fly",
+    "src": "gif/Pec Deck Fly.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 6976941
+  },
+  "2005": {
+    "id": "2005",
+    "name": "Dumbbell Fly",
+    "src": "gif/Dumbbell Fly.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 195,
+    "bytes": 16692874
+  },
+  "2006": {
+    "id": "2006",
+    "name": "Push Up 1",
+    "src": "gif/Push Up 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 23264857
+  },
+  "2007": {
+    "id": "2007",
+    "name": "High to Low Cable Fly",
+    "src": "gif/High to Low Cable Fly.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 7768467
+  },
+  "2008": {
+    "id": "2008",
+    "name": "Chest Dip 1",
+    "src": "gif/Chest Dip 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 196,
+    "bytes": 14237923
+  },
+  "2009": {
+    "id": "2009",
+    "name": "Machine Chest Press 1",
+    "src": "gif/Machine Chest Press 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 10134122
+  },
+  "2010": {
+    "id": "2010",
+    "name": "Smith Machine Bench Press 1",
+    "src": "gif/Smith Machine Bench Press 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 5968267
+  },
+  "2011": {
+    "id": "2011",
+    "name": "Decline Barbell Bench Press",
+    "src": "gif/Decline Barbell Bench Press.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 10226345
+  },
+  "2012": {
+    "id": "2012",
+    "name": "Decline Dumbbell Bench Press",
+    "src": "gif/Decline Dumbbell Bench Press.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 12283595
+  },
+  "2013": {
+    "id": "2013",
+    "name": "Incline Barbell Bench Press 1",
+    "src": "gif/Incline Barbell Bench Press 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 198,
+    "bytes": 10813981
+  },
+  "2014": {
+    "id": "2014",
+    "name": "Incline Dumbbell Bench Press",
+    "src": "gif/Incline Dumbbell Bench Press.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 7218215
+  },
+  "2015": {
+    "id": "2015",
+    "name": "Low to High Cable Fly",
+    "src": "gif/Low to High Cable Fly.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 195,
+    "bytes": 8763140
+  },
+  "2016": {
+    "id": "2016",
+    "name": "Flat Bench Cable Fly 1",
+    "src": "gif/Flat Bench Cable Fly 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 5600521
+  },
+  "2017": {
+    "id": "2017",
+    "name": "Resistance Band Chest Fly 1",
+    "src": "gif/Resistance Band Chest Fly 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 4664184
+  },
+  "2018": {
+    "id": "2018",
+    "name": "Smith Machine Bench Press 2",
+    "src": "gif/Smith Machine Bench Press 2.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 5674700
+  },
+  "2019": {
+    "id": "2019",
+    "name": "Smith Machine Incline Bench Press",
+    "src": "gif/Smith Machine Incline Bench Press.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 6866013
+  },
+  "2020": {
+    "id": "2020",
+    "name": "Incline Cable Chest Press",
+    "src": "gif/Incline Cable Chest Press.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 174,
+    "bytes": 5787151
+  },
+  "2021": {
+    "id": "2021",
+    "name": "Machine Incline Chest Press 1",
+    "src": "gif/Machine Incline Chest Press 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 8369376
+  },
+  "2022": {
+    "id": "2022",
+    "name": "Incline Dumbbell Fly",
+    "src": "gif/Incline Dumbbell Fly.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 7151863
+  },
+  "2023": {
+    "id": "2023",
+    "name": "Machine Chest Press 2",
+    "src": "gif/Machine Chest Press 2.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 11353664
+  },
+  "2024": {
+    "id": "2024",
+    "name": "Incline Cable Fly",
+    "src": "gif/Incline Cable Fly.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 179,
+    "bytes": 7479592
+  },
+  "2025": {
+    "id": "2025",
+    "name": "Incline Push Up 1",
+    "src": "gif/Incline Push Up 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 16218617
+  },
+  "2026": {
+    "id": "2026",
+    "name": "Lying Machine Chest Press 1",
+    "src": "gif/Lying Machine Chest Press 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 13020158
+  },
+  "2027": {
+    "id": "2027",
+    "name": "Dumbbell Squeeze Press",
+    "src": "gif/Dumbbell Squeeze Press.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 174,
+    "bytes": 8632459
+  },
+  "2028": {
+    "id": "2028",
+    "name": "Decline Push Up",
+    "src": "gif/Decline Push Up.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 28004162
+  },
+  "2029": {
+    "id": "2029",
+    "name": "Shoulder Tap Push Up",
+    "src": "gif/Shoulder Tap Push Up.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 308,
+    "bytes": 43545778
+  },
+  "2030": {
+    "id": "2030",
+    "name": "Knee Push Up 1",
+    "src": "gif/Knee Push Up 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 179,
+    "bytes": 27811475
+  },
+  "2031": {
+    "id": "2031",
+    "name": "Barbell Bench Press 2",
+    "src": "gif/Barbell Bench Press 2.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 12185302
+  },
+  "2032": {
+    "id": "2032",
+    "name": "Flat Bench Cable Fly 2",
+    "src": "gif/Flat Bench Cable Fly 2.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 6742736
+  },
+  "2033": {
+    "id": "2033",
+    "name": "Archer Push Up",
+    "src": "gif/Archer Push Up.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 17015916
+  },
+  "2034": {
+    "id": "2034",
+    "name": "Diamond Push Up",
+    "src": "gif/Diamond Push Up.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 25130097
+  },
+  "2035": {
+    "id": "2035",
+    "name": "Wide Push Up 1",
+    "src": "gif/Wide Push Up 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 21193958
+  },
+  "2036": {
+    "id": "2036",
+    "name": "Machine Chest Press 3",
+    "src": "gif/Machine Chest Press 3.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 13343890
+  },
+  "2037": {
+    "id": "2037",
+    "name": "Barbell Bench Press 3",
+    "src": "gif/Barbell Bench Press 3.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 146,
+    "bytes": 5701740
+  },
+  "2038": {
+    "id": "2038",
+    "name": "Machine Incline Chest Press 2",
+    "src": "gif/Machine Incline Chest Press 2.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 174,
+    "bytes": 8858272
+  },
+  "2039": {
+    "id": "2039",
+    "name": "Assisted Chest Dip",
+    "src": "gif/Assisted Chest Dip.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 175,
+    "bytes": 12050674
+  },
+  "2040": {
+    "id": "2040",
+    "name": "Chest Dip 2",
+    "src": "gif/Chest Dip 2.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 174,
+    "bytes": 13120359
+  },
+  "2041": {
+    "id": "2041",
+    "name": "Ring Dip 1",
+    "src": "gif/Ring Dip 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 17096163
+  },
+  "2042": {
+    "id": "2042",
+    "name": "Machine Chest Press 4",
+    "src": "gif/Machine Chest Press 4.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 179,
+    "bytes": 10635210
+  },
+  "2043": {
+    "id": "2043",
+    "name": "Resistance Band Chest Fly 2",
+    "src": "gif/Resistance Band Chest Fly 2.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 179,
+    "bytes": 5602627
+  },
+  "2044": {
+    "id": "2044",
+    "name": "High to Low Band Fly",
+    "src": "gif/High to Low Band Fly.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 179,
+    "bytes": 6851295
+  },
+  "2045": {
+    "id": "2045",
+    "name": "Incline Barbell Bench Press 2",
+    "src": "gif/Incline Barbell Bench Press 2.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 174,
+    "bytes": 8457854
+  },
+  "2046": {
+    "id": "2046",
+    "name": "Dumbbell Bench Press 2",
+    "src": "gif/Dumbbell Bench Press 2.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 7812266
+  },
+  "2047": {
+    "id": "2047",
+    "name": "Weighted Push Up",
+    "src": "gif/Weighted Push Up.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 179,
+    "bytes": 27096846
+  },
+  "2048": {
+    "id": "2048",
+    "name": "Bosu Ball Push Up",
+    "src": "gif/Bosu Ball Push Up.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 28507630
+  },
+  "2049": {
+    "id": "2049",
+    "name": "Ring Push Up 1",
+    "src": "gif/Ring Push Up 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 179,
+    "bytes": 25090346
+  },
+  "2050": {
+    "id": "2050",
+    "name": "Close Grip Push Up",
+    "src": "gif/Close Grip Push Up.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 196,
+    "bytes": 30093246
+  },
+  "2051": {
+    "id": "2051",
+    "name": "Incline Dumbbell Squeeze Press",
+    "src": "gif/Incline Dumbbell Squeeze Press.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 174,
+    "bytes": 7603418
+  },
+  "2052": {
+    "id": "2052",
+    "name": "Resistance Band Bench Press",
+    "src": "gif/Resistance Band Bench Press.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 179,
+    "bytes": 11511951
+  },
+  "2053": {
+    "id": "2053",
+    "name": "Low to High Band Fly",
+    "src": "gif/Low to High Band Fly.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 179,
+    "bytes": 6403358
+  },
+  "2054": {
+    "id": "2054",
+    "name": "Ring Push Up 2",
+    "src": "gif/Ring Push Up 2.gif",
+    "width": 1280,
+    "height": 720,
+    "fps": 30.0,
+    "frames": 179,
+    "bytes": 11732920
+  },
+  "2055": {
+    "id": "2055",
+    "name": "One Arm Push Up",
+    "src": "gif/One Arm Push Up.gif",
+    "width": 1280,
+    "height": 720,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 12020600
+  },
+  "2075": {
+    "id": "2075",
+    "name": "Standing Cable Fly 1",
+    "src": "gif/Standing Cable Fly 1.gif",
+    "width": 1280,
+    "height": 720,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 4441389
+  },
+  "2080": {
+    "id": "2080",
+    "name": "Bear Push Up",
+    "src": "gif/Bear Push Up.gif",
+    "width": 1280,
+    "height": 720,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 18172699
+  },
+  "2108": {
+    "id": "2108",
+    "name": "Knuckle Push Up",
+    "src": "gif/Knuckle Push Up.gif",
+    "width": 1280,
+    "height": 720,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 13594299
+  },
+  "3001": {
+    "id": "3001",
+    "name": "Standing Barbell Overhead Press 1",
+    "src": "gif/Standing Barbell Overhead Press 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 196,
+    "bytes": 10187091
+  },
+  "3002": {
+    "id": "3002",
+    "name": "Seated Dumbbell Shoulder Press 1",
+    "src": "gif/Seated Dumbbell Shoulder Press 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 195,
+    "bytes": 9132368
+  },
+  "3003": {
+    "id": "3003",
+    "name": "Dumbbell Lateral Raise 1",
+    "src": "gif/Dumbbell Lateral Raise 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 195,
+    "bytes": 8463864
+  },
+  "3004": {
+    "id": "3004",
+    "name": "Machine Shoulder Press 1",
+    "src": "gif/Machine Shoulder Press 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 195,
+    "bytes": 10015645
+  },
+  "3005": {
+    "id": "3005",
+    "name": "Machine Lateral Raise 1",
+    "src": "gif/Machine Lateral Raise 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 7596965
+  },
+  "3006": {
+    "id": "3006",
+    "name": "Seated Barbell Shoulder Press",
+    "src": "gif/Seated Barbell Shoulder Press.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 10061840
+  },
+  "3007": {
+    "id": "3007",
+    "name": "Dumbbell Front Raise",
+    "src": "gif/Dumbbell Front Raise.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 195,
+    "bytes": 8005882
+  },
+  "3008": {
+    "id": "3008",
+    "name": "Barbell Front Raise 1",
+    "src": "gif/Barbell Front Raise 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 11365447
+  },
+  "3009": {
+    "id": "3009",
+    "name": "Cable Face Pull 1",
+    "src": "gif/Cable Face Pull 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 4546828
+  },
+  "3010": {
+    "id": "3010",
+    "name": "Standing Cable Reverse Fly",
+    "src": "gif/Standing Cable Reverse Fly.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 7821567
+  },
+  "3012": {
+    "id": "3012",
+    "name": "Barbell Shrug",
+    "src": "gif/Barbell Shrug.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 6553976
+  },
+  "3013": {
+    "id": "3013",
+    "name": "Reverse Pec Deck 3",
+    "src": "gif/Reverse Pec Deck 3.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 7040272
+  },
+  "3014": {
+    "id": "3014",
+    "name": "Arnold Press 1",
+    "src": "gif/Arnold Press 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 7797590
+  },
+  "3015": {
+    "id": "3015",
+    "name": "Bent Over Dumbbell Reverse Fly 1",
+    "src": "gif/Bent Over Dumbbell Reverse Fly 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 195,
+    "bytes": 18438859
+  },
+  "3016": {
+    "id": "3016",
+    "name": "Smith Machine Shoulder Press 1",
+    "src": "gif/Smith Machine Shoulder Press 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 7811503
+  },
+  "3017": {
+    "id": "3017",
+    "name": "Dumbbell Upright Row 1",
+    "src": "gif/Dumbbell Upright Row 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 174,
+    "bytes": 9726630
+  },
+  "3018": {
+    "id": "3018",
+    "name": "Plate Front Raise 1",
+    "src": "gif/Plate Front Raise 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 5480975
+  },
+  "3019": {
+    "id": "3019",
+    "name": "Cable Upright Row 1",
+    "src": "gif/Cable Upright Row 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 7001669
+  },
+  "3020": {
+    "id": "3020",
+    "name": "Band Lateral Raise",
+    "src": "gif/Band Lateral Raise.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 8054170
+  },
+  "3021": {
+    "id": "3021",
+    "name": "Single Arm Cable Lateral Raise 1",
+    "src": "gif/Single Arm Cable Lateral Raise 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 6169167
+  },
+  "3022": {
+    "id": "3022",
+    "name": "Band Shoulder Press 1",
+    "src": "gif/Band Shoulder Press 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 12542276
+  },
+  "3023": {
+    "id": "3023",
+    "name": "Dumbbell Shrug",
+    "src": "gif/Dumbbell Shrug.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 195,
+    "bytes": 6021180
+  },
+  "3024": {
+    "id": "3024",
+    "name": "Barbell Upright Row 1",
+    "src": "gif/Barbell Upright Row 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 196,
+    "bytes": 10477580
+  },
+  "3025": {
+    "id": "3025",
+    "name": "Dumbbell Upright Row 2",
+    "src": "gif/Dumbbell Upright Row 2.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 7439101
+  },
+  "3026": {
+    "id": "3026",
+    "name": "Smith Machine Shrug",
+    "src": "gif/Smith Machine Shrug.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 5037235
+  },
+  "3027": {
+    "id": "3027",
+    "name": "Seated Behind the Neck Press",
+    "src": "gif/Seated Behind the Neck Press.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 7044370
+  },
+  "3028": {
+    "id": "3028",
+    "name": "Smith Machine Shoulder Press 2",
+    "src": "gif/Smith Machine Shoulder Press 2.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 174,
+    "bytes": 8251132
+  },
+  "3029": {
+    "id": "3029",
+    "name": "Barbell Front Raise 2",
+    "src": "gif/Barbell Front Raise 2.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 179,
+    "bytes": 7624884
+  },
+  "3030": {
+    "id": "3030",
+    "name": "Seated Bent Over Reverse Fly",
+    "src": "gif/Seated Bent Over Reverse Fly.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 179,
+    "bytes": 14698461
+  },
+  "3031": {
+    "id": "3031",
+    "name": "Elevated Pike Push Up",
+    "src": "gif/Elevated Pike Push Up.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 24786635
+  },
+  "3032": {
+    "id": "3032",
+    "name": "Alternating Dumbbell Shoulder Press 1",
+    "src": "gif/Alternating Dumbbell Shoulder Press 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 198,
+    "bytes": 4435917
+  },
+  "3033": {
+    "id": "3033",
+    "name": "Inchworm Push Up",
+    "src": "gif/Inchworm Push Up.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 560,
+    "bytes": 53409875
+  },
+  "3034": {
+    "id": "3034",
+    "name": "Pike Push Up",
+    "src": "gif/Pike Push Up.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 26069169
+  },
+  "3035": {
+    "id": "3035",
+    "name": "Standing Dumbbell Shoulder Press 1",
+    "src": "gif/Standing Dumbbell Shoulder Press 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 179,
+    "bytes": 6401889
+  },
+  "3036": {
+    "id": "3036",
+    "name": "Plank Lateral Arm Raise",
+    "src": "gif/Plank Lateral Arm Raise.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 355,
+    "bytes": 35924025
+  },
+  "3037": {
+    "id": "3037",
+    "name": "Downward Dog to Upward Dog",
+    "src": "gif/Downward Dog to Upward Dog.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 242,
+    "bytes": 39996460
+  },
+  "3038": {
+    "id": "3038",
+    "name": "Bent Over Cable Reverse Fly",
+    "src": "gif/Bent Over Cable Reverse Fly.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 7820965
+  },
+  "3039": {
+    "id": "3039",
+    "name": "Single Arm Cable Lateral Raise 2",
+    "src": "gif/Single Arm Cable Lateral Raise 2.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 3401665
+  },
+  "3040": {
+    "id": "3040",
+    "name": "Incline Dumbbell Reverse Fly 3",
+    "src": "gif/Incline Dumbbell Reverse Fly 3.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 6306948
+  },
+  "3041": {
+    "id": "3041",
+    "name": "Single Arm Dumbbell Lateral Raise",
+    "src": "gif/Single Arm Dumbbell Lateral Raise.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 3714555
+  },
+  "3042": {
+    "id": "3042",
+    "name": "Single Arm Kettlebell Press 1",
+    "src": "gif/Single Arm Kettlebell Press 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 177,
+    "bytes": 4804584
+  },
+  "3043": {
+    "id": "3043",
+    "name": "Single Arm Kettlebell Press 2",
+    "src": "gif/Single Arm Kettlebell Press 2.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 174,
+    "bytes": 7241189
+  },
+  "3044": {
+    "id": "3044",
+    "name": "Machine Shoulder Press 2",
+    "src": "gif/Machine Shoulder Press 2.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 7940520
+  },
+  "3045": {
+    "id": "3045",
+    "name": "Reverse Pec Deck 4",
+    "src": "gif/Reverse Pec Deck 4.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 6641502
+  },
+  "3046": {
+    "id": "3046",
+    "name": "Two Hand Landmine Press",
+    "src": "gif/Two Hand Landmine Press.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 174,
+    "bytes": 8132922
+  },
+  "3047": {
+    "id": "3047",
+    "name": "Single Arm Landmine Press",
+    "src": "gif/Single Arm Landmine Press.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 174,
+    "bytes": 7909210
+  },
+  "3048": {
+    "id": "3048",
+    "name": "Kettlebell Halo",
+    "src": "gif/Kettlebell Halo.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 198,
+    "bytes": 9773450
+  },
+  "3049": {
+    "id": "3049",
+    "name": "Cable Face Pull 2",
+    "src": "gif/Cable Face Pull 2.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 179,
+    "bytes": 4893805
+  },
+  "3050": {
+    "id": "3050",
+    "name": "Dumbbell Y Raise 1",
+    "src": "gif/Dumbbell Y Raise 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 296,
+    "bytes": 12574335
+  },
+  "3051": {
+    "id": "3051",
+    "name": "Bent Over Barbell Rear Delt Raise",
+    "src": "gif/Bent Over Barbell Rear Delt Raise.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 179,
+    "bytes": 11676194
+  },
+  "3052": {
+    "id": "3052",
+    "name": "Band Face Pull",
+    "src": "gif/Band Face Pull.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 179,
+    "bytes": 6150201
+  },
+  "3053": {
+    "id": "3053",
+    "name": "Bent Over Band Reverse Fly 1",
+    "src": "gif/Bent Over Band Reverse Fly 1.gif",
+    "width": 1280,
+    "height": 720,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 3779327
+  },
+  "3054": {
+    "id": "3054",
+    "name": "Incline Dumbbell Rear Delt Extension 2",
+    "src": "gif/Incline Dumbbell Rear Delt Extension 2.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 179,
+    "bytes": 10546532
+  },
+  "3055": {
+    "id": "3055",
+    "name": "Band Overhead Press",
+    "src": "gif/Band Overhead Press.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 8236964
+  },
+  "3056": {
+    "id": "3056",
+    "name": "Incline Dumbbell Y Raise 2",
+    "src": "gif/Incline Dumbbell Y Raise 2.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 6397702
+  },
+  "3057": {
+    "id": "3057",
+    "name": "Wall Angels",
+    "src": "gif/Wall Angels.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 179,
+    "bytes": 5643092
+  },
+  "3058": {
+    "id": "3058",
+    "name": "Dumbbell Front Raise to Overhead",
+    "src": "gif/Dumbbell Front Raise to Overhead.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 6499053
+  },
+  "3059": {
+    "id": "3059",
+    "name": "Standing Dumbbell Shoulder Press 2",
+    "src": "gif/Standing Dumbbell Shoulder Press 2.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 5854919
+  },
+  "3060": {
+    "id": "3060",
+    "name": "Alternating Dumbbell Shoulder Press 2",
+    "src": "gif/Alternating Dumbbell Shoulder Press 2.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 240,
+    "bytes": 10777045
+  },
+  "3061": {
+    "id": "3061",
+    "name": "Dumbbell External Rotation",
+    "src": "gif/Dumbbell External Rotation.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 179,
+    "bytes": 5958158
+  },
+  "3062": {
+    "id": "3062",
+    "name": "Bent Over Band Reverse Fly 2",
+    "src": "gif/Bent Over Band Reverse Fly 2.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 13607324
+  },
+  "3063": {
+    "id": "3063",
+    "name": "Handstand Push Up 1",
+    "src": "gif/Handstand Push Up 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 243,
+    "bytes": 17905733
+  },
+  "3072": {
+    "id": "3072",
+    "name": "Cable Upright Row 2",
+    "src": "gif/Cable Upright Row 2.gif",
+    "width": 1280,
+    "height": 720,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 2991293
+  },
+  "3073": {
+    "id": "3073",
+    "name": "Standing Dumbbell Shoulder Press 3",
+    "src": "gif/Standing Dumbbell Shoulder Press 3.gif",
+    "width": 1280,
+    "height": 720,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 3077159
+  },
+  "3091": {
+    "id": "3091",
+    "name": "Forearm Plank",
+    "src": "gif/Forearm Plank.gif",
+    "width": 1280,
+    "height": 720,
+    "fps": 30.0,
+    "frames": 174,
+    "bytes": 12391310
+  },
+  "3106": {
+    "id": "3106",
+    "name": "Smith Machine Upright Row 1",
+    "src": "gif/Smith Machine Upright Row 1.gif",
+    "width": 1280,
+    "height": 720,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 7529722
+  },
+  "3111": {
+    "id": "3111",
+    "name": "Standing Barbell Overhead Press 2",
+    "src": "gif/Standing Barbell Overhead Press 2.gif",
+    "width": 1280,
+    "height": 720,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 4065281
+  },
+  "3119": {
+    "id": "3119",
+    "name": "Seated Dumbbell Lateral Raise",
+    "src": "gif/Seated Dumbbell Lateral Raise.gif",
+    "width": 1280,
+    "height": 720,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 8003306
+  },
+  "3122": {
+    "id": "3122",
+    "name": "Single Arm Dumbbell Shoulder Press",
+    "src": "gif/Single Arm Dumbbell Shoulder Press.gif",
+    "width": 1280,
+    "height": 720,
+    "fps": 30.0,
+    "frames": 179,
+    "bytes": 1937258
+  },
+  "3126": {
+    "id": "3126",
+    "name": "Band Shoulder Press 2",
+    "src": "gif/Band Shoulder Press 2.gif",
+    "width": 1280,
+    "height": 720,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 4540771
+  },
+  "4001": {
+    "id": "4001",
+    "name": "Barbell Back Squat 1",
+    "src": "gif/Barbell Back Squat 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 196,
+    "bytes": 21710511
+  },
+  "4002": {
+    "id": "4002",
+    "name": "Forward Lunge",
+    "src": "gif/Forward Lunge.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 314,
+    "bytes": 31444373
+  },
+  "4003": {
+    "id": "4003",
+    "name": "Leg Press",
+    "src": "gif/Leg Press.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 15409390
+  },
+  "4004": {
+    "id": "4004",
+    "name": "Lying Leg Curl",
+    "src": "gif/Lying Leg Curl.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 195,
+    "bytes": 8690371
+  },
+  "4005": {
+    "id": "4005",
+    "name": "Barbell Romanian Deadlift 1",
+    "src": "gif/Barbell Romanian Deadlift 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 20460761
+  },
+  "4006": {
+    "id": "4006",
+    "name": "Machine Squat 1",
+    "src": "gif/Machine Squat 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 179,
+    "bytes": 20340604
+  },
+  "4007": {
+    "id": "4007",
+    "name": "Leg Extension",
+    "src": "gif/Leg Extension.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 10900909
+  },
+  "4008": {
+    "id": "4008",
+    "name": "Dumbbell Lunge",
+    "src": "gif/Dumbbell Lunge.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 195,
+    "bytes": 21448709
+  },
+  "4009": {
+    "id": "4009",
+    "name": "Hack Squat 1",
+    "src": "gif/Hack Squat 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 20134374
+  },
+  "4010": {
+    "id": "4010",
+    "name": "Dumbbell Sumo Squat 1",
+    "src": "gif/Dumbbell Sumo Squat 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 17978179
+  },
+  "4011": {
+    "id": "4011",
+    "name": "Standing Calf Raise",
+    "src": "gif/Standing Calf Raise.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 15668267
+  },
+  "4012": {
+    "id": "4012",
+    "name": "Machine Hip Abduction 1",
+    "src": "gif/Machine Hip Abduction 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 8555000
+  },
+  "4013": {
+    "id": "4013",
+    "name": "Machine Hip Adduction",
+    "src": "gif/Machine Hip Adduction.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 11579685
+  },
+  "4014": {
+    "id": "4014",
+    "name": "Barbell Hip Thrust",
+    "src": "gif/Barbell Hip Thrust.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 15389194
+  },
+  "4015": {
+    "id": "4015",
+    "name": "Smith Machine Squat 1",
+    "src": "gif/Smith Machine Squat 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 13324118
+  },
+  "4016": {
+    "id": "4016",
+    "name": "Standing Cross Body Knee Drive",
+    "src": "gif/Standing Cross Body Knee Drive.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 89,
+    "bytes": 9584823
+  },
+  "4017": {
+    "id": "4017",
+    "name": "Barbell Sumo Squat 1",
+    "src": "gif/Barbell Sumo Squat 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 196,
+    "bytes": 23144902
+  },
+  "4018": {
+    "id": "4018",
+    "name": "Smith Machine Split Squat 1",
+    "src": "gif/Smith Machine Split Squat 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 174,
+    "bytes": 12541972
+  },
+  "4019": {
+    "id": "4019",
+    "name": "Alternating Forward Lunge",
+    "src": "gif/Alternating Forward Lunge.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 201,
+    "bytes": 18611063
+  },
+  "4020": {
+    "id": "4020",
+    "name": "Barbell Back Squat 2",
+    "src": "gif/Barbell Back Squat 2.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 18292680
+  },
+  "4021": {
+    "id": "4021",
+    "name": "Sumo Deadlift",
+    "src": "gif/Sumo Deadlift.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 19694221
+  },
+  "4022": {
+    "id": "4022",
+    "name": "Barbell Box Squat 1",
+    "src": "gif/Barbell Box Squat 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 174,
+    "bytes": 17362785
+  },
+  "4023": {
+    "id": "4023",
+    "name": "Box Jump 1",
+    "src": "gif/Box Jump 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 92,
+    "bytes": 6543677
+  },
+  "4024": {
+    "id": "4024",
+    "name": "Dumbbell Bulgarian Split Squat",
+    "src": "gif/Dumbbell Bulgarian Split Squat.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 15642887
+  },
+  "4025": {
+    "id": "4025",
+    "name": "Barbell Front Squat 1",
+    "src": "gif/Barbell Front Squat 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 17325613
+  },
+  "4026": {
+    "id": "4026",
+    "name": "Glute Ham Raise",
+    "src": "gif/Glute Ham Raise.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 179,
+    "bytes": 9399657
+  },
+  "4027": {
+    "id": "4027",
+    "name": "Quadruped Hip Extension",
+    "src": "gif/Quadruped Hip Extension.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 13391723
+  },
+  "4028": {
+    "id": "4028",
+    "name": "Dumbbell Goblet Squat 1",
+    "src": "gif/Dumbbell Goblet Squat 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 17844310
+  },
+  "4029": {
+    "id": "4029",
+    "name": "Barbell Hack Squat",
+    "src": "gif/Barbell Hack Squat.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 16961295
+  },
+  "4030": {
+    "id": "4030",
+    "name": "Barbell Lunge",
+    "src": "gif/Barbell Lunge.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 207,
+    "bytes": 22752693
+  },
+  "4031": {
+    "id": "4031",
+    "name": "Pistol Squat",
+    "src": "gif/Pistol Squat.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 21990522
+  },
+  "4032": {
+    "id": "4032",
+    "name": "Prisoner Squat",
+    "src": "gif/Prisoner Squat.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 20108790
+  },
+  "4033": {
+    "id": "4033",
+    "name": "Dumbbell Squat 1",
+    "src": "gif/Dumbbell Squat 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 18361057
+  },
+  "4034": {
+    "id": "4034",
+    "name": "Smith Machine Squat 2",
+    "src": "gif/Smith Machine Squat 2.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 174,
+    "bytes": 14335384
+  },
+  "4035": {
+    "id": "4035",
+    "name": "Zercher Squat",
+    "src": "gif/Zercher Squat.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 17123559
+  },
+  "4036": {
+    "id": "4036",
+    "name": "Donkey Kick 1",
+    "src": "gif/Donkey Kick 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 11024067
+  },
+  "4037": {
+    "id": "4037",
+    "name": "Alternating Reverse Lunge",
+    "src": "gif/Alternating Reverse Lunge.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 360,
+    "bytes": 35723255
+  },
+  "4039": {
+    "id": "4039",
+    "name": "Machine Hip Thrust",
+    "src": "gif/Machine Hip Thrust.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 11558604
+  },
+  "4040": {
+    "id": "4040",
+    "name": "Lateral Lunge",
+    "src": "gif/Lateral Lunge.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 360,
+    "bytes": 36600387
+  },
+  "4041": {
+    "id": "4041",
+    "name": "Side Lying Leg Raise",
+    "src": "gif/Side Lying Leg Raise.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 6839590
+  },
+  "4042": {
+    "id": "4042",
+    "name": "Fire Hydrant 1",
+    "src": "gif/Fire Hydrant 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 17544059
+  },
+  "4043": {
+    "id": "4043",
+    "name": "Curtsy Lunge 1",
+    "src": "gif/Curtsy Lunge 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 359,
+    "bytes": 30971987
+  },
+  "4044": {
+    "id": "4044",
+    "name": "Standing Leg Curl",
+    "src": "gif/Standing Leg Curl.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 5828667
+  },
+  "4045": {
+    "id": "4045",
+    "name": "Seated Calf Raise",
+    "src": "gif/Seated Calf Raise.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 18265769
+  },
+  "4046": {
+    "id": "4046",
+    "name": "Seated Barbell Calf Raise",
+    "src": "gif/Seated Barbell Calf Raise.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 15626722
+  },
+  "4047": {
+    "id": "4047",
+    "name": "Kettlebell Sumo Squat 1",
+    "src": "gif/Kettlebell Sumo Squat 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 15231900
+  },
+  "4048": {
+    "id": "4048",
+    "name": "Machine Squat 2",
+    "src": "gif/Machine Squat 2.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 174,
+    "bytes": 18655409
+  },
+  "4049": {
+    "id": "4049",
+    "name": "Single Leg Dumbbell Romanian Deadlift",
+    "src": "gif/Single Leg Dumbbell Romanian Deadlift.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 19153082
+  },
+  "4050": {
+    "id": "4050",
+    "name": "Single Leg Barbell Hip Thrust",
+    "src": "gif/Single Leg Barbell Hip Thrust.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 28754109
+  },
+  "4051": {
+    "id": "4051",
+    "name": "Bodyweight Squat 1",
+    "src": "gif/Bodyweight Squat 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 108,
+    "bytes": 9909981
+  },
+  "4052": {
+    "id": "4052",
+    "name": "Single Leg Press 1",
+    "src": "gif/Single Leg Press 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 23422818
+  },
+  "4053": {
+    "id": "4053",
+    "name": "Standing Machine Calf Raise",
+    "src": "gif/Standing Machine Calf Raise.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 15390134
+  },
+  "4054": {
+    "id": "4054",
+    "name": "Machine Glute Kickback 1",
+    "src": "gif/Machine Glute Kickback 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 7527316
+  },
+  "4055": {
+    "id": "4055",
+    "name": "Sumo Squat 1",
+    "src": "gif/Sumo Squat 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 15872311
+  },
+  "4056": {
+    "id": "4056",
+    "name": "Bodyweight Squat 2",
+    "src": "gif/Bodyweight Squat 2.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 16242153
+  },
+  "4057": {
+    "id": "4057",
+    "name": "Dumbbell Romanian Deadlift 2",
+    "src": "gif/Dumbbell Romanian Deadlift 2.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 16754906
+  },
+  "4058": {
+    "id": "4058",
+    "name": "Donkey Kick 2",
+    "src": "gif/Donkey Kick 2.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 359,
+    "bytes": 25297142
+  },
+  "4059": {
+    "id": "4059",
+    "name": "Plank Leg Raise",
+    "src": "gif/Plank Leg Raise.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 179,
+    "bytes": 15800488
+  },
+  "4060": {
+    "id": "4060",
+    "name": "Kneeling Squat",
+    "src": "gif/Kneeling Squat.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 179,
+    "bytes": 19934380
+  },
+  "4061": {
+    "id": "4061",
+    "name": "Quadruped Hip Abduction",
+    "src": "gif/Quadruped Hip Abduction.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 179,
+    "bytes": 11303055
+  },
+  "4062": {
+    "id": "4062",
+    "name": "Sumo Squat 2",
+    "src": "gif/Sumo Squat 2.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 15832384
+  },
+  "4063": {
+    "id": "4063",
+    "name": "Single Leg Romanian Deadlift 1",
+    "src": "gif/Single Leg Romanian Deadlift 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 19354134
+  },
+  "4064": {
+    "id": "4064",
+    "name": "Single Leg Glute Bridge 1",
+    "src": "gif/Single Leg Glute Bridge 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 179,
+    "bytes": 25650726
+  },
+  "4065": {
+    "id": "4065",
+    "name": "Standing Hip Opener",
+    "src": "gif/Standing Hip Opener.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 501,
+    "bytes": 39248886
+  },
+  "4066": {
+    "id": "4066",
+    "name": "Glute Bridge 1",
+    "src": "gif/Glute Bridge 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 177,
+    "bytes": 20425453
+  },
+  "4067": {
+    "id": "4067",
+    "name": "Seated Leg Press 1",
+    "src": "gif/Seated Leg Press 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 12222079
+  },
+  "4068": {
+    "id": "4068",
+    "name": "Jumping Lunge",
+    "src": "gif/Jumping Lunge.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 87,
+    "bytes": 8985577
+  },
+  "4069": {
+    "id": "4069",
+    "name": "Wall Squat",
+    "src": "gif/Wall Squat.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 8842351
+  },
+  "4070": {
+    "id": "4070",
+    "name": "Overhead Reach Lunge",
+    "src": "gif/Overhead Reach Lunge.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 356,
+    "bytes": 31039740
+  },
+  "4071": {
+    "id": "4071",
+    "name": "Single Leg Lying Leg Curl",
+    "src": "gif/Single Leg Lying Leg Curl.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 3754165
+  },
+  "4072": {
+    "id": "4072",
+    "name": "Single Leg Extension 1",
+    "src": "gif/Single Leg Extension 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 174,
+    "bytes": 6637064
+  },
+  "4073": {
+    "id": "4073",
+    "name": "Dumbbell Reverse Lunge from Step",
+    "src": "gif/Dumbbell Reverse Lunge from Step.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 12722454
+  },
+  "4074": {
+    "id": "4074",
+    "name": "Barbell Front Squat 2",
+    "src": "gif/Barbell Front Squat 2.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 16345443
+  },
+  "4075": {
+    "id": "4075",
+    "name": "Reverse Lunge to Knee Drive",
+    "src": "gif/Reverse Lunge to Knee Drive.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 67,
+    "bytes": 7261541
+  },
+  "4076": {
+    "id": "4076",
+    "name": "Standing Cable Hip Abduction",
+    "src": "gif/Standing Cable Hip Abduction.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 174,
+    "bytes": 6109382
+  },
+  "4077": {
+    "id": "4077",
+    "name": "Cable Glute Kickback 1",
+    "src": "gif/Cable Glute Kickback 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 7150330
+  },
+  "4078": {
+    "id": "4078",
+    "name": "Cable Hip Adduction",
+    "src": "gif/Cable Hip Adduction.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 7413460
+  },
+  "4079": {
+    "id": "4079",
+    "name": "Cable Glute Kickback 2",
+    "src": "gif/Cable Glute Kickback 2.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 174,
+    "bytes": 6696435
+  },
+  "4080": {
+    "id": "4080",
+    "name": "Standing Machine Hip Extension",
+    "src": "gif/Standing Machine Hip Extension.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 4306750
+  },
+  "4081": {
+    "id": "4081",
+    "name": "Barbell Calf Raise",
+    "src": "gif/Barbell Calf Raise.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 174,
+    "bytes": 16322650
+  },
+  "4082": {
+    "id": "4082",
+    "name": "Barbell Kneeling Squat",
+    "src": "gif/Barbell Kneeling Squat.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 179,
+    "bytes": 22795658
+  },
+  "4083": {
+    "id": "4083",
+    "name": "Dumbbell Reverse Lunge",
+    "src": "gif/Dumbbell Reverse Lunge.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 84,
+    "bytes": 8550381
+  },
+  "4084": {
+    "id": "4084",
+    "name": "Single Leg Box Squat",
+    "src": "gif/Single Leg Box Squat.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 179,
+    "bytes": 19636768
+  },
+  "4085": {
+    "id": "4085",
+    "name": "Box Squat",
+    "src": "gif/Box Squat.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 174,
+    "bytes": 14999392
+  },
+  "4086": {
+    "id": "4086",
+    "name": "Barbell Box Squat 2",
+    "src": "gif/Barbell Box Squat 2.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 174,
+    "bytes": 18825314
+  },
+  "4087": {
+    "id": "4087",
+    "name": "Seated Leg Curl",
+    "src": "gif/Seated Leg Curl.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 179,
+    "bytes": 11985961
+  },
+  "4088": {
+    "id": "4088",
+    "name": "Reverse Hyperextension",
+    "src": "gif/Reverse Hyperextension.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 16881103
+  },
+  "4089": {
+    "id": "4089",
+    "name": "Bosu Ball Squat 1",
+    "src": "gif/Bosu Ball Squat 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 16141491
+  },
+  "4090": {
+    "id": "4090",
+    "name": "Split Squat",
+    "src": "gif/Split Squat.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 179,
+    "bytes": 18575157
+  },
+  "4091": {
+    "id": "4091",
+    "name": "Dumbbell Split Squat",
+    "src": "gif/Dumbbell Split Squat.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 179,
+    "bytes": 18093564
+  },
+  "4092": {
+    "id": "4092",
+    "name": "Seated Leg Press 2",
+    "src": "gif/Seated Leg Press 2.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 26705948
+  },
+  "4093": {
+    "id": "4093",
+    "name": "Walking Lunge",
+    "src": "gif/Walking Lunge.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 197,
+    "bytes": 21721421
+  },
+  "4094": {
+    "id": "4094",
+    "name": "Dumbbell Goblet Squat 2",
+    "src": "gif/Dumbbell Goblet Squat 2.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 17204504
+  },
+  "4095": {
+    "id": "4095",
+    "name": "Single Leg Romanian Deadlift 2",
+    "src": "gif/Single Leg Romanian Deadlift 2.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 20067662
+  },
+  "4096": {
+    "id": "4096",
+    "name": "Smith Machine Hip Thrust",
+    "src": "gif/Smith Machine Hip Thrust.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 179,
+    "bytes": 12211322
+  },
+  "4097": {
+    "id": "4097",
+    "name": "Smith Machine Calf Raise",
+    "src": "gif/Smith Machine Calf Raise.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 179,
+    "bytes": 13189297
+  },
+  "4098": {
+    "id": "4098",
+    "name": "Standing Hip Abduction",
+    "src": "gif/Standing Hip Abduction.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 179,
+    "bytes": 15496010
+  },
+  "4099": {
+    "id": "4099",
+    "name": "Seated Band Hip Abduction",
+    "src": "gif/Seated Band Hip Abduction.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 179,
+    "bytes": 10973726
+  },
+  "4100": {
+    "id": "4100",
+    "name": "Barbell Sumo Squat 2",
+    "src": "gif/Barbell Sumo Squat 2.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 26861332
+  },
+  "4101": {
+    "id": "4101",
+    "name": "Dumbbell Curtsy Lunge",
+    "src": "gif/Dumbbell Curtsy Lunge.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 359,
+    "bytes": 32976688
+  },
+  "4102": {
+    "id": "4102",
+    "name": "Lateral Band Walk",
+    "src": "gif/Lateral Band Walk.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 488,
+    "bytes": 57602673
+  },
+  "4103": {
+    "id": "4103",
+    "name": "Machine Hip Abduction 2",
+    "src": "gif/Machine Hip Abduction 2.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 179,
+    "bytes": 18623145
+  },
+  "4104": {
+    "id": "4104",
+    "name": "Dumbbell Walking Lunge",
+    "src": "gif/Dumbbell Walking Lunge.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 238,
+    "bytes": 26259175
+  },
+  "4105": {
+    "id": "4105",
+    "name": "Barbell Walking Lunge",
+    "src": "gif/Barbell Walking Lunge.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 241,
+    "bytes": 29548922
+  },
+  "4106": {
+    "id": "4106",
+    "name": "Smith Machine Single Leg Deadlift",
+    "src": "gif/Smith Machine Single Leg Deadlift.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 179,
+    "bytes": 14477263
+  },
+  "4107": {
+    "id": "4107",
+    "name": "Dumbbell Sumo Squat 2",
+    "src": "gif/Dumbbell Sumo Squat 2.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 179,
+    "bytes": 18068034
+  },
+  "4108": {
+    "id": "4108",
+    "name": "Barbell Back Squat 3",
+    "src": "gif/Barbell Back Squat 3.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 14073899
+  },
+  "4109": {
+    "id": "4109",
+    "name": "Smith Machine Curtsy Lunge",
+    "src": "gif/Smith Machine Curtsy Lunge.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 359,
+    "bytes": 32663671
+  },
+  "4110": {
+    "id": "4110",
+    "name": "Split Squat Reach",
+    "src": "gif/Split Squat Reach.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 187,
+    "bytes": 16720362
+  },
+  "4111": {
+    "id": "4111",
+    "name": "Reverse Lunge 1",
+    "src": "gif/Reverse Lunge 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 483,
+    "bytes": 49527416
+  },
+  "4112": {
+    "id": "4112",
+    "name": "Pendulum Squat",
+    "src": "gif/Pendulum Squat.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 179,
+    "bytes": 17248545
+  },
+  "4113": {
+    "id": "4113",
+    "name": "Reverse Hack Squat",
+    "src": "gif/Reverse Hack Squat.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 179,
+    "bytes": 18039614
+  },
+  "4114": {
+    "id": "4114",
+    "name": "Kneeling Hack Squat",
+    "src": "gif/Kneeling Hack Squat.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 20361765
+  },
+  "4115": {
+    "id": "4115",
+    "name": "Smith Machine Romanian Deadlift 1",
+    "src": "gif/Smith Machine Romanian Deadlift 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 179,
+    "bytes": 14058399
+  },
+  "4116": {
+    "id": "4116",
+    "name": "Smith Machine Deadlift 2",
+    "src": "gif/Smith Machine Deadlift 2.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 13526066
+  },
+  "4117": {
+    "id": "4117",
+    "name": "Smith Machine Sumo Squat",
+    "src": "gif/Smith Machine Sumo Squat.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 179,
+    "bytes": 13207905
+  },
+  "4118": {
+    "id": "4118",
+    "name": "Dumbbell Lateral Step Up 1",
+    "src": "gif/Dumbbell Lateral Step Up 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 189,
+    "bytes": 15488100
+  },
+  "4119": {
+    "id": "4119",
+    "name": "Dumbbell Lateral Step Up 2",
+    "src": "gif/Dumbbell Lateral Step Up 2.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 189,
+    "bytes": 15415180
+  },
+  "4120": {
+    "id": "4120",
+    "name": "Dumbbell Step Up",
+    "src": "gif/Dumbbell Step Up.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 159,
+    "bytes": 11384286
+  },
+  "4121": {
+    "id": "4121",
+    "name": "Step Up to Knee Drive 1",
+    "src": "gif/Step Up to Knee Drive 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 179,
+    "bytes": 14438353
+  },
+  "4122": {
+    "id": "4122",
+    "name": "Smith Machine Kneeling Squat",
+    "src": "gif/Smith Machine Kneeling Squat.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 10432201
+  },
+  "4123": {
+    "id": "4123",
+    "name": "Weighted Hip Thrust",
+    "src": "gif/Weighted Hip Thrust.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 179,
+    "bytes": 27318225
+  },
+  "4124": {
+    "id": "4124",
+    "name": "Nordic Hamstring Curl",
+    "src": "gif/Nordic Hamstring Curl.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 179,
+    "bytes": 17911071
+  },
+  "4125": {
+    "id": "4125",
+    "name": "Supported Sissy Squat",
+    "src": "gif/Supported Sissy Squat.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 179,
+    "bytes": 14137000
+  },
+  "4127": {
+    "id": "4127",
+    "name": "Smith Machine Split Squat 2",
+    "src": "gif/Smith Machine Split Squat 2.gif",
+    "width": 1280,
+    "height": 720,
+    "fps": 30.0,
+    "frames": 174,
+    "bytes": 7198825
+  },
+  "4129": {
+    "id": "4129",
+    "name": "Cable Romanian Deadlift",
+    "src": "gif/Cable Romanian Deadlift.gif",
+    "width": 1280,
+    "height": 720,
+    "fps": 30.0,
+    "frames": 179,
+    "bytes": 6745432
+  },
+  "4142": {
+    "id": "4142",
+    "name": "Dumbbell Calf Raise",
+    "src": "gif/Dumbbell Calf Raise.gif",
+    "width": 1280,
+    "height": 720,
+    "fps": 30.0,
+    "frames": 96,
+    "bytes": 4916457
+  },
+  "4143": {
+    "id": "4143",
+    "name": "Cable Squat",
+    "src": "gif/Cable Squat.gif",
+    "width": 1280,
+    "height": 720,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 8013420
+  },
+  "4148": {
+    "id": "4148",
+    "name": "Single Leg Glute Bridge 2",
+    "src": "gif/Single Leg Glute Bridge 2.gif",
+    "width": 1280,
+    "height": 720,
+    "fps": 30.0,
+    "frames": 187,
+    "bytes": 7720629
+  },
+  "4162": {
+    "id": "4162",
+    "name": "Barbell Overhead Squat",
+    "src": "gif/Barbell Overhead Squat.gif",
+    "width": 1280,
+    "height": 720,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 7715193
+  },
+  "4166": {
+    "id": "4166",
+    "name": "Smith Machine Donkey Kick",
+    "src": "gif/Smith Machine Donkey Kick.gif",
+    "width": 1280,
+    "height": 720,
+    "fps": 30.0,
+    "frames": 179,
+    "bytes": 3980261
+  },
+  "4167": {
+    "id": "4167",
+    "name": "Smith Machine Bulgarian Split Squat",
+    "src": "gif/Smith Machine Bulgarian Split Squat.gif",
+    "width": 1280,
+    "height": 720,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 7085554
+  },
+  "4183": {
+    "id": "4183",
+    "name": "Fire Hydrant 2",
+    "src": "gif/Fire Hydrant 2.gif",
+    "width": 1280,
+    "height": 720,
+    "fps": 30.0,
+    "frames": 244,
+    "bytes": 13257532
+  },
+  "4185": {
+    "id": "4185",
+    "name": "Cable Hip Flexion 1",
+    "src": "gif/Cable Hip Flexion 1.gif",
+    "width": 1280,
+    "height": 720,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 4028455
+  },
+  "4187": {
+    "id": "4187",
+    "name": "Sled Push",
+    "src": "gif/Sled Push.gif",
+    "width": 1280,
+    "height": 720,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 13462019
+  },
+  "4188": {
+    "id": "4188",
+    "name": "Belt Squat",
+    "src": "gif/Belt Squat.gif",
+    "width": 1280,
+    "height": 720,
+    "fps": 30.0,
+    "frames": 179,
+    "bytes": 9428768
+  },
+  "4193": {
+    "id": "4193",
+    "name": "Landmine Squat",
+    "src": "gif/Landmine Squat.gif",
+    "width": 1280,
+    "height": 720,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 10058009
+  },
+  "4201": {
+    "id": "4201",
+    "name": "Depth Jump",
+    "src": "gif/Depth Jump.gif",
+    "width": 1280,
+    "height": 720,
+    "fps": 30.0,
+    "frames": 138,
+    "bytes": 4614990
+  },
+  "4203": {
+    "id": "4203",
+    "name": "Kettlebell Sumo Squat 2",
+    "src": "gif/Kettlebell Sumo Squat 2.gif",
+    "width": 1280,
+    "height": 720,
+    "fps": 30.0,
+    "frames": 174,
+    "bytes": 8357348
+  },
+  "4205": {
+    "id": "4205",
+    "name": "Cable Pull Through",
+    "src": "gif/Cable Pull Through.gif",
+    "width": 1280,
+    "height": 720,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 6905517
+  },
+  "4209": {
+    "id": "4209",
+    "name": "Smith Machine Reverse Lunge",
+    "src": "gif/Smith Machine Reverse Lunge.gif",
+    "width": 1280,
+    "height": 720,
+    "fps": 30.0,
+    "frames": 179,
+    "bytes": 7662831
+  },
+  "4211": {
+    "id": "4211",
+    "name": "Dumbbell Romanian Deadlift 3",
+    "src": "gif/Dumbbell Romanian Deadlift 3.gif",
+    "width": 1280,
+    "height": 720,
+    "fps": 30.0,
+    "frames": 179,
+    "bytes": 8640620
+  },
+  "4219": {
+    "id": "4219",
+    "name": "Vertical Leg Press",
+    "src": "gif/Vertical Leg Press.gif",
+    "width": 1280,
+    "height": 720,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 7546430
+  },
+  "5001": {
+    "id": "5001",
+    "name": "Lying Leg Raise 1",
+    "src": "gif/Lying Leg Raise 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 195,
+    "bytes": 16763434
+  },
+  "5002": {
+    "id": "5002",
+    "name": "Crunch",
+    "src": "gif/Crunch.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 21028690
+  },
+  "5003": {
+    "id": "5003",
+    "name": "Kneeling Cable Crunch",
+    "src": "gif/Kneeling Cable Crunch.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 7386370
+  },
+  "5004": {
+    "id": "5004",
+    "name": "Captains Chair Leg Raise",
+    "src": "gif/Captains Chair Leg Raise.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 7672529
+  },
+  "5005": {
+    "id": "5005",
+    "name": "Hanging Knee Raise 1",
+    "src": "gif/Hanging Knee Raise 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 11419323
+  },
+  "5006": {
+    "id": "5006",
+    "name": "Bicycle Crunch 1",
+    "src": "gif/Bicycle Crunch 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 361,
+    "bytes": 63227688
+  },
+  "5007": {
+    "id": "5007",
+    "name": "Decline Crunch 1",
+    "src": "gif/Decline Crunch 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 17313255
+  },
+  "5008": {
+    "id": "5008",
+    "name": "Dumbbell Side Bend 1",
+    "src": "gif/Dumbbell Side Bend 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 179,
+    "bytes": 17324745
+  },
+  "5009": {
+    "id": "5009",
+    "name": "Forearm Plank Knee Tap",
+    "src": "gif/Forearm Plank Knee Tap.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 267,
+    "bytes": 8876507
+  },
+  "5010": {
+    "id": "5010",
+    "name": "V Up 1",
+    "src": "gif/V Up 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 29890998
+  },
+  "5011": {
+    "id": "5011",
+    "name": "Kneeling Ab Wheel Rollout",
+    "src": "gif/Kneeling Ab Wheel Rollout.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 26460726
+  },
+  "5012": {
+    "id": "5012",
+    "name": "Alternating Oblique Crunch",
+    "src": "gif/Alternating Oblique Crunch.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 209,
+    "bytes": 16637046
+  },
+  "5013": {
+    "id": "5013",
+    "name": "Machine Ab Crunch 1",
+    "src": "gif/Machine Ab Crunch 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 20358003
+  },
+  "5014": {
+    "id": "5014",
+    "name": "Twisting Sit Up",
+    "src": "gif/Twisting Sit Up.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 395,
+    "bytes": 60034700
+  },
+  "5015": {
+    "id": "5015",
+    "name": "Bent Knee Side Plank Hip Lift",
+    "src": "gif/Bent Knee Side Plank Hip Lift.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 29693709
+  },
+  "5016": {
+    "id": "5016",
+    "name": "Reverse Plank",
+    "src": "gif/Reverse Plank.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 31739762
+  },
+  "5017": {
+    "id": "5017",
+    "name": "Seated Twist",
+    "src": "gif/Seated Twist.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 198,
+    "bytes": 25453391
+  },
+  "5018": {
+    "id": "5018",
+    "name": "Cable Side Bend",
+    "src": "gif/Cable Side Bend.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 8164196
+  },
+  "5019": {
+    "id": "5019",
+    "name": "Side Plank Hip Dip",
+    "src": "gif/Side Plank Hip Dip.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 10657527
+  },
+  "5020": {
+    "id": "5020",
+    "name": "Sit Up",
+    "src": "gif/Sit Up.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 198,
+    "bytes": 41735163
+  },
+  "5021": {
+    "id": "5021",
+    "name": "Superman 2",
+    "src": "gif/Superman 2.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 26352792
+  },
+  "5022": {
+    "id": "5022",
+    "name": "Toes to Bar",
+    "src": "gif/Toes to Bar.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 9110485
+  },
+  "5023": {
+    "id": "5023",
+    "name": "Kettlebell Swing",
+    "src": "gif/Kettlebell Swing.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 207,
+    "bytes": 19584706
+  },
+  "5024": {
+    "id": "5024",
+    "name": "Barbell Front Squat 4",
+    "src": "gif/Barbell Front Squat 4.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 169,
+    "bytes": 12739791
+  },
+  "5025": {
+    "id": "5025",
+    "name": "Mountain Climber",
+    "src": "gif/Mountain Climber.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 360,
+    "bytes": 53123795
+  },
+  "5026": {
+    "id": "5026",
+    "name": "Dragon Flag",
+    "src": "gif/Dragon Flag.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 184,
+    "bytes": 13021039
+  },
+  "5027": {
+    "id": "5027",
+    "name": "Hollow Body Hold",
+    "src": "gif/Hollow Body Hold.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 227,
+    "bytes": 22016767
+  },
+  "5028": {
+    "id": "5028",
+    "name": "Reverse Crunch 1",
+    "src": "gif/Reverse Crunch 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 27550631
+  },
+  "5029": {
+    "id": "5029",
+    "name": "Bicycle Crunch 2",
+    "src": "gif/Bicycle Crunch 2.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 198,
+    "bytes": 34032852
+  },
+  "5030": {
+    "id": "5030",
+    "name": "Bench Knee Tuck",
+    "src": "gif/Bench Knee Tuck.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 20452727
+  },
+  "5031": {
+    "id": "5031",
+    "name": "Side Plank Leg Raise",
+    "src": "gif/Side Plank Leg Raise.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 14019276
+  },
+  "5032": {
+    "id": "5032",
+    "name": "Up Down Plank",
+    "src": "gif/Up Down Plank.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 592,
+    "bytes": 72579534
+  },
+  "5033": {
+    "id": "5033",
+    "name": "Push Up 4",
+    "src": "gif/Push Up 4.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 195,
+    "bytes": 20592539
+  },
+  "5034": {
+    "id": "5034",
+    "name": "High Plank",
+    "src": "gif/High Plank.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 174,
+    "bytes": 2416251
+  },
+  "5035": {
+    "id": "5035",
+    "name": "High to Low Cable Woodchop",
+    "src": "gif/High to Low Cable Woodchop.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 12025795
+  },
+  "5036": {
+    "id": "5036",
+    "name": "Alternating Heel Touch",
+    "src": "gif/Alternating Heel Touch.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 16159082
+  },
+  "5037": {
+    "id": "5037",
+    "name": "Dumbbell Thruster 1",
+    "src": "gif/Dumbbell Thruster 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 203,
+    "bytes": 15965972
+  },
+  "5038": {
+    "id": "5038",
+    "name": "Lying Leg Raise 2",
+    "src": "gif/Lying Leg Raise 2.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 17211698
+  },
+  "5039": {
+    "id": "5039",
+    "name": "Plank Rotation",
+    "src": "gif/Plank Rotation.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 28581982
+  },
+  "5040": {
+    "id": "5040",
+    "name": "Bird Dog",
+    "src": "gif/Bird Dog.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 355,
+    "bytes": 29618743
+  },
+  "5041": {
+    "id": "5041",
+    "name": "Cross Body Toe Touch",
+    "src": "gif/Cross Body Toe Touch.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 174,
+    "bytes": 16294049
+  },
+  "5042": {
+    "id": "5042",
+    "name": "Spiderman Push Up 1",
+    "src": "gif/Spiderman Push Up 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 355,
+    "bytes": 42994378
+  },
+  "5043": {
+    "id": "5043",
+    "name": "Plank Bird Dog",
+    "src": "gif/Plank Bird Dog.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 265,
+    "bytes": 32759242
+  },
+  "5046": {
+    "id": "5046",
+    "name": "Standing Cross Body Toe Touch 1",
+    "src": "gif/Standing Cross Body Toe Touch 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 223,
+    "bytes": 21438632
+  },
+  "5047": {
+    "id": "5047",
+    "name": "Plank Jack 1",
+    "src": "gif/Plank Jack 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 110,
+    "bytes": 21791546
+  },
+  "5048": {
+    "id": "5048",
+    "name": "Forearm Plank Pike",
+    "src": "gif/Forearm Plank Pike.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 175,
+    "bytes": 30174125
+  },
+  "5049": {
+    "id": "5049",
+    "name": "Seated Torso Rotation Machine",
+    "src": "gif/Seated Torso Rotation Machine.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 179,
+    "bytes": 11658078
+  },
+  "5050": {
+    "id": "5050",
+    "name": "Scissor Kicks",
+    "src": "gif/Scissor Kicks.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 20210542
+  },
+  "5051": {
+    "id": "5051",
+    "name": "Standing Bicycle Crunch",
+    "src": "gif/Standing Bicycle Crunch.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 395,
+    "bytes": 47552163
+  },
+  "5052": {
+    "id": "5052",
+    "name": "High Knees 1",
+    "src": "gif/High Knees 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 356,
+    "bytes": 32698946
+  },
+  "5053": {
+    "id": "5053",
+    "name": "Standing Windmill 1",
+    "src": "gif/Standing Windmill 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 296,
+    "bytes": 33553784
+  },
+  "5054": {
+    "id": "5054",
+    "name": "Dead Bug",
+    "src": "gif/Dead Bug.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 350,
+    "bytes": 28491678
+  },
+  "5055": {
+    "id": "5055",
+    "name": "Muscle Up",
+    "src": "gif/Muscle Up.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 87,
+    "bytes": 4877953
+  },
+  "5056": {
+    "id": "5056",
+    "name": "Turkish Get Up",
+    "src": "gif/Turkish Get Up.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 618,
+    "bytes": 44381183
+  },
+  "5057": {
+    "id": "5057",
+    "name": "Single Arm Kettlebell Snatch",
+    "src": "gif/Single Arm Kettlebell Snatch.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 95,
+    "bytes": 7690329
+  },
+  "5058": {
+    "id": "5058",
+    "name": "Single Arm Kettlebell Swing 1",
+    "src": "gif/Single Arm Kettlebell Swing 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 15297363
+  },
+  "5059": {
+    "id": "5059",
+    "name": "Hang Squat Clean",
+    "src": "gif/Hang Squat Clean.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 182,
+    "bytes": 18520072
+  },
+  "5060": {
+    "id": "5060",
+    "name": "Hang Snatch",
+    "src": "gif/Hang Snatch.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 186,
+    "bytes": 16529952
+  },
+  "5061": {
+    "id": "5061",
+    "name": "Barbell Power Clean",
+    "src": "gif/Barbell Power Clean.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 114,
+    "bytes": 10915921
+  },
+  "5062": {
+    "id": "5062",
+    "name": "Barbell Power Snatch",
+    "src": "gif/Barbell Power Snatch.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 166,
+    "bytes": 15727320
+  },
+  "5063": {
+    "id": "5063",
+    "name": "Barbell Clean",
+    "src": "gif/Barbell Clean.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 143,
+    "bytes": 10937981
+  },
+  "5064": {
+    "id": "5064",
+    "name": "Dumbbell Squat Clean",
+    "src": "gif/Dumbbell Squat Clean.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 152,
+    "bytes": 16653193
+  },
+  "5065": {
+    "id": "5065",
+    "name": "Dumbbell Power Clean 1",
+    "src": "gif/Dumbbell Power Clean 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 105,
+    "bytes": 11920629
+  },
+  "5066": {
+    "id": "5066",
+    "name": "Single Arm Dumbbell Snatch 1",
+    "src": "gif/Single Arm Dumbbell Snatch 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 242,
+    "bytes": 21237227
+  },
+  "5067": {
+    "id": "5067",
+    "name": "Barbell High Pull",
+    "src": "gif/Barbell High Pull.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 89,
+    "bytes": 9585282
+  },
+  "5068": {
+    "id": "5068",
+    "name": "Dumbbell Thruster 2",
+    "src": "gif/Dumbbell Thruster 2.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 114,
+    "bytes": 8321466
+  },
+  "5069": {
+    "id": "5069",
+    "name": "Decline Crunch 2",
+    "src": "gif/Decline Crunch 2.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 13377918
+  },
+  "5070": {
+    "id": "5070",
+    "name": "Bosu Ball Single Leg Balance",
+    "src": "gif/Bosu Ball Single Leg Balance.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 11477829
+  },
+  "5071": {
+    "id": "5071",
+    "name": "Forearm Plank Leg Raise",
+    "src": "gif/Forearm Plank Leg Raise.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 157,
+    "bytes": 4289638
+  },
+  "5072": {
+    "id": "5072",
+    "name": "Incline Bench Sit Up",
+    "src": "gif/Incline Bench Sit Up.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 242,
+    "bytes": 23430386
+  },
+  "5073": {
+    "id": "5073",
+    "name": "Incline Bench Leg Raise",
+    "src": "gif/Incline Bench Leg Raise.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 12978998
+  },
+  "5074": {
+    "id": "5074",
+    "name": "Handstand Push Up 2",
+    "src": "gif/Handstand Push Up 2.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 227,
+    "bytes": 10309886
+  },
+  "5075": {
+    "id": "5075",
+    "name": "Single Arm Kettlebell Swing 2",
+    "src": "gif/Single Arm Kettlebell Swing 2.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 151,
+    "bytes": 13395290
+  },
+  "5076": {
+    "id": "5076",
+    "name": "Bench Reverse Hyperextension",
+    "src": "gif/Bench Reverse Hyperextension.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 179,
+    "bytes": 16019778
+  },
+  "5077": {
+    "id": "5077",
+    "name": "Forearm Plank Hip Dip",
+    "src": "gif/Forearm Plank Hip Dip.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 196,
+    "bytes": 36433871
+  },
+  "5078": {
+    "id": "5078",
+    "name": "Weighted Russian Twist",
+    "src": "gif/Weighted Russian Twist.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 179,
+    "bytes": 29321253
+  },
+  "5079": {
+    "id": "5079",
+    "name": "Tabletop Crunch",
+    "src": "gif/Tabletop Crunch.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 16193263
+  },
+  "5080": {
+    "id": "5080",
+    "name": "Reverse Plank Leg Raise 2",
+    "src": "gif/Reverse Plank Leg Raise 2.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 379,
+    "bytes": 41649376
+  },
+  "5081": {
+    "id": "5081",
+    "name": "Cable Swing",
+    "src": "gif/Cable Swing.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 16058510
+  },
+  "5082": {
+    "id": "5082",
+    "name": "Roman Chair Side Bend",
+    "src": "gif/Roman Chair Side Bend.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 9186056
+  },
+  "5083": {
+    "id": "5083",
+    "name": "Bosu Ball Sit Up",
+    "src": "gif/Bosu Ball Sit Up.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 24799403
+  },
+  "5084": {
+    "id": "5084",
+    "name": "L Sit Leg Raise",
+    "src": "gif/L Sit Leg Raise.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 21911585
+  },
+  "5085": {
+    "id": "5085",
+    "name": "Slider Mountain Climber",
+    "src": "gif/Slider Mountain Climber.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 174,
+    "bytes": 26025100
+  },
+  "5086": {
+    "id": "5086",
+    "name": "Plank Jack 2",
+    "src": "gif/Plank Jack 2.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 174,
+    "bytes": 11384792
+  },
+  "5087": {
+    "id": "5087",
+    "name": "Curtsy Lunge 2",
+    "src": "gif/Curtsy Lunge 2.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 174,
+    "bytes": 17410021
+  },
+  "5088": {
+    "id": "5088",
+    "name": "Stability Ball Plank",
+    "src": "gif/Stability Ball Plank.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 179,
+    "bytes": 15085032
+  },
+  "5089": {
+    "id": "5089",
+    "name": "Stability Ball Knee Tuck",
+    "src": "gif/Stability Ball Knee Tuck.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 179,
+    "bytes": 30572240
+  },
+  "5090": {
+    "id": "5090",
+    "name": "Downward Dog 1",
+    "src": "gif/Downward Dog 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 8365542
+  },
+  "5091": {
+    "id": "5091",
+    "name": "Bent Knee Downward Dog",
+    "src": "gif/Bent Knee Downward Dog.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 187,
+    "bytes": 4932983
+  },
+  "5092": {
+    "id": "5092",
+    "name": "Front Lever",
+    "src": "gif/Front Lever.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 8465635
+  },
+  "5093": {
+    "id": "5093",
+    "name": "Tuck Planche to Planche",
+    "src": "gif/Tuck Planche to Planche.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 201,
+    "bytes": 16593271
+  },
+  "5094": {
+    "id": "5094",
+    "name": "Weighted Crunch",
+    "src": "gif/Weighted Crunch.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 179,
+    "bytes": 20911720
+  },
+  "5095": {
+    "id": "5095",
+    "name": "Crow Pose",
+    "src": "gif/Crow Pose.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 13545076
+  },
+  "5096": {
+    "id": "5096",
+    "name": "Wall Ball Shot",
+    "src": "gif/Wall Ball Shot.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 98,
+    "bytes": 7916856
+  },
+  "5097": {
+    "id": "5097",
+    "name": "Wall Walk",
+    "src": "gif/Wall Walk.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 455,
+    "bytes": 35473063
+  },
+  "5119": {
+    "id": "5119",
+    "name": "Hanging Knee Raise 2",
+    "src": "gif/Hanging Knee Raise 2.gif",
+    "width": 1280,
+    "height": 720,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 5772505
+  },
+  "5127": {
+    "id": "5127",
+    "name": "Stability Ball Pike",
+    "src": "gif/Stability Ball Pike.gif",
+    "width": 1280,
+    "height": 720,
+    "fps": 30.0,
+    "frames": 244,
+    "bytes": 22696650
+  },
+  "5131": {
+    "id": "5131",
+    "name": "Weighted Sit Up",
+    "src": "gif/Weighted Sit Up.gif",
+    "width": 1280,
+    "height": 720,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 12085629
+  },
+  "5140": {
+    "id": "5140",
+    "name": "Dumbbell Farmers Walk",
+    "src": "gif/Dumbbell Farmers Walk.gif",
+    "width": 1280,
+    "height": 720,
+    "fps": 30.0,
+    "frames": 58,
+    "bytes": 3448071
+  },
+  "5146": {
+    "id": "5146",
+    "name": "Single Leg Push Up",
+    "src": "gif/Single Leg Push Up.gif",
+    "width": 1280,
+    "height": 720,
+    "fps": 30.0,
+    "frames": 359,
+    "bytes": 26882597
+  },
+  "6001": {
+    "id": "6001",
+    "name": "Seated Overhead Barbell Triceps Extension",
+    "src": "gif/Seated Overhead Barbell Triceps Extension.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 196,
+    "bytes": 6984036
+  },
+  "6002": {
+    "id": "6002",
+    "name": "Cable Triceps Pushdown 1",
+    "src": "gif/Cable Triceps Pushdown 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 5164667
+  },
+  "6003": {
+    "id": "6003",
+    "name": "Dumbbell Triceps Kickback 1",
+    "src": "gif/Dumbbell Triceps Kickback 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 179,
+    "bytes": 6212786
+  },
+  "6004": {
+    "id": "6004",
+    "name": "Standing Overhead Triceps Extension",
+    "src": "gif/Standing Overhead Triceps Extension.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 3624078
+  },
+  "6005": {
+    "id": "6005",
+    "name": "Seated Single Arm Dumbbell Triceps Extension",
+    "src": "gif/Seated Single Arm Dumbbell Triceps Extension.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 2340454
+  },
+  "6007": {
+    "id": "6007",
+    "name": "Bench Dip",
+    "src": "gif/Bench Dip.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 21283960
+  },
+  "6008": {
+    "id": "6008",
+    "name": "Cable Triceps Kickback",
+    "src": "gif/Cable Triceps Kickback.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 4160999
+  },
+  "6009": {
+    "id": "6009",
+    "name": "Overhead Cable Triceps Extension",
+    "src": "gif/Overhead Cable Triceps Extension.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 4600607
+  },
+  "6010": {
+    "id": "6010",
+    "name": "Lying Barbell Triceps Extension",
+    "src": "gif/Lying Barbell Triceps Extension.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 8675785
+  },
+  "6011": {
+    "id": "6011",
+    "name": "Seated Machine Dip 1",
+    "src": "gif/Seated Machine Dip 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 8223236
+  },
+  "6012": {
+    "id": "6012",
+    "name": "Close Grip Bench Press",
+    "src": "gif/Close Grip Bench Press.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 185,
+    "bytes": 10403396
+  },
+  "6013": {
+    "id": "6013",
+    "name": "Cable Triceps Pushdown 2",
+    "src": "gif/Cable Triceps Pushdown 2.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 3517746
+  },
+  "6014": {
+    "id": "6014",
+    "name": "Bent Over Cable Triceps Extension",
+    "src": "gif/Bent Over Cable Triceps Extension.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 8093390
+  },
+  "6015": {
+    "id": "6015",
+    "name": "Seated Machine Dip 2",
+    "src": "gif/Seated Machine Dip 2.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 8223236
+  },
+  "6016": {
+    "id": "6016",
+    "name": "Dumbbell Skull Crusher 1",
+    "src": "gif/Dumbbell Skull Crusher 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 6402729
+  },
+  "6017": {
+    "id": "6017",
+    "name": "Floor Triceps Dip",
+    "src": "gif/Floor Triceps Dip.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 24952923
+  },
+  "6018": {
+    "id": "6018",
+    "name": "Cable Triceps Pushdown 3",
+    "src": "gif/Cable Triceps Pushdown 3.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 179,
+    "bytes": 3044992
+  },
+  "6019": {
+    "id": "6019",
+    "name": "Rope Triceps Pushdown",
+    "src": "gif/Rope Triceps Pushdown.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 5485210
+  },
+  "6020": {
+    "id": "6020",
+    "name": "Machine Triceps Extension 1",
+    "src": "gif/Machine Triceps Extension 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 8921086
+  },
+  "6021": {
+    "id": "6021",
+    "name": "Kneeling Triceps Extension 1",
+    "src": "gif/Kneeling Triceps Extension 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 38264983
+  },
+  "6022": {
+    "id": "6022",
+    "name": "Overhead Triceps Extension 1",
+    "src": "gif/Overhead Triceps Extension 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 179,
+    "bytes": 3396395
+  },
+  "6023": {
+    "id": "6023",
+    "name": "Chair Dip",
+    "src": "gif/Chair Dip.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 18389162
+  },
+  "6024": {
+    "id": "6024",
+    "name": "Wall Triceps Extension",
+    "src": "gif/Wall Triceps Extension.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 203,
+    "bytes": 16152940
+  },
+  "6025": {
+    "id": "6025",
+    "name": "Arm Crossovers 3",
+    "src": "gif/Arm Crossovers 3.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 140,
+    "bytes": 5009092
+  },
+  "6026": {
+    "id": "6026",
+    "name": "Prayer Pulses 1",
+    "src": "gif/Prayer Pulses 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 73,
+    "bytes": 2479768
+  },
+  "6027": {
+    "id": "6027",
+    "name": "Elbow Squeeze 1",
+    "src": "gif/Elbow Squeeze 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 57,
+    "bytes": 1728433
+  },
+  "6028": {
+    "id": "6028",
+    "name": "Arm Circles 4",
+    "src": "gif/Arm Circles 4.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 197,
+    "bytes": 6750245
+  },
+  "6029": {
+    "id": "6029",
+    "name": "Bodyweight Lateral Triceps Extension",
+    "src": "gif/Bodyweight Lateral Triceps Extension.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 227,
+    "bytes": 6721434
+  },
+  "6030": {
+    "id": "6030",
+    "name": "Prayer Press 1",
+    "src": "gif/Prayer Press 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 174,
+    "bytes": 4351652
+  },
+  "6031": {
+    "id": "6031",
+    "name": "Bent Over Dumbbell Rear Raise",
+    "src": "gif/Bent Over Dumbbell Rear Raise.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 179,
+    "bytes": 9962706
+  },
+  "6032": {
+    "id": "6032",
+    "name": "Overhead Triceps Extension 2",
+    "src": "gif/Overhead Triceps Extension 2.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 3939357
+  },
+  "6033": {
+    "id": "6033",
+    "name": "Band Triceps Pushdown",
+    "src": "gif/Band Triceps Pushdown.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 3679354
+  },
+  "6034": {
+    "id": "6034",
+    "name": "Band Triceps Kickback",
+    "src": "gif/Band Triceps Kickback.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 7474997
+  },
+  "6035": {
+    "id": "6035",
+    "name": "Incline Barbell Triceps Extension 1",
+    "src": "gif/Incline Barbell Triceps Extension 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 174,
+    "bytes": 7103604
+  },
+  "6036": {
+    "id": "6036",
+    "name": "Incline Barbell Triceps Extension 2",
+    "src": "gif/Incline Barbell Triceps Extension 2.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 179,
+    "bytes": 5524329
+  },
+  "6037": {
+    "id": "6037",
+    "name": "Incline Dumbbell Triceps Extension",
+    "src": "gif/Incline Dumbbell Triceps Extension.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 179,
+    "bytes": 4695942
+  },
+  "6038": {
+    "id": "6038",
+    "name": "Dumbbell Triceps Kickback 2",
+    "src": "gif/Dumbbell Triceps Kickback 2.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 11617155
+  },
+  "6050": {
+    "id": "6050",
+    "name": "Smith Machine Close Grip Bench Press",
+    "src": "gif/Smith Machine Close Grip Bench Press.gif",
+    "width": 1280,
+    "height": 720,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 4807886
+  },
+  "7001": {
+    "id": "7001",
+    "name": "Barbell Biceps Curl",
+    "src": "gif/Barbell Biceps Curl.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 196,
+    "bytes": 9614602
+  },
+  "7002": {
+    "id": "7002",
+    "name": "Cable Biceps Curl 1",
+    "src": "gif/Cable Biceps Curl 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 196,
+    "bytes": 7662762
+  },
+  "7003": {
+    "id": "7003",
+    "name": "Chin Up 4",
+    "src": "gif/Chin Up 4.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 195,
+    "bytes": 13508740
+  },
+  "7004": {
+    "id": "7004",
+    "name": "Dumbbell Preacher Curl",
+    "src": "gif/Dumbbell Preacher Curl.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 195,
+    "bytes": 7969973
+  },
+  "7006": {
+    "id": "7006",
+    "name": "Dumbbell Biceps Curl 1",
+    "src": "gif/Dumbbell Biceps Curl 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 5949248
+  },
+  "7007": {
+    "id": "7007",
+    "name": "EZ Bar Curl 1",
+    "src": "gif/EZ Bar Curl 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 198,
+    "bytes": 6852856
+  },
+  "7009": {
+    "id": "7009",
+    "name": "Dumbbell Hammer Curl 1",
+    "src": "gif/Dumbbell Hammer Curl 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 7275589
+  },
+  "7010": {
+    "id": "7010",
+    "name": "Concentration Curl",
+    "src": "gif/Concentration Curl.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 5233935
+  },
+  "7011": {
+    "id": "7011",
+    "name": "Machine Preacher Curl 1",
+    "src": "gif/Machine Preacher Curl 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 7954747
+  },
+  "7012": {
+    "id": "7012",
+    "name": "Rope Hammer Curl",
+    "src": "gif/Rope Hammer Curl.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 5342020
+  },
+  "7013": {
+    "id": "7013",
+    "name": "Band Biceps Curl",
+    "src": "gif/Band Biceps Curl.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 6187399
+  },
+  "7014": {
+    "id": "7014",
+    "name": "Barbell Preacher Curl",
+    "src": "gif/Barbell Preacher Curl.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 8873281
+  },
+  "7015": {
+    "id": "7015",
+    "name": "Dumbbell Biceps Curl 2",
+    "src": "gif/Dumbbell Biceps Curl 2.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 174,
+    "bytes": 5047580
+  },
+  "7016": {
+    "id": "7016",
+    "name": "Barbell Curl",
+    "src": "gif/Barbell Curl.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 7107858
+  },
+  "7017": {
+    "id": "7017",
+    "name": "High Cable Curl",
+    "src": "gif/High Cable Curl.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 4865134
+  },
+  "7018": {
+    "id": "7018",
+    "name": "Single Arm Preacher Curl",
+    "src": "gif/Single Arm Preacher Curl.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 7658141
+  },
+  "7019": {
+    "id": "7019",
+    "name": "Incline Dumbbell Curl",
+    "src": "gif/Incline Dumbbell Curl.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 5002509
+  },
+  "7020": {
+    "id": "7020",
+    "name": "Incline Hammer Curl",
+    "src": "gif/Incline Hammer Curl.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 4536300
+  },
+  "7021": {
+    "id": "7021",
+    "name": "Dumbbell Spider Curl 1",
+    "src": "gif/Dumbbell Spider Curl 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 179,
+    "bytes": 9010218
+  },
+  "7022": {
+    "id": "7022",
+    "name": "Single Arm Cable Curl 1",
+    "src": "gif/Single Arm Cable Curl 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 3353680
+  },
+  "7023": {
+    "id": "7023",
+    "name": "Single Arm Barbell Curl",
+    "src": "gif/Single Arm Barbell Curl.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 4905646
+  },
+  "7024": {
+    "id": "7024",
+    "name": "Cable Preacher Curl",
+    "src": "gif/Cable Preacher Curl.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 4174178
+  },
+  "7025": {
+    "id": "7025",
+    "name": "Barbell Spider Curl 1",
+    "src": "gif/Barbell Spider Curl 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 179,
+    "bytes": 10644075
+  },
+  "7026": {
+    "id": "7026",
+    "name": "Cable Curl",
+    "src": "gif/Cable Curl.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 3765377
+  },
+  "7027": {
+    "id": "7027",
+    "name": "Machine Preacher Curl 2",
+    "src": "gif/Machine Preacher Curl 2.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 11951000
+  },
+  "7028": {
+    "id": "7028",
+    "name": "Single Arm Cable Curl 2",
+    "src": "gif/Single Arm Cable Curl 2.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 9125592
+  },
+  "7029": {
+    "id": "7029",
+    "name": "Reverse Grip Push Up",
+    "src": "gif/Reverse Grip Push Up.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 26945255
+  },
+  "7030": {
+    "id": "7030",
+    "name": "Seated Bodyweight Biceps Curl 1",
+    "src": "gif/Seated Bodyweight Biceps Curl 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 174,
+    "bytes": 7952825
+  },
+  "7031": {
+    "id": "7031",
+    "name": "Isometric Biceps Flex",
+    "src": "gif/Isometric Biceps Flex.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 174,
+    "bytes": 5577635
+  },
+  "7032": {
+    "id": "7032",
+    "name": "Standing Elbow Rotation",
+    "src": "gif/Standing Elbow Rotation.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 197,
+    "bytes": 4661131
+  },
+  "7033": {
+    "id": "7033",
+    "name": "Overhead Arm Raise 2",
+    "src": "gif/Overhead Arm Raise 2.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 103,
+    "bytes": 3280082
+  },
+  "7034": {
+    "id": "7034",
+    "name": "Standing Bodyweight Curl",
+    "src": "gif/Standing Bodyweight Curl.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 179,
+    "bytes": 5909577
+  },
+  "7035": {
+    "id": "7035",
+    "name": "Alternating Bodyweight Curl",
+    "src": "gif/Alternating Bodyweight Curl.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 179,
+    "bytes": 4233711
+  },
+  "7036": {
+    "id": "7036",
+    "name": "Machine Biceps Curl",
+    "src": "gif/Machine Biceps Curl.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 359,
+    "bytes": 6430571
+  },
+  "7037": {
+    "id": "7037",
+    "name": "Dumbbell Hammer Curl 2",
+    "src": "gif/Dumbbell Hammer Curl 2.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 217,
+    "bytes": 7353543
+  },
+  "7038": {
+    "id": "7038",
+    "name": "Seated Dumbbell Curl",
+    "src": "gif/Seated Dumbbell Curl.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 179,
+    "bytes": 6888312
+  },
+  "7039": {
+    "id": "7039",
+    "name": "Dumbbell Biceps Curl 3",
+    "src": "gif/Dumbbell Biceps Curl 3.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 179,
+    "bytes": 6188193
+  },
+  "7040": {
+    "id": "7040",
+    "name": "EZ Bar Curl 2",
+    "src": "gif/EZ Bar Curl 2.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 179,
+    "bytes": 7685426
+  },
+  "7041": {
+    "id": "7041",
+    "name": "Cable Biceps Curl 2",
+    "src": "gif/Cable Biceps Curl 2.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 179,
+    "bytes": 5227720
+  },
+  "7042": {
+    "id": "7042",
+    "name": "Barbell Reverse Curl",
+    "src": "gif/Barbell Reverse Curl.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 179,
+    "bytes": 7626224
+  },
+  "7051": {
+    "id": "7051",
+    "name": "Seated Dumbbell Biceps Curl",
+    "src": "gif/Seated Dumbbell Biceps Curl.gif",
+    "width": 1280,
+    "height": 720,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 3633358
+  },
+  "7056": {
+    "id": "7056",
+    "name": "Cross Body Hammer Curl",
+    "src": "gif/Cross Body Hammer Curl.gif",
+    "width": 1280,
+    "height": 720,
+    "fps": 30.0,
+    "frames": 263,
+    "bytes": 3986327
+  },
+  "8001": {
+    "id": "8001",
+    "name": "Seated Dumbbell Wrist Curl",
+    "src": "gif/Seated Dumbbell Wrist Curl.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 3467988
+  },
+  "8002": {
+    "id": "8002",
+    "name": "Seated Barbell Wrist Curl",
+    "src": "gif/Seated Barbell Wrist Curl.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 4910554
+  },
+  "8003": {
+    "id": "8003",
+    "name": "Wrist Roller",
+    "src": "gif/Wrist Roller.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 174,
+    "bytes": 6203675
+  },
+  "8004": {
+    "id": "8004",
+    "name": "Seated Reverse Wrist Curl",
+    "src": "gif/Seated Reverse Wrist Curl.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 6042151
+  },
+  "8005": {
+    "id": "8005",
+    "name": "Dumbbell Wrist Curl",
+    "src": "gif/Dumbbell Wrist Curl.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 3385152
+  },
+  "8011": {
+    "id": "8011",
+    "name": "Zottman Curl",
+    "src": "gif/Zottman Curl.gif",
+    "width": 1280,
+    "height": 720,
+    "fps": 30.0,
+    "frames": 217,
+    "bytes": 4545187
+  },
+  "9001": {
+    "id": "9001",
+    "name": "Stair Climber 1",
+    "src": "gif/Stair Climber 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 132,
+    "bytes": 8317367
+  },
+  "9002": {
+    "id": "9002",
+    "name": "Treadmill Walking 1",
+    "src": "gif/Treadmill Walking 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 14172757
+  },
+  "9003": {
+    "id": "9003",
+    "name": "Treadmill Running 1",
+    "src": "gif/Treadmill Running 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 118,
+    "bytes": 10083047
+  },
+  "9004": {
+    "id": "9004",
+    "name": "Jogging in Place",
+    "src": "gif/Jogging in Place.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 79,
+    "bytes": 8765693
+  },
+  "9005": {
+    "id": "9005",
+    "name": "Burpee 1",
+    "src": "gif/Burpee 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 198,
+    "bytes": 11054636
+  },
+  "9006": {
+    "id": "9006",
+    "name": "Jumping Jack",
+    "src": "gif/Jumping Jack.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 102,
+    "bytes": 9964885
+  },
+  "9007": {
+    "id": "9007",
+    "name": "Jump Rope 1",
+    "src": "gif/Jump Rope 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 49,
+    "bytes": 4568373
+  },
+  "9008": {
+    "id": "9008",
+    "name": "Rowing Machine 1",
+    "src": "gif/Rowing Machine 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 132,
+    "bytes": 16881228
+  },
+  "9009": {
+    "id": "9009",
+    "name": "Elliptical Trainer 1",
+    "src": "gif/Elliptical Trainer 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 12657575
+  },
+  "9010": {
+    "id": "9010",
+    "name": "Incline Treadmill Running 1",
+    "src": "gif/Incline Treadmill Running 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 131,
+    "bytes": 12518224
+  },
+  "9011": {
+    "id": "9011",
+    "name": "Stair Climber 2",
+    "src": "gif/Stair Climber 2.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 100,
+    "bytes": 8077611
+  },
+  "9012": {
+    "id": "9012",
+    "name": "Squat Thrust 1",
+    "src": "gif/Squat Thrust 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 382,
+    "bytes": 22962426
+  },
+  "9013": {
+    "id": "9013",
+    "name": "Standing Cross Body Crunch",
+    "src": "gif/Standing Cross Body Crunch.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 242,
+    "bytes": 29710713
+  },
+  "9014": {
+    "id": "9014",
+    "name": "Skater Jump 1",
+    "src": "gif/Skater Jump 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 244,
+    "bytes": 25347943
+  },
+  "9015": {
+    "id": "9015",
+    "name": "Seal Jack",
+    "src": "gif/Seal Jack.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 165,
+    "bytes": 19174665
+  },
+  "9016": {
+    "id": "9016",
+    "name": "Cross Jack",
+    "src": "gif/Cross Jack.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 165,
+    "bytes": 18015393
+  },
+  "9017": {
+    "id": "9017",
+    "name": "High Knees 2",
+    "src": "gif/High Knees 2.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 15207891
+  },
+  "9018": {
+    "id": "9018",
+    "name": "Step Jack",
+    "src": "gif/Step Jack.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 356,
+    "bytes": 26836357
+  },
+  "9019": {
+    "id": "9019",
+    "name": "Plank Lunge with Rotation",
+    "src": "gif/Plank Lunge with Rotation.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 603,
+    "bytes": 47047491
+  },
+  "9020": {
+    "id": "9020",
+    "name": "Spiderman Push Up 2",
+    "src": "gif/Spiderman Push Up 2.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 319,
+    "bytes": 21628076
+  },
+  "9021": {
+    "id": "9021",
+    "name": "Burpee 2",
+    "src": "gif/Burpee 2.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 348,
+    "bytes": 17689569
+  },
+  "9022": {
+    "id": "9022",
+    "name": "Worlds Greatest Stretch",
+    "src": "gif/Worlds Greatest Stretch.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 14869802
+  },
+  "9023": {
+    "id": "9023",
+    "name": "Cross Body Knee Drive",
+    "src": "gif/Cross Body Knee Drive.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 97,
+    "bytes": 10164070
+  },
+  "9024": {
+    "id": "9024",
+    "name": "Standing Knee Raise",
+    "src": "gif/Standing Knee Raise.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 198,
+    "bytes": 17138389
+  },
+  "9025": {
+    "id": "9025",
+    "name": "High Knees 3",
+    "src": "gif/High Knees 3.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 109,
+    "bytes": 12046663
+  },
+  "9026": {
+    "id": "9026",
+    "name": "Curved Treadmill Running 1",
+    "src": "gif/Curved Treadmill Running 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 78,
+    "bytes": 5780619
+  },
+  "9027": {
+    "id": "9027",
+    "name": "Recumbent Bike 1",
+    "src": "gif/Recumbent Bike 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 198,
+    "bytes": 9840498
+  },
+  "9028": {
+    "id": "9028",
+    "name": "Shuttle Run",
+    "src": "gif/Shuttle Run.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 474,
+    "bytes": 50275336
+  },
+  "9029": {
+    "id": "9029",
+    "name": "Walking",
+    "src": "gif/Walking.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 34,
+    "bytes": 3388390
+  },
+  "9032": {
+    "id": "9032",
+    "name": "Bench Step Up",
+    "src": "gif/Bench Step Up.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 177,
+    "bytes": 9990890
+  },
+  "9033": {
+    "id": "9033",
+    "name": "Step Aerobics",
+    "src": "gif/Step Aerobics.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 126,
+    "bytes": 10449968
+  },
+  "9034": {
+    "id": "9034",
+    "name": "Jump Rope 2",
+    "src": "gif/Jump Rope 2.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 65,
+    "bytes": 5008072
+  },
+  "9035": {
+    "id": "9035",
+    "name": "Alternating Step Up",
+    "src": "gif/Alternating Step Up.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 69,
+    "bytes": 6770734
+  },
+  "9037": {
+    "id": "9037",
+    "name": "Mini Stepper",
+    "src": "gif/Mini Stepper.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 88,
+    "bytes": 7758168
+  },
+  "9038": {
+    "id": "9038",
+    "name": "Hula Hoop",
+    "src": "gif/Hula Hoop.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 58,
+    "bytes": 4926964
+  },
+  "9039": {
+    "id": "9039",
+    "name": "Squat Thrust 2",
+    "src": "gif/Squat Thrust 2.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 296,
+    "bytes": 54740971
+  },
+  "9040": {
+    "id": "9040",
+    "name": "Lateral Lunge with Reach",
+    "src": "gif/Lateral Lunge with Reach.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 197,
+    "bytes": 24074288
+  },
+  "9041": {
+    "id": "9041",
+    "name": "Standing Forward Fold 1",
+    "src": "gif/Standing Forward Fold 1.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 191,
+    "bytes": 12882578
+  },
+  "9042": {
+    "id": "9042",
+    "name": "Standing Cross Body Toe Touch 2",
+    "src": "gif/Standing Cross Body Toe Touch 2.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 119,
+    "bytes": 12745091
+  },
+  "9043": {
+    "id": "9043",
+    "name": "Squat Jump",
+    "src": "gif/Squat Jump.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 119,
+    "bytes": 9795748
+  },
+  "9044": {
+    "id": "9044",
+    "name": "High Knees 4",
+    "src": "gif/High Knees 4.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 115,
+    "bytes": 11904321
+  },
+  "9045": {
+    "id": "9045",
+    "name": "Split Jack",
+    "src": "gif/Split Jack.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 147,
+    "bytes": 12857624
+  },
+  "9046": {
+    "id": "9046",
+    "name": "Butt Kicks",
+    "src": "gif/Butt Kicks.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 98,
+    "bytes": 11113928
+  },
+  "9047": {
+    "id": "9047",
+    "name": "Inchworm",
+    "src": "gif/Inchworm.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 511,
+    "bytes": 45244841
+  },
+  "9048": {
+    "id": "9048",
+    "name": "Standing Front Kick",
+    "src": "gif/Standing Front Kick.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 169,
+    "bytes": 14226754
+  },
+  "9049": {
+    "id": "9049",
+    "name": "Reverse Lunge 2",
+    "src": "gif/Reverse Lunge 2.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 262,
+    "bytes": 26843996
+  },
+  "9050": {
+    "id": "9050",
+    "name": "Skater Jump 2",
+    "src": "gif/Skater Jump 2.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 98,
+    "bytes": 11773915
+  },
+  "9053": {
+    "id": "9053",
+    "name": "Bicycle Crunch 3",
+    "src": "gif/Bicycle Crunch 3.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 34025468
+  },
+  "9060": {
+    "id": "9060",
+    "name": "Battle Rope Waves 2",
+    "src": "gif/Battle Rope Waves 2.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 12822917
+  },
+  "9061": {
+    "id": "9061",
+    "name": "Ski Erg",
+    "src": "gif/Ski Erg.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 126,
+    "bytes": 9981810
+  },
+  "9062": {
+    "id": "9062",
+    "name": "Air Bike",
+    "src": "gif/Air Bike.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 98,
+    "bytes": 11385395
+  },
+  "9070": {
+    "id": "9070",
+    "name": "Stair Climber 3",
+    "src": "gif/Stair Climber 3.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 132,
+    "bytes": 8317367
+  },
+  "9071": {
+    "id": "9071",
+    "name": "Treadmill Walking 2",
+    "src": "gif/Treadmill Walking 2.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 14172757
+  },
+  "9072": {
+    "id": "9072",
+    "name": "Treadmill Running 2",
+    "src": "gif/Treadmill Running 2.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 118,
+    "bytes": 10083047
+  },
+  "9073": {
+    "id": "9073",
+    "name": "Rowing Machine 2",
+    "src": "gif/Rowing Machine 2.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 132,
+    "bytes": 16881228
+  },
+  "9074": {
+    "id": "9074",
+    "name": "Elliptical Trainer 2",
+    "src": "gif/Elliptical Trainer 2.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 180,
+    "bytes": 12657575
+  },
+  "9075": {
+    "id": "9075",
+    "name": "Incline Treadmill Running 2",
+    "src": "gif/Incline Treadmill Running 2.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 131,
+    "bytes": 12518224
+  },
+  "9076": {
+    "id": "9076",
+    "name": "Stair Climber 4",
+    "src": "gif/Stair Climber 4.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 100,
+    "bytes": 8077611
+  },
+  "9077": {
+    "id": "9077",
+    "name": "Curved Treadmill Running 2",
+    "src": "gif/Curved Treadmill Running 2.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 78,
+    "bytes": 5780619
+  },
+  "9078": {
+    "id": "9078",
+    "name": "Recumbent Bike 2",
+    "src": "gif/Recumbent Bike 2.gif",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "frames": 198,
+    "bytes": 9840498
+  },
+  "9079": {
+    "id": "9079",
+    "name": "Landmine Rotation",
+    "src": "gif/Landmine Rotation.gif",
+    "width": 1280,
+    "height": 720,
+    "fps": 30.0,
+    "frames": 178,
+    "bytes": 9943081
+  }
+}

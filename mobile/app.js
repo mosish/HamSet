@@ -4,37 +4,7 @@ const tutorialNames = {
   881: "لت دست‌باز از جلو",
   backSquat: "اسکوات هالتر از پشت",
 };
-const reviewedClips = {
-  472: "پشت بازو دستگاه",
-  25: "چرخش بازو",
-  580: "شنا",
-  667: "نشر جانب نشسته",
-  847: "پشت بازو سیم‌کش",
-  646: "جلو بازو دمبل نشسته",
-  96: "اسکوات وزن بدن",
-  820: "سوپرمن",
-  702: "پل باسن تک‌پا",
-  772: "ساق ایستاده دمبل",
-
-  460: "پشت پا خوابیده",
-  776: "پشت بازو دمبل بالای سر",
-  495: "زیربغل دمبل تک‌دست",
-  872: "کرانچ وزنه‌دار",
-  174: "پرس سینه هالتر دست جمع",
-  641: "قایقی نشسته",
-  682: "نشر جانب دمبل ایستاده",
-  45: "پرس سینه هالتر معمولی",
-  230: "فلای دمبل روی نیمکت تخت",
-  424: "پرس پا زاویه‌دار",
-};
 function clipPanel(id) {
-  if (Object.hasOwn(reviewedClips,id)) {
-    return `<details class="clip-panel" ontoggle="const v=this.querySelector('video');if(this.open){v.playbackRate=.75;v.play().catch(()=>{})}else v.pause()">
-      <summary>ویدیو · ${reviewedClips[id]} · ۰٫۷۵×</summary>
-      <video muted controls playsinline loop preload="none" style="width:100%;max-height:50vh;border-radius:16px"
-        onloadedmetadata="this.defaultPlaybackRate=this.playbackRate=.75" src="${motionSources[id]}"></video>
-    </details>`;
-  }
   if (!Object.hasOwn(tutorialNames,id)) return "";
   return `<details class="clip-panel" ontoggle="readClip(this,'${id}')">
     <summary>ویدیو · ${tutorialNames[id]}</summary>
@@ -509,45 +479,78 @@ function sessionList(p) {
     phase(p.after, "سرد کردن")
   );
 }
+const offlineHD=/*HD_OFFLINE*/{};
+function hdId(id) {
+  const native=sameExerciseId(id);
+  if (typeof native==="number") return db[native].hd ?? planfitById.get("planfit:"+nativePlanfit[native])?.hd;
+  return planfitById.get(id)?.hd;
+}
+function hdPanel(id, hidden=false) {
+  const asset=hdId(id);
+  if(!asset) return "";
+  const title=planfitById.get(id)?.title ?? db[id].title;
+  return `<section class="hd-player" ${hidden?"hidden":""} data-asset="${asset}">
+    <video aria-label="انیمیشن هم‌ست · ${esc(title)}" muted playsinline loop controls preload="none"
+      poster="${offlineHD[asset]?.poster ?? 'media/hamset-hd/'+asset+'.webp'}"
+      ${hidden?"data-src":"src"}="${offlineHD[asset]?.movie ?? 'media/hd/'+asset+'.mp4'}"
+      onerror="retryHD(this)"></video>
+    <small role="status"></small></section>`;
+}
+async function retryHD(video){
+  const unavailable=()=>{
+    video.nextElementSibling.textContent="انیمیشن در دسترس نیست. راهنمای حرکت را بخوانید.";
+  };
+  // Some WebKit hosts reject ranged media requests. Retry once as a complete file.
+  if(video.dataset.retried || !video.getAttribute("src")?.startsWith("media/hd/"))return unavailable();
+  video.dataset.retried="1";
+  const play=!video.paused;
+  try{
+    const response=await fetch(video.src);
+    if(!response.ok)throw Error();
+    const blob=await response.blob();
+    if(!video.isConnected)return;
+    const url=URL.createObjectURL(blob);
+    video.addEventListener("loadeddata",()=>URL.revokeObjectURL(url),{once:true});
+    video.addEventListener("error",()=>URL.revokeObjectURL(url),{once:true});
+    video.src=url;
+    if(play && !video.closest("[hidden]"))video.play().catch(()=>{});
+  }catch{if(video.isConnected)unavailable()}
+}
 function exerciseMedia(id) {
-  const linked = planfitById.get("planfit:" + nativePlanfit[id]);
-  const hasHamSetVideo = Object.hasOwn(reviewedClips,id);
-  if (!hasHamSetVideo && !linked?.video) return trainer(id) + clipPanel(id);
-  if (!hasHamSetVideo) {
-    return `<section class="motionDeck">
-      <div class="motionTabs">
-        <button aria-pressed="true" onclick="switchMotion(this,false)">مدل ۳۶۰°</button>
-        <button aria-pressed="false" onclick="switchMotion(this,true)">ویدیوی Planfit</button>
-      </div>
-      ${trainer(id)}
-      ${planfitVideo(linked,false,true)}
-    </section>`;
+  id=sameExerciseId(id);
+  if(typeof id!=="number"){
+    const asset=hdId(id);
+    const match=asset && Object.keys(db).find(key=>db[key].hd===asset);
+    if(!match)return hdPanel(id);
+    id=Number(match);
   }
+  if(!hdId(id))return trainer(id)+clipPanel(id);
   return `<section class="motionDeck">
     <div class="motionTabs">
       <button aria-pressed="true" onclick="switchMotion(this,false)">مدل ۳۶۰°</button>
-      <button aria-pressed="false" onclick="switchMotion(this,true)">ویدیوی هم‌ست</button>
+      <button aria-pressed="false" onclick="switchMotion(this,true)">انیمیشن هم‌ست HD</button>
     </div>
     ${trainer(id)}
-    <video hidden muted loop playsinline controls preload="none" aria-label="${reviewedClips[id]}"
-      onloadedmetadata="this.defaultPlaybackRate=this.playbackRate=.75" src="${motionSources[id]}"></video>
+    ${hdPanel(id,true)}
   </section>`;
 }
 function switchMotion(target, movie) {
   const deck=target.closest(".motionDeck");
-  const model=deck.querySelector(".trainer"), video=deck.querySelector("video");
+  const model=deck.querySelector(".trainer"),box=deck.querySelector(".hd-player");
   model.hidden=movie;
-  video.hidden=!movie;
+  box.hidden=!movie;
   deck.querySelectorAll(".motionTabs button").forEach((b,i)=>b.setAttribute("aria-pressed",String(Boolean(i)===movie)));
-  if(movie){
-    video.defaultPlaybackRate = video.playbackRate = video.classList.contains("planfit-video") ? 1 : .75;
-    video.play().catch(()=>{});
-  } else {
-    video.pause();
-    model.dirty=true;
-  }
+  const video=box.querySelector("video");
+  if(movie && !video.hasAttribute("src"))video.src=video.dataset.src;
+  if(movie && !matchMedia("(prefers-reduced-motion: reduce)").matches)video.play().catch(()=>{});
+  else video.pause();
+  if(!movie)model.dirty=true;
 }
-dlg.addEventListener("close",()=>dlg.querySelectorAll("video").forEach(v=>v.pause()));
+dlg.addEventListener("close",()=>{
+  if(dlg.open)return;
+  dlg.querySelectorAll("video").forEach(v=>v.pause());
+  dlg.querySelectorAll(".hd-player").forEach(box=>box.remove());
+});
 function instructionList(instructions) {
   const steps = instructions.map(step => `<li>${esc(step)}</li>`).join("");
   return `<ol class="instruction-steps" dir="rtl">${steps}</ol>`;
@@ -557,35 +560,24 @@ function info(id, guide=false) {
   const external = planfitById.get(id);
   if (external) {
     modal(esc(external.title), `<p>${exerciseCategory(id)} · ${planfitGear[external.equipment ?? "unspecified"]}</p>
-      ${guide ? "" : planfitVideo(external)}
+      ${guide ? "" : exerciseMedia(id)}
       <h3>راهنمای اجرا</h3>${instructionList(external.instructions)}
-      ${planfitLinks(external)}`);
+      ${alternativesPanel(id)}`);
     return;
   }
   const x = db[id];
   const copy = `<p class="cue">${patterns[id].cue}</p>
     <p>${mus[x.m] || "کشش و آماده‌سازی"} · ${x.needs.map(k=>eq[k]).join("، ") || "وزن بدن"}</p>
     <details ${guide ? "open" : ""}><summary>راهنمای اجرا</summary>${instructionList(x.instructions)}</details>`;
-  const linked = planfitById.get("planfit:" + nativePlanfit[id]);
-  modal(x.title, (guide ? "" : exerciseMedia(id)) + copy + (linked ? planfitLinks(linked) : ""));
+  modal(x.title, (guide ? "" : exerciseMedia(id)) + copy + alternativesPanel(id));
 }
 function swap(i) {
   const id = plan.ids[i];
-  const item = planfitById.get(id);
-  const alternatives = item ? [] : available(db[id].m, plan).filter(candidate => !plan.ids.includes(candidate));
   const controls = btn("انتخاب از کتابخانه", "openPlanfitPicker(" + i + ")", "wide", "plus") +
     (plan.ids.length > 1 ? btn("حذف از جلسه", "removeSessionExercise(" + i + ")", "wide", "x") : "");
   modal(
     "ویرایش حرکت",
-    controls + (item ? planfitLinks(item) : alternatives
-      .map((id) =>
-        row(
-          id,
-          db[id].needs.map((k) => eq[k]).join("، ") || "وزن بدن",
-          "replaceAt(" + i + "," + id + ")",
-        ),
-      )
-      .join("")),
+    controls + alternativesPanel(id,i),
   );
 }
 function replaceAt(i, id) {
@@ -801,7 +793,7 @@ const exerciseCatalog = [
       id:Number(id), name:item.name, title:item.title, linked,
       part:nativePart[item.m] || "mobility",
       equipment:nativeGearAliases[item.equipment] || (item.needs.length ? "unspecified" : "body"),
-      video: Object.hasOwn(reviewedClips,id) || Boolean(linked?.video),
+      video: Boolean(hdId(Number(id))),
     };
   }),
   ...[...planfitById].filter(([id]) => !nativeByPlanfit.has(id))
@@ -839,17 +831,62 @@ function addCatalogExercise(rawId, button) {
   button.textContent = "اضافه شد";
   $("#planfit-selection").textContent = fa(selectedDay) + " · " + n(session.ids.length) + " حرکت در جلسه";
 }
-function planfitVideo(item, autoplay = false, hidden = false) {
-  if (!item.video) return "";
-  return `<video class="planfit-video" src="${esc(item.video)}" aria-label="انیمیشن ${esc(item.title)}"
-    controls muted playsinline loop preload="none" ${autoplay ? "autoplay" : ""} ${hidden ? "hidden" : ""}></video>`;
+function motionFamily(item){
+  const name=item.name.toLowerCase();
+  if(/stretch|foam roll|massage|mobility/.test(name))return "mobility";
+  if(/calf|heel raise/.test(name))return "calf";
+  if(/leg curl|hamstring|romanian|stiff.leg/.test(name))return "hamstring";
+  if(/glute|hip thrust|hip extension|hip abduction|hip adduction/.test(name))return "hip";
+  if(/squat|lunge|leg press|leg extension|step.up/.test(name))return "knee";
+  if(/press|push.up|pushup/.test(name))return "press";
+  if(/row/.test(name))return "row";
+  if(/pull.down|pulldown|pull.up|chin.up/.test(name))return "pull";
+  if(/fly|flye|crossover/.test(name))return "fly";
+  if(/curl/.test(name))return "curl";
+  return "";
 }
-function planfitLinks(item) {
-  const url = "https://planfit.ai/en/exercise/" + encodeURIComponent(item.slug);
-  return `<div class="planfit-links">
-    <a href="${url}" target="_blank" rel="noopener noreferrer">انیمیشن در Planfit</a>
-    <a href="${url}#alternatives" target="_blank" rel="noopener noreferrer">جایگزین‌ها</a>
-  </div>`;
+function alternativeChoices(id, swapping=false) {
+  id=sameExerciseId(id);
+  const ref=exerciseCatalog.find(x=>x.id===id);
+  if(!ref || !ref.part)return [];
+  const prefs=swapping?plan:s.p;
+  const excluded=new Set([id,...(swapping?plan.ids:[]),...(prefs.intake?.avoid||[])].map(sameExerciseId));
+  const native=typeof id==="number" ? db[id] : null;
+  const eligible=new Set(library.flatMap((_,m)=>available(m,prefs)));
+  const family=motionFamily(ref);
+  const used=new Set();
+  return exerciseCatalog.filter(x=>{
+    if(excluded.has(x.id)||x.part!==ref.part||!x.video&&typeof x.id!=="number")return false;
+    if(hdId(id) && hdId(x.id)===hdId(id))return false;
+    const candidate=motionFamily(x);
+    if((family==="mobility" || candidate==="mobility" || ref.part==="leg" && family) && candidate!==family)return false;
+    if(typeof x.id==="number"){
+      if(native && db[x.id].m!==native.m)return false;
+      return swapping || prefs.risk.length ? eligible.has(x.id) : true;
+    }
+    if(prefs.risk.length)return false;
+    if(!swapping)return true;
+    const k={body:-1,dumbbell:0,barbell:5,kettlebell:1,pull_up_bar:13,dips_bar:12}[x.equipment];
+    return k===-1 || (k!==undefined && prefs.gear.includes(k) && (!prefs.home || k<6));
+  }).sort((a,b)=>{
+    const score=x=>4*Number(family!=="" && motionFamily(x)===family)+2*Number(x.equipment===ref.equipment)+Number(typeof x.id==="number");
+    return score(b)-score(a);
+  }).filter(x=>{
+    const key=hdId(x.id) ?? x.id;
+    if(used.has(key))return false;
+    used.add(key);
+    return true;
+  });
+}
+function alternativesPanel(id,index=null) {
+  const choices=alternativeChoices(id,index!==null);
+  if(!choices.length)return '<p>جایگزین سازگاری پیدا نشد.</p>';
+  const items=choices.map(x=>{
+    const action=index===null?exerciseAction(x.id):"replaceAt("+index+","+esc(JSON.stringify(x.id))+")";
+    return row(x.id,planfitGear[x.equipment]||exerciseCategory(x.id),action);
+  });
+  return '<section class="hd-alternatives"><h3>جایگزین‌ها</h3>'+items.slice(0,3).join("")+
+    (items.length>3?'<details><summary>گزینه‌های بیشتر</summary>'+items.slice(3).join("")+'</details>':"")+'</section>';
 }
 function planfitOptions(labels) {
   return '<option value="">همه</option>' +
@@ -866,8 +903,8 @@ function planfitLibrary() {
         <label>دسته<select id="planfit-part" onchange="showPlanfitResults()">${planfitOptions({...planfitParts,mobility:"کشش و آماده‌سازی"})}</select></label>
         <label>تجهیزات<select id="planfit-gear" onchange="showPlanfitResults()">${planfitOptions({...planfitGear,cable:"سیم‌کش",medicine_ball:"مدیسن‌بال"})}</select></label>
       </div>
-      <label class="inline-check"><input id="show-external-links" type="checkbox" onchange="showPlanfitResults()"> نمایش حرکت‌های بیشتر با لینک منبع</label>
-      <label class="inline-check"><input id="exercise-video" type="checkbox" onchange="showPlanfitResults()"> فقط حرکت‌های دارای ویدیو</label>
+      <label class="inline-check"><input id="show-external-links" type="checkbox" onchange="showPlanfitResults()"> نمایش حرکت‌های بدون انیمیشن</label>
+      <label class="inline-check"><input id="exercise-video" type="checkbox" onchange="showPlanfitResults()"> فقط حرکت‌های دارای انیمیشن</label>
     </div>
     <section class="panel list">
       <p class="muted" id="planfit-count" role="status"></p>
@@ -914,7 +951,6 @@ function showPlanfitResults(index = 0) {
         <span><strong dir="auto">${esc(item.title)}</strong><small>${planfitParts[item.part] || "کشش و آماده‌سازی"} · ${planfitGear[item.equipment] || (item.equipment === "cable" ? "سیم‌کش" : item.equipment === "medicine_ball" ? "مدیسن‌بال" : "نامشخص")}${item.video ? " · انیمیشن" : ""}</small></span>
       </button>
       <div class="stack">
-        ${item.linked ? planfitLinks(item.linked) : ""}
         <button type="button" class="plain" onclick="addCatalogExercise(this.dataset.id,this)" data-id="${esc(item.id)}" ${included ? "disabled" : ""}>${included ? "در جلسه" : planfitPicker?.index != null ? "جایگزین کن" : "افزودن"}</button>
       </div>
     </div>`;
@@ -1039,7 +1075,7 @@ function player() {
     title = external ? external.title : db[x.id].title,
     rest = r.resting,
     paused = !r.since;
-  main.innerHTML = `<section class="player center"><div class="between">${btn("", "leave()", "plain", "x")}<b>${n(r.i + 1)} از ${n(r.q.length)}</b><b id="elapsed" class="clock"></b></div><progress style="width:100%" value="${r.i}" max="${r.q.length}"></progress>${external ? (rest ? "" : planfitVideo(external, !paused)) : rest ? trainer(x.id) : exerciseMedia(x.id)}<section class="panel console stack"><div><span class="tag">${rest ? "استراحت" : x.t + (x.j ? " · ست " + n(x.j) + " از " + n(r.sets) : "")}</span><h1>${rest ? "بعدی · " : ""}${esc(title)}</h1>${external ? planfitLinks(external) : `<p class="cue">${patterns[x.id].cue}</p>`}</div>
+  main.innerHTML = `<section class="player center"><div class="between">${btn("", "leave()", "plain", "x")}<b>${n(r.i + 1)} از ${n(r.q.length)}</b><b id="elapsed" class="clock"></b></div><progress style="width:100%" value="${r.i}" max="${r.q.length}"></progress>${external ? (rest ? "" : exerciseMedia(x.id)) : rest ? trainer(x.id) : exerciseMedia(x.id)}<section class="panel console stack"><div><span class="tag">${rest ? "استراحت" : x.t + (x.j ? " · ست " + n(x.j) + " از " + n(r.sets) : "")}</span><h1>${rest ? "بعدی · " : ""}${esc(title)}</h1>${external ? "" : `<p class="cue">${patterns[x.id].cue}</p>`}</div>
  ${rest || x.time ? '<div class="timer" id="counter"></div>' : '<div class="fields">' + field("reps", "تکرار واقعی", x.reps, "number", 1) + field("kg", "وزنه (کیلوگرم)", x.kg) + "</div>"}
  ${rest ? '<div class="row" style="justify-content:center">' + btn("۱۵+ ثانیه", "adjust(15)") + btn("۱۵− ثانیه", "adjust(-15)") + "</div>" : ""}
  <div class="row">${btn(paused ? "ادامه" : "توقف", "pause()", "", paused ? "play" : "pause")}${btn("راهنما", exerciseAction(x.id).replace(/\)$/, ",true)"), "plain", "circle-help")}${!rest ? btn("رد کردن", "advance(false)", "plain", "skip-forward") : ""}</div>
