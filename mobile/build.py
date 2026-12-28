@@ -1,9 +1,10 @@
 from pathlib import Path
 import json,base64,re,subprocess
+models=json.loads(Path('display.json').read_text())['models']
 # Let esbuild's JS API resolve the platform binary, including on Windows.
 engine=subprocess.check_output(['node', '-e',
     "require('esbuild').buildSync({entryPoints:['anatomy.mjs'],bundle:true,minify:true,format:'iife'})"
-], encoding='utf-8')
+], encoding='utf-8') if models else ''
 
 def uri(p,mime='image/jpeg'):
  return 'data:'+mime+';base64,'+base64.b64encode(Path(p).read_bytes()).decode()
@@ -53,17 +54,22 @@ for asset in matches['offline']:
     assets[asset]['movie']=uri('media/hd/'+asset+'.mp4','video/mp4')
     assets[asset]['poster']=uri('media/hamset-hd/'+asset+'.webp','image/webp')
 offline={key:{k:assets[key][k] for k in ('movie','poster')} for key in matches['offline']}
+for asset in assets:
+    if asset not in offline:
+        offline[asset]={'poster':uri('media/hamset-hd/'+asset+'.webp','image/webp')}
 instructions_fa = json.loads(Path("instructions.fa.json").read_text())
 if instructions_fa.keys() != data.keys() or not all(instructions_fa.values()):
     raise ValueError("Persian instructions must cover all active exercises")
 for exercise_id, exercise in data.items():
     exercise["instructions"] = instructions_fa[exercise_id]
-for i,x in data.items():x['images']=[uri(f'media/{i}-{j}.jpg') for j in range(2)]
+if models:
+    for i,x in data.items():x['images']=[uri(f'media/{i}-{j}.jpg') for j in range(2)]
 for i,x in data.items():x["thumbnail"]=uri(f"media/thumbs/{i}.webp","image/webp")
 css=Path('style.css').read_text().replace('hero.jpg',uri('hero.jpg'))
 for w in (400,700):css=css.replace(str(w)+'.woff2',uri(f'media/vazirmatn-arabic-{w}-normal.woff2','font/woff2'))
 html=('<!doctype html><html dir="rtl" lang="fa"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#100909"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon180.png"><title>HamSet | هم‌ست</title><style>'+css+'</style><body><header></header><main></main><dialog></dialog><script>'+engine+'</script><script>const icons='+json.dumps(icons)+',db='+json.dumps(data)+',planfit='+json.dumps(planfit)+';\n'+Path('coach.js').read_text()+'\n;'+Path('recovery.js').read_text()+'\n;'+Path('app.js').read_text()+'</script></body></html>')
 html=html.replace('/*HD_OFFLINE*/{}',json.dumps(offline,separators=(',',':')),1)
+html=html.replace('/*MODELS*/false',json.dumps(models))
 html+=('<!-- '+Path('media/font-license').read_text()+' '+Path('media/icons-license').read_text()+' -->')
 
 Path('index.html').write_bytes(html.encode('utf-8'))

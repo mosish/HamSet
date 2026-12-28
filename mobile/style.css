@@ -735,4 +735,9 @@ main:has(.player) {
   border-radius: 18px;
 }
 .hd-player small {display:block}
+.hamset-still{display:block;width:100%;height:min(57vw,35svh);object-fit:contain;background:#1d1e23;border-radius:18px}
+.planfit-guide-button{display:flex;align-items:center;gap:8px}
+.planfit-guide-button span{min-width:0;overflow-wrap:anywhere}
+.planfit-guide-button .thumb{width:clamp(48px,16vw,76px);height:auto;max-height:68px;flex-shrink:0}
+.hd-player[hidden],.hamset-still[hidden]{display:none}
 .hd-alternatives summary {color:var(--accent);padding:12px 0;cursor:pointer}

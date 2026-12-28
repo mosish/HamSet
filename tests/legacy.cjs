@@ -61,9 +61,13 @@ async function run(){
       s.plans[key(0)]={...plan,off:false,ids:[225],before:[],after:[],sets:2,reps:8,rest:120};
       save(); render(); beginNow();
     });
+    assert(await p.locator('main .hamset-still').isVisible());
+    assert.equal(await p.locator('main canvas').count(),0);
     await p.fill('#reps','9');
     await p.fill('#kg','17.5');
     await p.evaluate(()=>advance(true));
+    assert(await p.locator('main .hamset-still').isVisible());
+    assert.equal(await p.locator('main canvas').count(),0);
     const state=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('hamset1')));
     const first=await state();
     assert.equal(first.run.i,1);

@@ -443,7 +443,7 @@ function exerciseAction(id) {
 function row(id, sub, f, act = "") {
   const item = planfitById.get(id);
   const title = item ? item.title : db[id].title;
-  const preview = item ? "" : `<img class="thumb" src="${db[id].thumbnail}" alt="">`;
+  const preview=stillImage(id,true);
   return `<div class="between exercise"><button class="plain" onclick="${f}">${preview}<span><bdi>${esc(title)}</bdi><small>${sub}</small></span></button>${act}</div>`;
 }
 function sessionList(p) {
@@ -485,6 +485,27 @@ function hdId(id) {
   if (typeof native==="number") return db[native].hd ?? planfitById.get("planfit:"+nativePlanfit[native])?.hd;
   return planfitById.get(id)?.hd;
 }
+const showModels=/*MODELS*/false;
+function stillImage(id,small=false){
+  const key=sameExerciseId(id);
+  const src=offlineHD[hdId(key)]?.poster ?? db[key]?.thumbnail;
+  if(!src)return "";
+  const title=planfitById.get(id)?.title ?? db[key]?.title;
+  return `<img class="${small?'thumb':'hamset-still'}" ${small?'loading="lazy"':''} src="${src}" alt="${small?'':esc(title)}">`;
+}
+function showClip(button){
+  const section=button.closest('.hamset-media');
+  const box=section.querySelector('.hd-player');
+  const video=box.querySelector('video');
+  const playing=box.hidden;
+  section.querySelector('.hamset-still').hidden=playing;
+  box.hidden=!playing;
+  button.textContent=playing?"نمایش تصویر":"پخش انیمیشن هم‌ست HD";
+  button.setAttribute('aria-expanded',String(playing));
+  if(!playing){video.pause();return}
+  if(!video.hasAttribute('src'))video.src=video.dataset.src;
+  video.play().catch(()=>{});
+}
 function hdPanel(id, hidden=false) {
   const asset=hdId(id);
   if(!asset) return "";
@@ -517,6 +538,12 @@ async function retryHD(video){
   }catch{if(video.isConnected)unavailable()}
 }
 function exerciseMedia(id) {
+  if(!showModels){
+    const poster=stillImage(id);
+    if(!hdId(id))return poster;
+    return `<section class="hamset-media">${poster}${hdPanel(id,true)}
+      <button type="button" class="wide" aria-expanded="false" onclick="showClip(this)">پخش انیمیشن هم‌ست HD</button></section>`;
+  }
   id=sameExerciseId(id);
   if(typeof id!=="number"){
     const asset=hdId(id);
@@ -948,7 +975,7 @@ function showPlanfitResults(index = 0) {
     const included = !selected?.off && selected?.ids.some(id => sameExerciseId(id) === item.id);
     return `<div class="planfit-result">
       <button type="button" class="plain planfit-guide-button" onclick="info(this.dataset.id.startsWith('planfit:') ? this.dataset.id : Number(this.dataset.id))" data-id="${esc(item.id)}">
-        <span><strong dir="auto">${esc(item.title)}</strong><small>${planfitParts[item.part] || "کشش و آماده‌سازی"} · ${planfitGear[item.equipment] || (item.equipment === "cable" ? "سیم‌کش" : item.equipment === "medicine_ball" ? "مدیسن‌بال" : "نامشخص")}${item.video ? " · انیمیشن" : ""}</small></span>
+        ${stillImage(item.id,true)}<span><strong dir="auto">${esc(item.title)}</strong><small>${planfitParts[item.part] || "کشش و آماده‌سازی"} · ${planfitGear[item.equipment] || (item.equipment === "cable" ? "سیم‌کش" : item.equipment === "medicine_ball" ? "مدیسن‌بال" : "نامشخص")}${item.video ? " · انیمیشن" : ""}</small></span>
       </button>
       <div class="stack">
         <button type="button" class="plain" onclick="addCatalogExercise(this.dataset.id,this)" data-id="${esc(item.id)}" ${included ? "disabled" : ""}>${included ? "در جلسه" : planfitPicker?.index != null ? "جایگزین کن" : "افزودن"}</button>
@@ -1075,7 +1102,7 @@ function player() {
     title = external ? external.title : db[x.id].title,
     rest = r.resting,
     paused = !r.since;
-  main.innerHTML = `<section class="player center"><div class="between">${btn("", "leave()", "plain", "x")}<b>${n(r.i + 1)} از ${n(r.q.length)}</b><b id="elapsed" class="clock"></b></div><progress style="width:100%" value="${r.i}" max="${r.q.length}"></progress>${external ? (rest ? "" : exerciseMedia(x.id)) : rest ? trainer(x.id) : exerciseMedia(x.id)}<section class="panel console stack"><div><span class="tag">${rest ? "استراحت" : x.t + (x.j ? " · ست " + n(x.j) + " از " + n(r.sets) : "")}</span><h1>${rest ? "بعدی · " : ""}${esc(title)}</h1>${external ? "" : `<p class="cue">${patterns[x.id].cue}</p>`}</div>
+  main.innerHTML = `<section class="player center"><div class="between">${btn("", "leave()", "plain", "x")}<b>${n(r.i + 1)} از ${n(r.q.length)}</b><b id="elapsed" class="clock"></b></div><progress style="width:100%" value="${r.i}" max="${r.q.length}"></progress>${rest ? stillImage(x.id) : exerciseMedia(x.id)}<section class="panel console stack"><div><span class="tag">${rest ? "استراحت" : x.t + (x.j ? " · ست " + n(x.j) + " از " + n(r.sets) : "")}</span><h1>${rest ? "بعدی · " : ""}${esc(title)}</h1>${external ? "" : `<p class="cue">${patterns[x.id].cue}</p>`}</div>
  ${rest || x.time ? '<div class="timer" id="counter"></div>' : '<div class="fields">' + field("reps", "تکرار واقعی", x.reps, "number", 1) + field("kg", "وزنه (کیلوگرم)", x.kg) + "</div>"}
  ${rest ? '<div class="row" style="justify-content:center">' + btn("۱۵+ ثانیه", "adjust(15)") + btn("۱۵− ثانیه", "adjust(-15)") + "</div>" : ""}
  <div class="row">${btn(paused ? "ادامه" : "توقف", "pause()", "", paused ? "play" : "pause")}${btn("راهنما", exerciseAction(x.id).replace(/\)$/, ",true)"), "plain", "circle-help")}${!rest ? btn("رد کردن", "advance(false)", "plain", "skip-forward") : ""}</div>
