@@ -29,7 +29,7 @@ async function run(ios=false){
   const raw=JSON.stringify({p:p0,plans:{[date]:{...p0,before:[25],after:[676],targets:[0],ids:[225,0,230],sets:3,reps:10}},history:[
     {date:'2026-12-26',sec:2280,done:true,total:12,log:Array.from({length:12},()=>step)}
   ]})
-  await p.locator('input[type=file]').setInputFiles({name:'sample.json',mimeType:'application/json',buffer:Buffer.from(raw)})
+  await p.getByLabel(/فایل پشتیبان تا/).setInputFiles({name:'sample.json',mimeType:'application/json',buffer:Buffer.from(raw)})
   await click('تأیید انتقال')
   await p.getByText('سلام، آرمان').waitFor()
   await shot('dashboard')

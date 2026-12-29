@@ -1,3 +1,4 @@
+import {indexed,verifyIndex,same,type Index} from './backup.ts'
 import type {Work} from './migration'
 import type {Field} from './questionnaire'
 import type {Groups,Preferences} from './planner'
@@ -31,41 +32,96 @@ export function preparePlan(groups:Groups,a:Answers){
 }
 
 // Only the current device's preview profile. Never open the Phase 0 store.
-export type RecordV1={version:1,answers:Answers,work?:Work,cloud?:boolean,base?:string,revision?:string}
-export async function profileStore(owner:string,action:'ack'|'restore'|'read'|'delete'|'save',expected?:RecordV1,next?:RecordV1){
-  const db=await new Promise<IDBDatabase>((resolve,reject)=>{
+export type RecordV1={version:1,index?:Index,answers:Answers,work?:Work,cloud?:boolean,base?:string,revision?:string}
+async function openProfiles(){
+  return new Promise<IDBDatabase>((resolve,reject)=>{
     const req=indexedDB.open('hamset-preview-profile',1)
     req.onupgradeneeded=()=>req.result.createObjectStore('profiles')
     req.onerror=()=>reject(req.error)
     req.onsuccess=()=>resolve(req.result)
   })
+}
+const ownerKey=(owner:string)=>owner==='local'?'local':'user:'+owner
+const archives=(key:string)=>IDBKeyRange.bound([key,0],[key,Infinity,[]])
+export type Archive={at:number,id:string,record:RecordV1,index?:Index}
+export async function listArchives(owner:string){
+  const db=await openProfiles()
+  try{
+    return await new Promise<Archive[]>((resolve,reject)=>{
+      const req=db.transaction('profiles').objectStore('profiles').getAll(archives(ownerKey(owner)))
+      req.onerror=()=>reject(req.error)
+      req.onsuccess=()=>resolve(req.result.reverse())
+    })
+  }finally{db.close()}
+}
+
+export async function profileStore(owner:string,action:'ack'|'restore'|'read'|'delete'|'save'|'migrate'|'recover'|'checkpoint',expected?:RecordV1,next?:RecordV1){
+  const db=await openProfiles()
   try{
     return await new Promise<RecordV1|undefined>((resolve,reject)=>{
       const tx=db.transaction('profiles',action==='read'?'readonly':'readwrite')
-      const store=tx.objectStore('profiles')
-      const key=owner==='local'?'local':'user:'+owner
+      const store=tx.objectStore('profiles'),key=ownerKey(owner)
       const read=store.get(key)
       let result:RecordV1|undefined
       tx.oncomplete=()=>resolve(result)
-      tx.onabort=()=>reject(tx.error)
+      tx.onabort=()=>reject(tx.error??Error('Profile changed'))
+      function verify(k:IDBValidKey,value:unknown){
+        const req=store.get(k)
+        req.onsuccess=()=>{if(!same(req.result,value))tx.abort()}
+      }
+      function archive(record:RecordV1,index?:Index){
+        const at=Date.now(),id=crypto.randomUUID(),k=[key,at,id],value={at,id,record,index}
+        store.add(value,k)
+        verify(k,value)
+      }
       read.onsuccess=()=>{
-        result=read.result
-        if(action==='read')return
-        if(action==='ack'){
-          if(result&&expected?.revision&&result.base===expected.base){
-            result={...result,base:expected.revision}
-            store.put(result,key)
+        try{
+          result=read.result
+          if(action==='read')return
+          if(action==='ack'){
+            if(result&&expected?.revision&&result.base===expected.base&&result.cloud){
+              result={...result,base:expected.revision}
+              store.put(result,key)
+            }
+            return
           }
-          return
-        }
-        if(JSON.stringify(result)!==JSON.stringify(expected)&&(!result?.revision||result.revision!==expected?.revision)){tx.abort();return}
-        if(action==='delete'){store.delete(key);result=undefined;return}
-        if(!next){tx.abort();return}
-        result=action==='restore'?next:{...next,base:result?.base,revision:crypto.randomUUID()}
-        store.put(result,key).onsuccess=()=>{
-          const verify=store.get(key)
-          verify.onsuccess=()=>{if(JSON.stringify(verify.result)!==JSON.stringify(result))tx.abort()}
-        }
+          if(!same(result,expected)){
+            // Only a concurrent cloud acknowledgment may differ for a normal save.
+            if(action!=='save'||!result?.revision||!expected||!same({...result,base:undefined},{...expected,base:undefined})){
+              tx.abort();return
+            }
+          }
+          if(action==='delete'){
+            store.delete(archives(key));store.delete(key);result=undefined;return
+          }
+          if(action==='checkpoint'){
+            if(!result)throw Error()
+            archive(result);return
+          }
+          if(action==='migrate'){
+            if(!result)throw Error()
+            if(result.index){verifyIndex(result);return}
+            const original=result
+            result=indexed(original)
+            archive(original,result.index)
+          }else{
+            if(!next)throw Error()
+            if(result&&(action==='restore'||action==='recover'))archive(result)
+            if(action==='restore'){
+              // Snapshot transport has no local IDs. Reuse matching historical identities.
+              const prior=result?.index
+              result=indexed(next,prior?{...result!,index:{...prior,active:null}}:undefined)
+            }else{
+              const value={...next,base:action==='recover'?undefined:result?.base,revision:crypto.randomUUID()}
+              if(action==='recover'){
+                verifyIndex(value)
+                result={...value,cloud:false}
+              }else result=indexed(value,result)
+            }
+          }
+          store.put(result,key)
+          verify(key,result)
+        }catch{try{tx.abort()}catch{/* Already aborted. */}}
       }
     })
   }finally{db.close()}

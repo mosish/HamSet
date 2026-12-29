@@ -1,3 +1,5 @@
+import {Backups} from './Backups'
+import {verifyIndex} from './backup'
 import {sync,removeSnapshot} from './sync'
 import {Builder} from './Builder'
 import {updatePlan} from './planEditor'
@@ -50,6 +52,7 @@ export function Profile({rows,select,playing,setPlaying,owner,setSetup,tab,go:na
   const [reviewing,review]=useState(false)
   const [busy,setBusy]=useState(true)
   const [error,warn]=useState('')
+  const [rescue,keep]=useState<RecordV1>()
   const [blocked,block]=useState(false)
   const [remove,confirmRemove]=useState(false)
   useEffect(()=>{
@@ -77,9 +80,12 @@ export function Profile({rows,select,playing,setPlaying,owner,setSetup,tab,go:na
         return
       }
       const record=value
+      keep(record)
       if(record?.version!==1||!record.answers||!valid(pages.flatMap(p=>p[1]),record.answers))throw Error()
       if(record.work!==undefined)validateWork(record.work,ids)
-      allow(!!record.cloud);setRecord(record);setSetup(false)
+      if(record.index)verifyIndex(record)
+      const ready=record.index?record:await profileStore(owner,'migrate',record)
+      keep(undefined);allow(!!record.cloud);setRecord(ready);setSetup(false)
     }).catch(()=>{block(true);warn('خواندن پروفایل ممکن نیست. برای حفظ اطلاعات، ذخیره غیرفعال شد.')}).finally(()=>setBusy(false))
   return ()=>{active=false}
   },[pages,ids,owner,setSetup])
@@ -160,9 +166,15 @@ export function Profile({rows,select,playing,setPlaying,owner,setSetup,tab,go:na
     const timed=(id:Plan['ids'][number])=>id===551||['cardio','sports'].includes(lookup(rows,id)?.part??'')
     void commit(begin(work,p,timed,Date.now()))
   }
+  const backups=<Backups owner={owner} ids={ids} record={record} disabled={writing||busy} check={check} done={value=>{
+    allow(false);choose(undefined);report('');setRecord(value);setDraft({});confirmRemove(false)
+    move(-1);navigate('home')
+  }}/>
   if(playing&&work.run)return <Workout rows={rows} work={work} run={work.run} commit={commit} close={()=>showPlayer(false)} busy={writing} error={error}/>
   const alert=error&&<p role="alert" ref={el=>el?.scrollIntoView({block:"center"})}>{error}</p>
-  if(blocked)return alert
+  if(blocked)return <section className="intake">{alert}
+    {rescue&&<button onClick={()=>downloadBackup(JSON.stringify(rescue))}>دریافت داده خام برای بررسی و بازیابی</button>}
+  </section>
   if(step>=0&&!busy){
     const page=pages[step]
     const primary=[
@@ -188,6 +200,7 @@ export function Profile({rows,select,playing,setPlaying,owner,setSetup,tab,go:na
       if(!valid(page[1],next)){warn('پاسخ‌های الزامی و روزهای تمرین را بررسی کنید.');return}
       setDraft(next);move(reviewing?pages.length:step+1)
     }}>
+      {step===0&&!saved&&owner!=='local'&&backups}
       <div className="eyebrow">مرحله {fa(step+1)} از {fa(pages.length+1)}</div>
       <progress aria-label="پیشرفت پرسش‌نامه" value={step+1} max={pages.length+1}/>
       <h2 tabIndex={-1}>{page?.[0]??'مرور و ذخیره'}</h2>
@@ -263,10 +276,11 @@ export function Profile({rows,select,playing,setPlaying,owner,setSetup,tab,go:na
       {enabled&&(conflict?<>{(['device','cloud'] as const).map(c=>c==='cloud'&&!conflict.remote?null:<button key={c} disabled={writing} onClick={()=>{if(confirm('نسخه دیگر جایگزین می‌شود. ادامه می‌دهی؟'))void transfer(c)}}>{c==='cloud'?'دریافت نسخه حساب':'نگه‌داشتن نسخه دستگاه'}</button>)}</>:<button onClick={()=>tick(n=>n+1)}>همگام‌سازی اکنون</button>)}
     </div>}
     {!saved&&<ImportBackup fields={pages.flatMap(p=>p[1])} ids={ids} save={data=>persist(false,data)}/>}
+    {backups}
     {record?.work?.source&&<button onClick={()=>downloadBackup(record.work!.source!)}>دریافت فایل اصلی انتقال</button>}
     {saved&&(plan?<><p>{fa(plan.prefs.days.length)} روز در هفته · هر جلسه {fa(plan.prefs.min)} دقیقه</p>
       <button onClick={()=>navigate('week')}>مشاهده تقویم تمرین</button>
       <small>پیش‌نویس بر اساس زمان، سطح، هدف، تجهیزات و ترجیحات انتخابی است. متن آزاد و اطلاعات پزشکی تحلیل نمی‌شوند.</small></>:<p>پیشنهاد خودکار تا بررسی پروفایل متوقف است.</p>)}
-    {saved&&!writing&&<div className="controls">{remove?<><small>اطلاعات این مرورگر حذف می‌شوند. اگر نسخه ابری داری، پس از ورود دوباره بازیابی می‌شود.</small><button onClick={()=>persist(true)}>تأیید حذف پروفایل</button><button onClick={()=>confirmRemove(false)}>لغو</button></>:<button onClick={()=>confirmRemove(true)}>حذف پروفایل محلی</button>}</div>}
+    {saved&&!writing&&<div className="controls">{remove?<><small>پروفایل، سوابق و همه نسخه‌های پشتیبان این پروفایل در مرورگر حذف می‌شوند. ابتدا فایل پشتیبان بگیر. اگر نسخه ابری داری، پس از ورود دوباره بازیابی می‌شود.</small><button onClick={()=>persist(true)}>تأیید حذف پروفایل</button><button onClick={()=>confirmRemove(false)}>لغو</button></>:<button onClick={()=>confirmRemove(true)}>حذف پروفایل محلی</button>}</div>}
   </section>
 }
