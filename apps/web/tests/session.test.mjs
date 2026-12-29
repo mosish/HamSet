@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {begin,transition,remaining} from '../src/session.ts'
+import {begin,transition,remaining,playerClock,checkpointTime,seconds} from '../src/session.ts'
 import {empty} from '../src/migration.ts'
 const start=()=>begin(empty(),{before:[],after:[],sets:2,reps:8,ids:[0],rest:60},()=>false,1000)
 test('pause freezes countdown, rest resumes, finish logs once',()=>{
@@ -36,4 +36,16 @@ test('timed segments record actual seconds and wait for confirmation',()=>{
  assert.equal(next.run.log[0].actual,30)
  assert.equal(next.run.resting,false)
  assert.equal(transition(next,'complete',55000).run.log[1].actual,5)
+})
+test('wall clock jumps cannot skip rest or inflate elapsed time in an open player',()=>{
+ const first=transition(start(),'complete',5000,{kg:5,reps:9})
+ const clock=playerClock(first.run,5000,100)
+ for(const wall of [3000,86405000]){
+   const w=checkpointTime(first,clock.time(10100),wall)
+   assert.equal(seconds(w.run,wall),14)
+   assert.equal(remaining(w.run,wall),50)
+   assert.equal(playerClock(w.run,wall-1,0).review,true)
+   assert.equal(playerClock(w.run,wall+86400000,0).review,true)
+   assert.equal(playerClock(w.run,wall+20000,0).review,false)
+ }
 })

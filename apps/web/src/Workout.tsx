@@ -1,8 +1,8 @@
-import {useEffect,useState} from 'react'
+import {useEffect,useMemo,useRef,useState} from 'react'
 import type {Exercise,ExerciseKey} from './catalog'
 import type {Work,Run} from './migration'
 import {Media} from './Media'
-import {remaining,seconds,transition,type Action} from './session'
+import {remaining,seconds,transition,playerClock,checkpointTime,type Action} from './session'
 
 const fa=(n:number)=>n.toLocaleString('fa-IR')
 const clock=(n:number)=>[Math.floor(n/60),n%60].map(x=>x.toLocaleString('fa-IR',{minimumIntegerDigits:2,useGrouping:false})).join(':')
@@ -10,22 +10,42 @@ export const lookup=(rows:Exercise[],id:ExerciseKey)=>rows.find(x=>x.id===id||x.
 export function Workout({work,run,rows,commit,close,busy,error}:{
   work:Work,run:Run,rows:Exercise[],commit:(w:Work,exit?:boolean)=>void,close:()=>void,busy:boolean,error:string
 }){
-  const [now,tick]=useState(Date.now)
+  const clockSource=useMemo(()=>playerClock(run,Date.now(),performance.now()),[run.since,run.elapsed])
+  const [,tick]=useState(0)
+  const now=clockSource.time(performance.now())
+  const lastTap=useRef(-Infinity)
   const [confirm,ask]=useState(false)
   const x=run.q[run.i]!,item=lookup(rows,x.id)!
   const left=remaining(run,now),paused=!run.since
   function act(action:Action,exit=false,values?:{kg:number,reps:number}){
-    commit(transition(work,action,Date.now(),values),exit)
+    if(busy||clockSource.review)return
+    const tap=performance.now()
+    if(action==='complete'||action==='skip'){
+      if(tap-lastTap.current<350)return
+      lastTap.current=tap
+    }else lastTap.current=-Infinity
+    const measured=clockSource.time(tap),wall=Date.now()
+    const changed=transition(work,action,measured,values)
+    commit(checkpointTime(changed,measured,wall),exit)
   }
   useEffect(()=>{
-    tick(Date.now())
-    if(!run.since)return
-    const id=setInterval(()=>tick(Date.now()),500)
-    return ()=>clearInterval(id)
-  },[run])
+    if(!run.since||clockSource.review)return
+    const update=()=>tick(n=>n+1)
+    const id=setInterval(update,500)
+    document.addEventListener('visibilitychange',update)
+    return ()=>{clearInterval(id);document.removeEventListener('visibilitychange',update)}
+  },[clockSource])
   useEffect(()=>{
-    if(run.resting&&!paused&&!left&&!busy&&!error&&!confirm)act('endRest')
+    if(!clockSource.review&&run.resting&&!paused&&!left&&!busy&&!error&&!confirm)act('endRest')
   },[run,left,busy,error,confirm])
+  if(clockSource.review)return <section className="intake workout">
+    <h2>بررسی زمان جلسه</h2>
+    <p>ساعت دستگاه تغییر کرده یا بیش از ۶ ساعت از آخرین ثبت گذشته است. ست‌ها و مرحله تمرین محفوظ‌اند.</p>
+    {error&&<p role="alert">{error}</p>}
+    <button disabled={busy} onClick={()=>commit({...work,run:{...run,since:0}})}>مکث در زمان آخرین ثبت</button>
+    {now>=run.since&&<button disabled={busy} onClick={()=>commit(checkpointTime(work,now,Date.now()))}>احتساب زمان گذشته و ادامه</button>}
+    <button disabled={busy} onClick={close}>بازگشت بدون تغییر</button>
+  </section>
   const inputs=!run.resting&&!x.time&&x.j!==undefined
   return <section className="intake workout">
     <header><span>{fa(run.i+1)} از {fa(run.q.length)}</span><time dir="ltr">{clock(seconds(run,now))}</time></header>
@@ -66,11 +86,12 @@ export function Workout({work,run,rows,commit,close,busy,error}:{
     </fieldset>
   </section>
 }
-export function History({work,rows}:{work:Work,rows:Exercise[]}){
+export function History({work,rows,remove}:{work:Work,rows:Exercise[],remove?:(position:number)=>void}){
   return <details><summary>سوابق تمرین · {fa(work.history.length)}</summary>
     {work.history.map((h,i)=><details key={i}><summary>{h.date} · {h.done?'کامل':'ناتمام'} · {fa(h.log.length)} از {fa(h.total)}</summary>
       <time dir="ltr">{clock(h.sec)}</time>
       {h.log.map((x,j)=><p key={j}>{lookup(rows,x.id)?.title??String(x.id)} · {x.time?fa(typeof x.actual==='number'?x.actual:x.time)+' ثانیه':fa(x.reps!)+' تکرار · '+fa(x.kg!)+' کیلوگرم'}</p>)}
+      {remove&&<button type="button" className="text-btn" onClick={()=>remove(i)}>حذف این جلسه</button>}
     </details>)}
   </details>
 }

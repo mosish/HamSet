@@ -1,6 +1,6 @@
 import {client} from './auth'
 import {profileStore,type RecordV1} from './profileStore'
-import {anchor,equal,operation,reconcile,unpack,wire,type Choice,type Wire} from './reconcile'
+import {batchChanges,anchor,equal,operation,reconcile,unpack,wire,type Choice,type Wire} from './reconcile'
 
 type Outcome={value?:RecordV1,conflict?:boolean,remote?:string,reasons?:string[]}
 export async function sync(owner:string,local:RecordV1|undefined,check:(v:RecordV1)=>void,
@@ -35,7 +35,7 @@ export async function sync(owner:string,local:RecordV1|undefined,check:(v:Record
     }
     next=merged
   }
-  const identical=other&&equal(next.answers,other.answers)&&equal(next.work,other.work)
+  const identical=other&&equal(next.answers,other.answers)&&equal(next.work,other.work)&&equal(next.index?.history,other.index?.history)&&equal(next.index?.removed??[],other.index?.removed??[])
   const received=other&&(identical||remote===local.revision||clean&&next===local&&remote===local.base)
   let revision=remote
   if(received)next=other!
@@ -43,12 +43,20 @@ export async function sync(owner:string,local:RecordV1|undefined,check:(v:Record
     revision=next===local&&remote!==local.revision?local.revision:crypto.randomUUID()
     const pending=local.outbox?.length?local.outbox:[operation(local)]
     const previous=(data?.work as Wire|undefined)?.syncMeta?.operations??[]
-    const operations=[...new Map([...previous,...pending].map(op=>[op.id,op])).values()].slice(-512)
-    const row={user_id:owner,version:1,revision,answers:next.answers,work:wire(next,operations)}
+    const removed=new Set(next.index?.removed?.map(t=>t.id))
+    const operations=[...new Map([...previous,...pending].map(op=>[op.id,op])).values()]
+      .filter(op=>!op.session||!removed.has(op.session)).slice(-512)
+    const changes=other&&!legacy&&next===local?batchChanges(local,other):undefined
     const latest=await profileStore(owner,'read')
     if(latest?.revision!==local.revision||!latest.cloud)throw Error('Device changed')
-    const result=await (data?table().update(row).eq('user_id',owner).eq('revision',remote!):table().insert(row)).select('revision').single()
-    if(result.error||result.data?.revision!==revision)throw Error('Retry changed revision')
+    if(changes){
+      const result=await client.rpc('hamset_apply_batch',{p_owner:owner,p_base:remote,p_operations:pending,p_changes:changes})
+      if(result.error||result.data!==revision)throw Error('Batch needs retry')
+    }else{
+      const row={user_id:owner,version:1,revision,answers:next.answers,work:wire(next,operations)}
+      const result=await (data?table().update(row).eq('user_id',owner).eq('revision',remote!):table().insert(row)).select('revision').single()
+      if(result.error||result.data?.revision!==revision)throw Error('Retry changed revision')
+    }
   }
   const updated={...next,revision,base:revision,cloud:true,syncConsent:2 as const,outbox:[],anchor:anchor(next)}
   const changed=!equal(next.work,local.work)||!equal(next.answers,local.answers)

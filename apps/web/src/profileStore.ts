@@ -56,7 +56,7 @@ export async function listArchives(owner:string){
   }finally{db.close()}
 }
 
-export async function profileStore(owner:string,action:'merge'|'remoteCopy'|'restore'|'read'|'delete'|'save'|'migrate'|'recover'|'checkpoint',expected?:RecordV1,next?:RecordV1){
+export async function profileStore(owner:string,action:'removeSession'|'merge'|'remoteCopy'|'restore'|'read'|'delete'|'save'|'migrate'|'recover'|'checkpoint',expected?:RecordV1,next?:RecordV1){
   const db=await openProfiles()
   try{
     return await new Promise<RecordV1|undefined>((resolve,reject)=>{
@@ -104,7 +104,7 @@ export async function profileStore(owner:string,action:'merge'|'remoteCopy'|'res
             archive(original,result.index)
           }else{
             if(!next)throw Error()
-            if(result&&(action==='restore'||action==='recover'))archive(result)
+            if(result&&(action==='restore'||action==='recover'||action==='removeSession'))archive(result)
             if(action==='restore'||action==='merge'){
               verifyIndex(next)
               result=next
@@ -115,7 +115,10 @@ export async function profileStore(owner:string,action:'merge'|'remoteCopy'|'res
                 result={...value,cloud:false}
               }else{
                 const previous=result
-                result=indexed(value,previous)
+                if(action==='removeSession'){
+                  verifyIndex(value)
+                  result=value
+                }else result=indexed(value,previous)
                 result.anchor=previous?.anchor
                 result.outbox=result.cloud?[...(previous?.outbox??[]),operation(result,previous)]:[]
               }

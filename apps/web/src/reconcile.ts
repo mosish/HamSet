@@ -93,13 +93,21 @@ export function reconcile(local:RecordV1,remote:RecordV1,choice?:Choice){
     templates:Object.values(fields(templates(a),templates(b),base&&templates(base),'برنامه ذخیره‌شده')),
     history:[],rest:pick(a.rest,b.rest,base?.rest,'استراحت')}
   const answers=fields(a.answers,b.answers,base?.answers,'پاسخ‌های پروفایل')
+  const removed=new Map<string,{id:string,version:number}>()
+  for(const marker of [...(local.index?.removed??[]),...(remote.index?.removed??[])]){
+    if((removed.get(marker.id)?.version??0)<marker.version)removed.set(marker.id,marker)
+  }
   const rows=new Map<string,{entry:Result,index:Identity}>()
   for(const v of [local,remote]){
     v.work?.history.forEach((entry,i)=>{
       const index=v.index!.history[i]!
+      if((removed.get(index.id)?.version??0)>=index.version)return
       const prev=rows.get(index.id)
       if(!prev){rows.set(index.id,{entry,index});return}
-      if(equal(prev.entry,entry))return
+      if(equal(prev.entry,entry)){
+        if(index.version>prev.index.version)rows.set(index.id,{entry,index})
+        return
+      }
       const prefix=(x:Result,y:Result)=>x.log.length<y.log.length&&equal(x.log,y.log.slice(0,x.log.length))
       if(prefix(prev.entry,entry))rows.set(index.id,{entry,index})
       else if(!prefix(entry,prev.entry)){
@@ -108,6 +116,7 @@ export function reconcile(local:RecordV1,remote:RecordV1,choice?:Choice){
       }
     })
   }
+  for(const id of rows.keys())removed.delete(id)
   // Use remote order for shared entries so peers converge even on equal dates.
   const order=new Map(remote.index!.history.map((s,i)=>[s.id,i]))
   const ordered=[...rows.values()].sort((x,y)=>y.entry.date.localeCompare(x.entry.date)||
@@ -116,6 +125,7 @@ export function reconcile(local:RecordV1,remote:RecordV1,choice?:Choice){
   type Live={run:Run,index:Identity}|null
   function live(v?:Anchor):Live{
     if(!v?.active||!v.run)return null
+    if(removed.has(v.active.id))return null
     const done=rows.get(v.active.id)
     if(!done)return {run:v.run,index:v.active}
     if(!equal(v.run.log,done.entry.log.slice(0,v.run.log.length)))conflicts.add('جلسه پایان‌یافته و ثبت‌های متفاوت')
@@ -147,10 +157,37 @@ export function reconcile(local:RecordV1,remote:RecordV1,choice?:Choice){
   const merged=indexed({version:1,cloud:true,answers,work})
   merged.index.history=ordered.map(x=>x.index)
   merged.index.active=active?.index??null
+  if(removed.size)merged.index.removed=[...removed.values()]
   for(const date of Object.keys(work.plans)){
     const v=equal(work.plans[date],a.plans[date])?local:remote
     merged.index.templates[date]=v.index!.templates[date]!
   }
   verifyIndex(merged)
   return {merged,conflicts:[...conflicts]}
+}
+
+// Compact consecutive edits to the same resource. Receipts stay in device order.
+// Bootstrap, legacy upgrades and divergent branches require full reconciliation.
+export function batchChanges(local:RecordV1,remote:RecordV1){
+  const a=local.work,b=remote.work,idx=local.index,prior=remote.index,ops=local.outbox
+  if(!a||!b||!idx||!prior||!ops?.length||ops.length>512||!local.base||
+    local.base!==remote.revision||ops.at(-1)?.id!==local.revision||
+    ops.some((op,i)=>op.parent!==(i?ops[i-1]!.id:local.base))||
+    new Set(ops.map(o=>o.id)).size!==ops.length)return
+  const n=a.history.length-b.history.length
+  if(!equal(idx.removed,prior.removed)||n<0||n>ops.length||!equal(a.history.slice(n),b.history)||!equal(idx.history.slice(n),prior.history))return
+  const {plans,templates,run,history,source,...other}=a
+  const {plans:bp,templates:bt,run:br,history:bh,source:bs,...before}=b
+  if(!equal(other,before))return
+  const changes:Record<string,unknown>={}
+  if(!equal(local.answers,remote.answers))changes.answers=local.answers
+  if(!equal(plans,bp)||!equal(idx.templates,prior.templates)){
+    changes.plans=plans;changes.planIds=idx.templates
+  }
+  if(!equal(templates,bt))changes.templates=templates??[]
+  if(!equal(run,br)||!equal(idx.active,prior.active)){
+    changes.run=run??null;changes.active=idx.active
+  }
+  if(n){changes.sessions=history.slice(0,n);changes.identities=idx.history.slice(0,n)}
+  return changes
 }

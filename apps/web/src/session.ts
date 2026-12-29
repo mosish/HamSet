@@ -57,3 +57,17 @@ export function transition(w:Work,action:Action,now:number,values?:{kg:number,re
   r.until=sec+(r.resting?r.rest:Number(next.time))
   return {...w,run:r}
 }
+
+// Within an open player, wall-clock adjustments must not change the measured duration.
+export function playerClock(run:Run,wall:number,monotonic:number){
+  const gap=run.since?wall-run.since:0
+  return {
+    review:gap<0||gap>6*3600000,
+    time:(tick:number)=>wall+Math.max(0,Math.floor(tick-monotonic))
+  }
+}
+export function checkpointTime(w:Work,measured:number,wall:number):Work{
+  const r=w.run
+  if(!r?.since)return w
+  return {...w,run:{...r,elapsed:r.elapsed+Math.max(0,measured-r.since),since:wall}}
+}

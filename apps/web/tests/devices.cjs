@@ -14,6 +14,20 @@ async function test(engine){
       await p.route('**/*',async route=>{
         const request=route.request(),u=new URL(request.url())
         if(u.hostname==='localhost')return route.fulfill({contentType:'text/html',body:'<body></body>'})
+        if(u.pathname.endsWith('/rpc/hamset_apply_batch')){
+          const {p_owner,p_base,p_operations:ops,p_changes:patch}=request.postDataJSON()
+          assert.equal(p_owner,'alice')
+          if(row.revision!==p_base)return route.fulfill({status:409,json:{message:'stale'}})
+          assert(!patch.history)
+          const {work}=row,meta=work.syncMeta
+          if(patch.answers)row.answers=patch.answers
+          if('run' in patch){work.run=patch.run;meta.index.active=patch.active}
+          if(patch.sessions){work.history.unshift(...patch.sessions);meta.index.history.unshift(...patch.identities)}
+          meta.operations.push(...ops)
+          row.revision=ops.at(-1).id
+          writes++
+          return route.fulfill({json:row.revision})
+        }
         if(!u.pathname.endsWith('hamset_profiles'))return route.abort()
         if(request.method()==='GET')return route.fulfill({json:row?[row]:[]})
         if(request.method()==='PATCH'?u.searchParams.get('revision')!=='eq.'+row.revision:!!row)

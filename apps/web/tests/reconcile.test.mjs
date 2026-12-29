@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {indexed} from '../src/backup.ts'
+import {indexed,removeSession,combine} from '../src/backup.ts'
 import {anchor,reconcile,unpack,wire} from '../src/reconcile.ts'
 import {begin,transition} from '../src/session.ts'
 
@@ -47,4 +47,17 @@ test('independent dated edits merge and the source never leaves the device',()=>
   assert.equal(conflicts.length,0)
   assert.equal(Object.keys(merged.work.plans).length,2)
   assert.equal(wire(merged,[]).source,undefined)
+})
+test('deletion targets one session, survives stale replay and explicit restore advances the version',()=>{
+  const entry={date:'2026-01-03',sec:30,done:true,total:1,log:[{id:0,j:1,kg:5,reps:9,time:0}]}
+  const v=indexed({...profile(),work:{plans:{},history:[entry,entry]}})
+  const id=v.index.history[0].id
+  const erased=removeSession(v,id)
+  const synced=reconcile(v,erased).merged
+  assert.equal(synced.work.history.length,1)
+  assert.equal(synced.index.history[0].id,v.index.history[1].id)
+  const restored=combine(synced,v,5000)
+  assert.equal(restored.index.history[0].version,3)
+  assert.equal(reconcile(restored,erased).merged.work.history.length,2)
+  assert.throws(()=>removeSession(erased,id))
 })

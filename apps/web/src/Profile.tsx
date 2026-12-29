@@ -1,5 +1,5 @@
 import {Backups} from './Backups'
-import {verifyIndex} from './backup'
+import {removeSession,verifyIndex} from './backup'
 import {sync,removeSnapshot} from './sync'
 import {Builder} from './Builder'
 import {Downloads} from './Downloads'
@@ -160,6 +160,18 @@ export function Profile({rows,select,playing,setPlaying,owner,setSetup,tab,go:na
     }catch{warn('ثبت نشد. فضای ذخیره‌سازی را بررسی کنید. اگر در تب دیگری تغییری داده‌اید، صفحه را تازه کنید.')}
     finally{lock(false)}
   }
+  async function eraseSession(position:number){
+    const id=record?.index?.history[position]?.id
+    if(!record||!id||writing)return
+    if(!confirm('این جلسه از سوابق حذف شود؟ پیش از حذف، نسخه پشتیبان روی دستگاه ذخیره می‌شود. در صورت فعال بودن همگام‌سازی، حذف به حساب هم منتقل می‌شود.'))return
+    lock(true);warn('')
+    try{
+      const next=removeSession(record,id)
+      const saved=await profileStore(owner,'removeSession',record,next)
+      setRecord(saved);choose(undefined);report('')
+    }catch{warn('حذف جلسه انجام نشد. فضای دستگاه و تغییرات تب‌های دیگر را بررسی کن.')}
+    finally{lock(false)}
+  }
   async function changeTemplates(make:()=>Work){
     if(writing||!record)return
     lock(true);warn('')
@@ -279,7 +291,7 @@ export function Profile({rows,select,playing,setPlaying,owner,setSetup,tab,go:na
       </details>)}
     </details>}
     <Downloads items={rows} manage/>
-    {work.history.length>0&&<History work={work} rows={rows}/>}
+    {work.history.length>0&&<History work={work} rows={rows} remove={eraseSession}/>}
     {Object.entries(work.plans).map(([date,p])=><details key={date}><summary>برنامه ذخیره‌شده · {date}</summary>
       {[...p.before,...p.ids,...p.after].map((id,i)=><div key={i}>{lookup(rows,id)?.title}</div>)}
       {!work.run&&p.ids.length>0&&<button disabled={writing} onClick={()=>start(p)}>اجرای برنامه ذخیره‌شده برای امروز</button>}

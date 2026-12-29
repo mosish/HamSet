@@ -7,7 +7,7 @@ const stamp=()=>({id:uuid(),version:1})
 const slots=(rows:unknown[])=>rows.map(stamp)
 type Stamp=ReturnType<typeof stamp>
 type Session=Stamp&{logs:Stamp[],queue:Stamp[]}
-export type Index={schema:2,templates:Record<string,Stamp&{items:Stamp[]}>,history:Session[],active:Session|null}
+export type Index={schema:2,removed?:Stamp[],templates:Record<string,Stamp&{items:Stamp[]}>,history:Session[],active:Session|null}
 export const same=(a:unknown,b:unknown)=>JSON.stringify(a)===JSON.stringify(b)
 const session=(logs:unknown[],queue:unknown[]=[]):Session=>({...stamp(),logs:slots(logs),queue:slots(queue)})
 
@@ -42,7 +42,7 @@ export function indexFor(record:RecordV1,previous?:RecordV1):Index{
     if(i===0&&offset===1&&prior?.active&&!r)return advance(prior.active,h.log.length,true)
     return session(h.log)
   })
-  return {schema:2,templates,history,active}
+  return {schema:2,templates,history,active,...(prior?.removed?{removed:prior.removed}:{})}
 }
 
 export function verifyIndex(record:RecordV1){
@@ -54,6 +54,7 @@ export function verifyIndex(record:RecordV1){
   }
   function list(a:Stamp[],n:number){check(Array.isArray(a)&&a.length===n);a.forEach(unique)}
   check(m?.schema===2&&m.templates&&!Array.isArray(m.templates)&&typeof m.templates==='object')
+  if(m.removed!==undefined){check(Array.isArray(m.removed));m.removed.forEach(unique)}
   check(Object.keys(m.templates).length===Object.keys(w.plans).length)
   for(const [key,p] of Object.entries(w.plans)){
     const t=m.templates[key]!
@@ -113,10 +114,22 @@ export function combine(current:RecordV1|undefined,incoming:RecordV1,created:num
     prior.history.forEach((s,i)=>{
       const pos=positions.get(s.id)
       if(pos===undefined)extra.push(i)
-      else if(!same(old.history[i],work.history[pos])||!same(s,meta.history[pos]))throw Error('Conflicting logs')
+      else if(!same(old.history[i],work.history[pos])||!same(s.logs,meta.history[pos]?.logs))throw Error('Conflicting logs')
     })
     work.history=[...extra.map(i=>old.history[i]!),...work.history]
     meta.history=[...extra.map(i=>prior.history[i]!),...meta.history]
+    // An explicit backup restore can revive a removed session. Advance its version.
+    const markers=new Map<string,Stamp>()
+    for(const t of [...(prior.removed??[]),...(meta.removed??[])]){
+      if((markers.get(t.id)?.version??0)<t.version)markers.set(t.id,t)
+    }
+    meta.history=meta.history.map(s=>{
+      const t=markers.get(s.id)
+      markers.delete(s.id)
+      return t&&t.version>=s.version?{...s,version:t.version+1}:s
+    })
+    if(markers.size)meta.removed=[...markers.values()]
+    else delete meta.removed
     if(old.run){
       if(work.run&&!same(old.run,work.run))throw Error('Active session conflict')
       work.run=old.run;meta.active=prior.active
@@ -140,4 +153,17 @@ export function combine(current:RecordV1|undefined,incoming:RecordV1,created:num
   }
   verifyIndex(value)
   return {version:1 as const,answers:value.answers,work,index:meta,cloud:false}
+}
+
+export function removeSession(record:RecordV1,id:string):RecordV1{
+  const {work,index}=record
+  if(!work||!index)throw Error('Missing profile')
+  const pos=index.history.findIndex(s=>s.id===id)
+  const session=index.history[pos]
+  if(!session)throw Error('Missing session')
+  const next={...record,work:{...work,history:work.history.filter((_,i)=>i!==pos)},
+    index:{...index,history:index.history.filter((_,i)=>i!==pos),
+      removed:[...(index.removed??[]),{id,version:session.version+1}]}}
+  verifyIndex(next)
+  return next
 }
