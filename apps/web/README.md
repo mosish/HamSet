@@ -2,7 +2,9 @@
 
 HD clips autoplay muted and loop. Tap the video to pause or resume. HamSet stills cover unavailable clips. The 360° viewer is disabled. Change models in mobile/display.json and rebuild to restore it.
 
-This is a separate Persian RTL preview. It leaves Phase 0 storage, phone testing and production alone. Serve from its own HTTPS origin or localhost. Do not install over the existing app. Choose guest mode to reach the library and برنامه من. With a configured Supabase project, verified accounts start the questionnaire automatically. A completed local profile opens Today. No health or training data is sent to Supabase.
+[Public test build](https://hamset-device-test-9e003e9.affableheather3.chatgpt.site/media/index.html) · [Phase 2 handoff](../../docs/PHASE-2-HANDOFF.md)
+
+The Persian RTL preview has separate guest and signed-in profiles. Guest data stays local. Account users can opt into synchronizing questionnaire answers (including health information), plans, current work and history. Use synthetic data during testing. The Phase 0 store remains separate.
 
 ## Local profile
 
@@ -42,13 +44,14 @@ Start a weekly draft or a dated saved plan for today, or reopen the active sessi
 The welcome screen uses HamSet's existing local athlete photograph, an original slanted H, orange actions and Vazir. Primary actions are account creation, sign-in and guest access. The mobile form uses full-width choice rows, a progress bar, optional groups and a sticky bottom action area. Review links return directly to the summary. Keyboard focus follows the current step. The design has no MuscleBooster media.
 
 1. Copy .env.example to .env.local and set the staging HTTPS project URL and browser publishable key. Never use a secret or service-role key. Without configuration only guest access works. Rebuild after configuration.
-2. In [Supabase email OTP settings](https://supabase.com/docs/guides/auth/auth-email-passwordless) enable email sign-in, allow new registrations and include {{ .Token }} in both Confirm signup and Magic Link templates. Configure mail delivery and test rate limits. The sign-in path disables automatic registration. Verification accepts 6–10 digits and normalizes Persian and Arabic digits.
-3. The provider creates the identity before onboarding. The client gates program access until questionnaire completion. Completed registration steps are temporarily retained in sessionStorage for reload in this tab. The current unsubmitted step and edits to an existing profile are not recovered. Cancellation and explicit sign-out clear temporary answers. On re-entry the questionnaire opens again for that account. The same browser retains existing answers after sign-out. Account data remains in IndexedDB and is not encrypted by the app. Browser separation by key is not server authorization. Clearing site data or switching devices requires onboarding again. Deleting the local profile does not delete the Supabase identity.
-4. Run npm ci, npm run build, then node tests/browser.cjs and node tests/access.cjs with Playwright available. The access suite runs a separate local development server with synthetic credentials and intercepted responses. No mail is sent. Check two real inboxes, wrong and expired codes, throttling, session expiry, account switching and installed iOS/Android behavior in staging before production. No OAuth, password reset or cloud profile sync is enabled.
+2. The public test project uses email/password with a minimum of 10 characters for new accounts. Confirmation is disabled. Use a unique test password. Ownership of the address is unverified. Password recovery, OTP and OAuth are unavailable.
+3. The questionnaire starts after sign-up. Submitted steps survive reload in this tab. Sign-out clears the draft but leaves completed records in IndexedDB. The app does not encrypt the local store. Avoid shared devices. Deleting a local record leaves the account and its cloud copy intact.
+4. The review checkbox controls sync. Turning it off retains previous uploads. When enabled, one revision-checked snapshot is saved per account. A new browser restores it on sign-in. The original import stays local. Resolve competing edits under the profile tab. No background work is guaranteed after closing the app.
+5. Run the build and test commands in [PHASE-2.md](PHASE-2.md). Use the separate setup notes in [supabase](../../supabase/README.md). Never commit .env.local or use service-role credentials in Vite.
 
 ### Screen map
 
-Launch → welcome → sign up or sign in → email code → profile, experience, capacity, goal, availability, restrictions, recovery, nutrition, preferences → review → weekly plan → player → history. Guest access leads to the library with optional intake. Review holds prevent automatic suggestions. The custom workout builder remains separate design work.
+Launch → welcome → sign up or sign in → profile, experience, capacity, goal, availability, restrictions, recovery, nutrition, preferences → review → weekly plan → player → history. Guest access leads to the library with optional intake. Review holds prevent automatic suggestions. Dated editing is available. Reusable templates are planned.
 
 ## Dashboard and calendar
 

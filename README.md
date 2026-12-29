@@ -1,3 +1,15 @@
+# HamSet · Phase 1 test release
+
+[Open the current public test](https://hamset-device-test-9e003e9.affableheather3.chatgpt.site/media/index.html) · [Start Phase 2 here](docs/PHASE-2-HANDOFF.md) · [Build and verification](apps/web/PHASE-2.md)
+
+This branch contains the React PWA. Guest mode is local. Test accounts use email and password without email verification or password recovery. Optional cloud sync includes questionnaire and workout data. Use synthetic data. Physical-device acceptance is pending.
+
+---
+
+## Legacy documentation and previous deployment
+
+The following guide describes earlier versions. Follow the handoff above for current account, sync and release behavior.
+
 <div align="center">
 <img src="mobile/icon192.png" width="72" alt="HamSet">
 

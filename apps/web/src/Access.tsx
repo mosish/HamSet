@@ -1,5 +1,5 @@
 import {useEffect,useState,type ReactNode} from 'react'
-import {auth,digits,guestMode} from './auth'
+import {auth,guestMode} from './auth'
 import './access.css'
 
 export function Brand(){
@@ -12,39 +12,29 @@ type Mode='welcome'|'login'|'signup'
 function Access({guest}:{guest:()=>void}){
   const [mode,change]=useState<Mode>('welcome')
   const [email,setEmail]=useState('')
-  const [code,setCode]=useState('')
-  const [sent,showCode]=useState(false)
-  const [wait,count]=useState(0)
+  const [password,setPassword]=useState('')
+  const [repeat,confirmPassword]=useState('')
   const [pending,lock]=useState(false)
   const [error,warn]=useState('')
   const signup=mode==='signup'
-  function go(m:Mode){change(m);warn('');showCode(false);setCode('')}
-  useEffect(()=>{
-    if(!wait)return
-    const id=setTimeout(()=>count(wait-1),1000)
-    return ()=>clearTimeout(id)
-  },[wait])
-  useEffect(()=>{window.scrollTo(0,0);document.querySelector<HTMLElement>('.access h1')?.focus({preventScroll:true})},[mode,sent])
-  async function submit(verify:boolean){
+  function go(m:Mode){change(m);warn('');setPassword('');confirmPassword('')}
+  useEffect(()=>{window.scrollTo(0,0);document.querySelector<HTMLElement>('.access h1')?.focus({preventScroll:true})},[mode])
+  async function submit(){
     if(!auth||pending)return
     warn('');lock(true)
     try{
       if(!navigator.onLine){warn('برای ورود به اینترنت وصل شوید. حالت مهمان آفلاین هم کار می‌کند.');return}
-      if(verify){
-        const {error,data}=await auth.verifyOtp({email:email.trim(),token:code,type:'email'})
-        if(error||!data.session)warn('کد تأیید نشد. آن را بررسی کنید یا کد جدید بگیرید.')
-      }else{
-        const {error}=await auth.signInWithOtp({email:email.trim(),options:{shouldCreateUser:signup}})
-        if(error){warn('ارسال کد انجام نشد. ایمیل و نوع ورود را بررسی و کمی بعد تلاش کنید.');return}
-        showCode(true);count(60);setCode('')
-      }
+      if(signup&&password!==repeat){warn('تکرار رمز عبور یکسان نیست.');return}
+      const credentials={email:email.trim(),password}
+      const {data,error}=signup?await auth.signUp(credentials):await auth.signInWithPassword(credentials)
+      if(error||!data.session)warn(error?.status===429?'تعداد تلاش‌ها زیاد است. کمی بعد دوباره امتحان کن.':signup?'ثبت‌نام انجام نشد. ایمیل و رمز را بررسی کن یا وارد حساب قبلی شو.':'ورود انجام نشد. ایمیل و رمز عبور را بررسی کن.')
     }catch{warn('ارتباط برقرار نشد. دوباره تلاش کنید.')}finally{lock(false)}
   }
   const welcome=mode==='welcome'
   return <main className={'access '+(welcome?'welcome':'enter')}>
     <section className="portrait">
       <Brand/>
-      {!welcome&&<button className="back" aria-label="بازگشت" disabled={pending} onClick={()=>go(sent?mode:'welcome')}>
+      {!welcome&&<button className="back" aria-label="بازگشت" disabled={pending} onClick={()=>go('welcome')}>
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
       </button>}
     </section>
@@ -54,18 +44,17 @@ function Access({guest}:{guest:()=>void}){
         <p>از انتخاب حرکت تا آخرین ست، برنامه‌ات را متناسب با هدف و زمانت بساز.</p>
         <button className="primary" onClick={()=>go('signup')}>ساخت حساب <i aria-hidden="true">←</i></button>
         <button className="secondary" onClick={()=>go('login')}>ورود به حساب</button>
-      </>:<form onSubmit={e=>{e.preventDefault();void submit(sent)}}>
-        <div className="eyebrow">{sent?'تأیید ایمیل':signup?'عضویت در هم‌ست':'ورود بدون رمز'}</div>
-        <h1 tabIndex={-1}>{sent?'کد را وارد کن':signup?'حسابت را بساز':'خوش برگشتی'}</h1>
-        <p>{sent?<>کد ارسال‌شده به <bdi>{email}</bdi> را وارد کن.</>:signup?'بعد از تأیید ایمیل، با چند سؤال برنامه‌ات را می‌سازیم.':'برای ورود به حسابت کد یک‌بارمصرف می‌فرستیم.'}</p>
-        {sent?<label>کد یک‌بارمصرف<input dir="ltr" className="pin" inputMode="numeric" autoComplete="one-time-code" value={code}
-          onChange={e=>setCode(digits(e.target.value))} required pattern="[0-9]{6,10}" maxLength={10} placeholder="• • • • • •"/></label>:
-          <label>ایمیل<input type="email" dir="ltr" autoComplete="email" autoCapitalize="none" placeholder="name@example.com" value={email} onChange={e=>setEmail(e.target.value)} required/></label>}
-        {!auth&&<small role="status">ارسال ایمیل در این پیش‌نمایش فعال نیست. برای ساخت برنامه، مهمان وارد شو و «ساخت برنامه شخصی» را انتخاب کن.</small>}
+      </>:<form onSubmit={e=>{e.preventDefault();void submit()}}>
+        <div className="eyebrow">{signup?'عضویت در هم‌ست':'ورود به حساب'}</div>
+        <h1 tabIndex={-1}>{signup?'حسابت را بساز':'خوش برگشتی'}</h1>
+        <p>{signup?'نسخه آزمایشی است. ایمیل تأیید نمی‌شود و بازیابی رمز فعال نیست. از رمز مخصوص این تست استفاده کن.':'با ایمیل و رمز عبورت وارد شو.'}</p>
+        <label>ایمیل<input required type="email" dir="ltr" autoComplete="username" value={email} onChange={e=>setEmail(e.target.value)} placeholder="name@example.com"/></label>
+        <label>رمز عبور<input required type="password" dir="ltr" autoComplete={signup?'new-password':'current-password'} minLength={signup?10:1} value={password} onChange={e=>setPassword(e.target.value)} placeholder={signup?'حداقل ۱۰ نویسه':''}/></label>
+        {signup&&<label>تکرار رمز عبور<input required type="password" dir="ltr" autoComplete="new-password" value={repeat} onChange={e=>confirmPassword(e.target.value)}/></label>}
+        {!auth&&<small>ورود آنلاین فعال نیست. از حالت مهمان استفاده کن.</small>}
         {error&&<p role="alert">{error}</p>}
-        <button className="primary" disabled={pending||!auth}>{pending?'در حال بررسی…':sent?'تأیید و ادامه':'دریافت کد'}</button>
-        {sent?<button type="button" className="link" disabled={pending||wait>0} onClick={()=>submit(false)}>{wait?'ارسال مجدد تا '+wait.toLocaleString('fa-IR')+' ثانیه':'ارسال دوباره کد'}</button>:
-        <button type="button" disabled={pending} className="link" onClick={()=>go(signup?'login':'signup')}>{signup?'حساب داری؟ ورود':'حساب نداری؟ ثبت‌نام'}</button>}
+        <button className="primary" disabled={pending||!auth}>{pending?'در حال بررسی…':signup?'ثبت‌نام و ادامه':'ورود'}</button>
+        <button type="button" disabled={pending} className="link" onClick={()=>go(signup?'login':'signup')}>{signup?'حساب داری؟ ورود':'حساب نداری؟ ثبت‌نام'}</button>
       </form>}
       <button className="link guest" disabled={pending} onClick={guest}>ادامه به‌عنوان مهمان</button>
     </section>

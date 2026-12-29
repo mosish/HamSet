@@ -1,3 +1,4 @@
+import {sync,removeSnapshot} from './sync'
 import {Builder} from './Builder'
 import {updatePlan} from './planEditor'
 import {weekOf,dateKey} from './week'
@@ -38,6 +39,10 @@ function Question({field,values}:{field:Field,values:string[]}){
 export function Profile({rows,select,playing,setPlaying,owner,setSetup,tab,go:navigate,library}:{library:(add?: (x:Exercise)=>void)=>ReactNode,tab:Tab,go:(tab:Tab)=>void,owner:string,setSetup:(v:boolean)=>void,playing:boolean,setPlaying:(b:boolean)=>void,rows:Exercise[],select:(x:Exercise)=>void}){
   const pages=useMemo(()=>questionnaire(Object.fromEntries(rows.filter(r=>typeof r.id==='number'&&r.group!==10).map(r=>[r.id,r.title]))),[rows])
   const [record,setRecord]=useState<RecordV1>()
+  const [cloud,allow]=useState(false)
+  const [state,report]=useState('')
+  const [conflict,choose]=useState<{remote?:string}>()
+  const [retry,tick]=useState(0)
   const saved=record?.answers
   const ids=useMemo(()=>new Set(rows.flatMap(r=>r.legacyId?[r.id,r.legacyId]:[r.id])),[rows])
   const [draft,setDraft]=useState<Answers>({})
@@ -48,7 +53,15 @@ export function Profile({rows,select,playing,setPlaying,owner,setSetup,tab,go:na
   const [blocked,block]=useState(false)
   const [remove,confirmRemove]=useState(false)
   useEffect(()=>{
-    profileStore(owner,'read').then(value=>{
+    let active=true
+    profileStore(owner,'read').then(async value=>{
+      if(!value&&owner!=='local'&&navigator.onLine){
+        try{
+          const result=await sync(owner,undefined,check)
+          value=result.value
+        }catch{report('حساب بررسی نشد. برای بازیابی، اتصال را بررسی و صفحه را تازه کن.')}
+      }
+      if(!active)return
       if(value===undefined){
         try{
           const snapshot=JSON.parse(sessionStorage.getItem('hamset-intake')??'null')
@@ -66,8 +79,9 @@ export function Profile({rows,select,playing,setPlaying,owner,setSetup,tab,go:na
       const record=value
       if(record?.version!==1||!record.answers||!valid(pages.flatMap(p=>p[1]),record.answers))throw Error()
       if(record.work!==undefined)validateWork(record.work,ids)
-      setRecord(record);setSetup(false)
+      allow(!!record.cloud);setRecord(record);setSetup(false)
     }).catch(()=>{block(true);warn('خواندن پروفایل ممکن نیست. برای حفظ اطلاعات، ذخیره غیرفعال شد.')}).finally(()=>setBusy(false))
+  return ()=>{active=false}
   },[pages,ids,owner,setSetup])
   useEffect(()=>{
     if(busy||blocked)return
@@ -80,8 +94,8 @@ export function Profile({rows,select,playing,setPlaying,owner,setSetup,tab,go:na
   async function persist(clear=false,imported?:RecordV1){
     setBusy(true)
     try{
-      const value=await profileStore(owner,clear?'delete':'save',record,imported??{...record,version:1,answers:draft})
-      setRecord(value);setDraft({});confirmRemove(false)
+      const value=await profileStore(owner,clear?'delete':'save',record,imported??{...record,version:1,answers:draft,cloud:owner!=='local'&&cloud})
+      choose(undefined);report('');setRecord(value);setDraft({});confirmRemove(false)
       const required=owner!=='local'&&!value
       move(required?0:-1);if(value)navigate('home')
     }catch{warn(clear?"حذف انجام نشد. دوباره تلاش کنید.":failure)}finally{setBusy(false)}
@@ -94,6 +108,38 @@ export function Profile({rows,select,playing,setPlaying,owner,setSetup,tab,go:na
   useEffect(()=>{notify('')},[tab])
   const [writing,lock]=useState(false)
   const work=record?.work??empty()
+  function check(v:RecordV1){
+    if(v.version!==1||!v.answers||!valid(pages.flatMap(p=>p[1]),v.answers))throw Error()
+    if(v.work!=null)validateWork(v.work,ids)
+  }
+  const enabled=owner!=='local'&&record?.cloud
+  async function transfer(choice?:'device'|'cloud'){
+    if(!enabled||!record||writing)return
+    report('در حال همگام‌سازی…')
+    try{
+      const result=await sync(owner,record,check,choice,conflict?.remote)
+      if(result.conflict){choose({remote:result.remote});report('نسخه‌های دستگاه و حساب متفاوت‌اند. یکی را انتخاب کن.');return}
+      if(result.base&&record.base!==result.base){
+        const current=await profileStore(owner,'ack',record)
+        if(current?.revision===record.revision)setRecord(old=>old?.revision===record.revision?current:old)
+      }
+      if(result.value)setRecord(old=>old?.revision===record.revision?result.value:old)
+      choose(undefined);report('همگام شد')
+    }catch{report('روی دستگاه ذخیره شد. با اتصال دوباره تلاش می‌کنیم.')}
+  }
+  useEffect(()=>{
+    if(!enabled)return
+    const again=()=>tick(n=>n+1)
+    window.addEventListener('online',again)
+    window.addEventListener('focus',again)
+    const timer=setInterval(again,45000)
+    return ()=>{clearInterval(timer);window.removeEventListener('online',again);window.removeEventListener('focus',again)}
+  },[enabled])
+  useEffect(()=>{
+    if(!enabled||writing||busy||step>=0||editor||conflict)return
+    const id=setTimeout(()=>void transfer(),500)
+    return ()=>clearTimeout(id)
+  },[enabled,record?.revision,retry,writing,busy,step,editor,conflict])
   function showPlayer(on:boolean){setPlaying(on);window.scrollTo(0,0)}
   async function commit(next:Work,exit=false,editing=false){
     if(!record||writing)return
@@ -145,12 +191,14 @@ export function Profile({rows,select,playing,setPlaying,owner,setSetup,tab,go:na
       <div className="eyebrow">مرحله {fa(step+1)} از {fa(pages.length+1)}</div>
       <progress aria-label="پیشرفت پرسش‌نامه" value={step+1} max={pages.length+1}/>
       <h2 tabIndex={-1}>{page?.[0]??'مرور و ذخیره'}</h2>
+      {step===0&&state&&!saved&&<small>{state}</small>}
       <p className="subhead">{['دوست داری چی صدات کنیم؟','تمرین‌های قبلی‌ات را بهتر بشناسیم.','وزنه و تکرار تقریبی هم کافی است.','با چه هدفی تمرین می‌کنی؟','چه روزهایی و کجا تمرین می‌کنی؟','اگر مطمئن نیستی، توقف پیشنهادها را انتخاب کن.','معمولاً بعد از تمرین چطور استراحت می‌کنی؟','هر قدر راحتی درباره تغذیه‌ات بگو.','کدام حرکت‌ها را ترجیح می‌دهی؟','پیش از ساخت برنامه پاسخ‌هایت را بررسی کن.'][step]}</p>
       {page?<><small>{visible.some(([k])=>mandatory.includes(k))?'پاسخ به موارد ستاره‌دار ضروری است.':'پاسخ‌های این مرحله اختیاری‌اند.'}</small>
         <div className={step===0?'identity-grid':'fields'}>{visible.map(renderField)}</div>
         {!!extra.length&&<details className="optional"><summary>{['اطلاعات بیشتر درباره بدن','جزئیات سابقه تمرین','سایر حرکات و فعالیت‌ها','اولویت عضلات و اهداف دیگر','سایر ترجیحات زمانی','جزئیات آسیب و محدودیت‌ها','جزئیات بازیابی','جزئیات تغذیه','ترجیحات بیشتر'][step]} · اختیاری</summary>{extra.map(renderField)}</details>}
         </>:
-        <><p>پاسخ‌ها فقط در این مرورگر ذخیره می‌شوند. در دستگاه مشترک دیگران می‌توانند آن‌ها را ببینند.</p>
+        <><p>اطلاعات روی دستگاه ذخیره می‌شوند. از دستگاه مشترک استفاده نکن.</p>
+        {owner!=='local'&&<label><input type="checkbox" checked={cloud} onChange={e=>allow(e.target.checked)}/> همگام‌سازی پاسخ‌ها از جمله اطلاعات سلامت، برنامه‌ها، جلسات و ست‌ها با حسابم را می‌خواهم. غیرفعال کردن، نسخه قبلی حساب را پاک نمی‌کند.</label>}
          {pages.map(([title,fields],i)=><details key={title}><summary>{title}</summary>
           {fields.map(([k,label,options])=>draft[k]?.length?<div key={k}>{label} · {draft[k].map(v=>typeof options==='object'?Object.entries(options).find(([id])=>id===v)?.[1]:v).join('، ')}</div>:null)}
           <button type="button" onClick={()=>{review(true);move(i)}}>ویرایش {title}</button></details>)}</>}
@@ -201,11 +249,24 @@ export function Profile({rows,select,playing,setPlaying,owner,setSetup,tab,go:na
     </details>)}
     {!saved&&<small>انتقال فایل فقط پیش از ساخت پروفایل در دسترس است.</small>}
     <button disabled={writing} onClick={()=>{setDraft(saved??{});confirmRemove(false);move(0)}}>{saved?'ویرایش پروفایل':'شروع پرسش‌نامه'}</button>
+    {saved&&owner!=='local'&&<div>
+      <p role="status">{enabled?state||'در انتظار همگام‌سازی':'ذخیره فقط روی دستگاه · برای فعال‌سازی، پروفایل را ویرایش کن.'}</p>
+      {record?.base&&<button disabled={writing} onClick={async()=>{
+        if(!confirm('پاسخ‌ها و همه سوابق تمرینی از حساب حذف و همگام‌سازی متوقف شود؟ اطلاعات دستگاه حفظ می‌شود.'))return
+        lock(true)
+        try{
+          await removeSnapshot(owner,record.base!)
+          const value=await profileStore(owner,'save',record,{...record,cloud:false})
+          allow(false);choose(undefined);setRecord(value);report('')
+        }catch{warn('حذف تأیید نشد. اتصال و نسخه حساب را بررسی کن.')}finally{lock(false)}
+      }}>حذف اطلاعات ابری</button>}
+      {enabled&&(conflict?<>{(['device','cloud'] as const).map(c=>c==='cloud'&&!conflict.remote?null:<button key={c} disabled={writing} onClick={()=>{if(confirm('نسخه دیگر جایگزین می‌شود. ادامه می‌دهی؟'))void transfer(c)}}>{c==='cloud'?'دریافت نسخه حساب':'نگه‌داشتن نسخه دستگاه'}</button>)}</>:<button onClick={()=>tick(n=>n+1)}>همگام‌سازی اکنون</button>)}
+    </div>}
     {!saved&&<ImportBackup fields={pages.flatMap(p=>p[1])} ids={ids} save={data=>persist(false,data)}/>}
     {record?.work?.source&&<button onClick={()=>downloadBackup(record.work!.source!)}>دریافت فایل اصلی انتقال</button>}
     {saved&&(plan?<><p>{fa(plan.prefs.days.length)} روز در هفته · هر جلسه {fa(plan.prefs.min)} دقیقه</p>
       <button onClick={()=>navigate('week')}>مشاهده تقویم تمرین</button>
       <small>پیش‌نویس بر اساس زمان، سطح، هدف، تجهیزات و ترجیحات انتخابی است. متن آزاد و اطلاعات پزشکی تحلیل نمی‌شوند.</small></>:<p>پیشنهاد خودکار تا بررسی پروفایل متوقف است.</p>)}
-    {saved&&!writing&&<div className="controls">{remove?<><small>برنامه‌ها، سوابق و نسخه اصلی انتقال هم از این مرورگر حذف می‌شوند.</small><button onClick={()=>persist(true)}>تأیید حذف پروفایل</button><button onClick={()=>confirmRemove(false)}>لغو</button></>:<button onClick={()=>confirmRemove(true)}>حذف پروفایل محلی</button>}</div>}
+    {saved&&!writing&&<div className="controls">{remove?<><small>اطلاعات این مرورگر حذف می‌شوند. اگر نسخه ابری داری، پس از ورود دوباره بازیابی می‌شود.</small><button onClick={()=>persist(true)}>تأیید حذف پروفایل</button><button onClick={()=>confirmRemove(false)}>لغو</button></>:<button onClick={()=>confirmRemove(true)}>حذف پروفایل محلی</button>}</div>}
   </section>
 }

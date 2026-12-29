@@ -8,17 +8,17 @@ async function check(browserType,device,url){
  try{
   const context=await browser.newContext({...devices[device],deviceScaleFactor:1})
   const p=await context.newPage()
-  const errors=[],calls=[]
+  const errors=[]
   p.on('pageerror',e=>errors.push(e.message))
   p.setDefaultTimeout(10000)
   let current
   await context.route(api+'/**',async route=>{
     const req=route.request(),endpoint=new URL(req.url()).pathname
     const reply=(json,status=200)=>route.fulfill({status,json,headers:{'Access-Control-Allow-Origin':'*'}})
-    if(endpoint.endsWith('/otp')){calls.push(req.postDataJSON());return reply({})}
-    if(endpoint.endsWith('/verify')){
-      const {email,token}=req.postDataJSON()
-      if(token!=='123456')return reply({message:'Invalid code'},400)
+    if(endpoint.endsWith('/hamset_profiles'))return reply([])
+    if(endpoint.endsWith('/signup')||endpoint.endsWith('/token')){
+      const {email,password}=req.postDataJSON()
+      if(password!=='fixture-pass')return reply({message:'Invalid credentials'},400)
       current={id:email.startsWith('a')?'user-a':'user-b',email,aud:'authenticated',role:'authenticated'}
       const header=Buffer.from(JSON.stringify({alg:'HS256'})).toString('base64url')
       const body=Buffer.from(JSON.stringify({sub:current.id,exp:Math.floor(Date.now()/1000)+3600,session_id:'fixture'})).toString('base64url')
@@ -52,20 +52,16 @@ async function check(browserType,device,url){
   await shot('signup')
   const send=async(email,create)=>{
     await p.fill('input[type=email]',email)
-    await click('دریافت کد')
-    await p.locator('.pin').waitFor()
-    assert.equal(calls.at(-1).create_user,create)
+    await p.locator('input[type=password]').first().fill('fixture-pass')
+    if(create)await p.locator('input[type=password]').last().fill('fixture-pass')
+    await click(create?'ثبت‌نام و ادامه':'ورود')
   }
-  const verify=async()=>{
-    await p.fill('.pin','۱۲۳۴۵۶')
-    await click('تأیید و ادامه')
-  }
-  await send('a@example.test',true)
-  await shot('verification')
-  await p.fill('.pin','654321')
-  await click('تأیید و ادامه')
+  await p.fill('input[type=email]','a@example.test')
+  await p.locator('input[type=password]').first().fill('fixture-pass')
+  await p.locator('input[type=password]').last().fill('wrong-confirm')
+  await click('ثبت‌نام و ادامه')
   await p.locator('[role=alert]').waitFor()
-  await verify()
+  await send('a@example.test',true)
   await p.locator('.survey').waitFor()
   assert.equal(await p.locator('nav').count(),0)
   await shot('profile')
@@ -106,20 +102,18 @@ async function check(browserType,device,url){
   await click('خروج از حساب')
   await click('ساخت حساب')
   await send('b@example.test',true)
-  await verify()
   await p.locator('.survey').waitFor()
   assert.equal(await p.inputValue('[name=name]'),'')
   await click('خروج از حساب')
   await click('ورود به حساب')
   await send('a@example.test',false)
-  await verify()
   await p.getByText('سلام، کاربر الف').waitFor()
   await click('خروج از حساب')
   await click('ادامه به‌عنوان مهمان')
   await click('برنامه من')
   await p.getByText('شروع پرسش‌نامه').waitFor()
   assert.deepEqual(errors,[])
-  console.log(device,'mock OTP, isolation, sign out, registration and returning login passed')
+  console.log(device,'mock password auth, isolation, sign out, registration and returning login passed')
  }finally{await browser.close()}
 }
 async function run(){
