@@ -2,7 +2,8 @@ import {Backups} from './Backups'
 import {verifyIndex} from './backup'
 import {sync,removeSnapshot} from './sync'
 import {Builder} from './Builder'
-import {updatePlan} from './planEditor'
+import {Downloads} from './Downloads'
+import {updatePlan,saveTemplate} from './planEditor'
 import {weekOf,dateKey} from './week'
 import type {ReactNode} from 'react'
 import {Dashboard} from './Dashboard'
@@ -109,7 +110,7 @@ export function Profile({rows,select,playing,setPlaying,owner,setSetup,tab,go:na
   useEffect(()=>{
     if(step>=0)document.querySelector<HTMLElement>('.survey h2')?.focus({preventScroll:true})
   },[step])
-  const [editor,edit]=useState<{key:string,plan?:Plan,add?:Exercise}>()
+  const [editor,edit]=useState<{key:string,plan?:Plan,add?:Exercise,libraryId?:string}>()
   const [notice,notify]=useState('')
   useEffect(()=>{notify('')},[tab])
   const [writing,lock]=useState(false)
@@ -159,6 +160,18 @@ export function Profile({rows,select,playing,setPlaying,owner,setSetup,tab,go:na
         edit(undefined)
       }else showPlayer(Boolean(next.run)&&!exit)
     }catch{warn('ثبت نشد. فضای ذخیره‌سازی را بررسی کنید. اگر در تب دیگری تغییری داده‌اید، صفحه را تازه کنید.')}
+    finally{lock(false)}
+  }
+  async function changeTemplates(make:()=>Work){
+    if(writing||!record)return
+    lock(true);warn('')
+    try{
+      const next=make()
+      validateWork(next,ids)
+      const value=await profileStore(owner,'save',record,{...record,work:next})
+      setRecord(value);warn('فهرست برنامه‌ها ذخیره شد.')
+      if(editor?.libraryId!==undefined)edit(undefined)
+    }catch{warn('ذخیره نشد. نام تکراری، تعداد ست و تکرار یا فضای دستگاه را بررسی کن.')}
     finally{lock(false)}
   }
   function start(p:Plan){
@@ -236,7 +249,9 @@ export function Profile({rows,select,playing,setPlaying,owner,setSetup,tab,go:na
     const slot=weekOf(today,work,plan).find(x=>x.key===dateKey(today))!
     openEditor(slot.key,slot.plan,item)
   }
-  const builder=editor&&<Builder date={editor.key} initial={editor.plan} add={editor.add} rows={rows}
+  const builder=editor&&<Builder libraryId={editor.libraryId} templates={work.templates??[]}
+    change={(name,plan,id)=>void changeTemplates(()=>saveTemplate(work,name,plan,id))}
+    remove={id=>void changeTemplates(()=>({...work,templates:work.templates?.filter(t=>t.id!==id)}))} date={editor.key} initial={editor.plan} add={editor.add} rows={rows}
     busy={writing} error={error} custom={!!work.plans[editor.key]} close={()=>{warn('');edit(undefined)}}
     save={p=>{
       try{void commit(updatePlan(work,editor.key,p),false,true)}
@@ -251,10 +266,21 @@ export function Profile({rows,select,playing,setPlaying,owner,setSetup,tab,go:na
   if(tab!=='profile')return <>{!editor&&alert}{builder}<Dashboard edit={openEditor} rows={rows} tab={tab} go={navigate} work={work} config={plan} saved={saved}
     busy={writing} start={start} select={select} resume={()=>showPlayer(true)} signup={()=>{setDraft({});move(0)}}/></>
   return <section className="intake">
+    {builder}
     <h2>{saved?'برنامه هفتگی '+(saved.name?.[0]??'من'):'ساخت پروفایل تمرینی'}</h2>
     {!saved&&<p>با پاسخ به پرسش‌ها، پیش‌نویس برنامهٔ هفتگی خود را ببینید. اطلاعات فقط روی همین مرورگر می‌ماند.</p>}
-    {alert}
+    {!editor&&alert}
     {work.run&&<button disabled={writing} onClick={()=>showPlayer(true)}>باز کردن جلسه نیمه‌تمام</button>}
+    {saved&&<details><summary>برنامه‌های من · {fa(work.templates?.length??0)}</summary>
+      {!work.run&&<button disabled={writing} onClick={()=>{warn('');edit({key:dateKey(new Date()),libraryId:''})}}>ساخت برنامه جدید</button>}
+      {work.templates?.map(t=><details key={t.id}><summary>{t.name}</summary>
+        {t.plan.ids.map((id,i)=><p key={i}>{lookup(rows,id)?.title} · {fa(t.plan.targetsById?.[id]?.sets??t.plan.sets)} ست</p>)}
+        <Downloads items={[...t.plan.before,...t.plan.ids,...t.plan.after].map(id=>lookup(rows,id)!)}/>
+        {!work.run&&<button disabled={writing} onClick={()=>{warn('');edit({key:dateKey(new Date()),libraryId:t.id,plan:t.plan})}}>ویرایش {t.name}</button>}
+        {!work.run&&<button disabled={writing} onClick={()=>start(t.plan)}>اجرای {t.name}</button>}
+      </details>)}
+    </details>}
+    <Downloads items={rows} manage/>
     {work.history.length>0&&<History work={work} rows={rows}/>}
     {Object.entries(work.plans).map(([date,p])=><details key={date}><summary>برنامه ذخیره‌شده · {date}</summary>
       {[...p.before,...p.ids,...p.after].map((id,i)=><div key={i}>{lookup(rows,id)?.title}</div>)}

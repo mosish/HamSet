@@ -6,6 +6,7 @@ export interface Exercise {
   legacyId?: ExerciseKey
   alias?: string
   hd?: string
+  stream?: {bytes:number,hash:string,included:boolean}
   model?: number
   part: string
   group?: number

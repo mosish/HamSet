@@ -1,3 +1,4 @@
+import {Downloads} from './Downloads'
 import {useEffect,useState} from 'react'
 import {dateKey,shift,weekOf,totals} from './week'
 import type {Exercise,ExerciseKey} from './catalog'
@@ -43,7 +44,7 @@ export function Dashboard({rows,work,config,saved,select,start,resume,busy,tab,g
     const x=lookup(rows,id)!
     return <button className="entry exercise-link" key={i} onClick={()=>select(x)}>
       <img src={imageUrl(x)} alt="" loading="lazy"/>
-      <div>{x.title}<small>{timed?'۳۰ ثانیه':fa(plan!.sets)+' ست · '+(id===551||['cardio','sports'].includes(x.part)?'۳۰ ثانیه':fa(plan!.reps)+' تکرار')}</small></div>
+      <div>{x.title}<small>{timed?'۳۰ ثانیه':fa(plan!.targetsById?.[id]?.sets??plan!.sets)+' ست · '+(id===551||['cardio','sports'].includes(x.part)?'۳۰ ثانیه':fa(plan!.targetsById?.[id]?.reps??plan!.reps)+' تکرار')}</small></div>
       <span aria-hidden="true">‹</span>
     </button>
   })
@@ -86,7 +87,7 @@ export function Dashboard({rows,work,config,saved,select,start,resume,busy,tab,g
       </div>:plan&&ids.length?<div className="training-cover">
         <div className="eyebrow">{current.custom?(isToday?'تمرین امروز · ذخیره‌شده':'برنامه ذخیره‌شده'):isToday?'برنامه امروز':'برنامه '+days[index]}</div>
         <h2>{title}</h2>
-        <p>{fa(ids.length)} حرکت · {fa(plan.sets*ids.length)} ست{!current.custom&&config?' · '+fa(config.prefs.min)+' دقیقه':''}</p>
+        <p>{fa(ids.length)} حرکت · {fa(ids.reduce<number>((n,id)=>n+(plan.targetsById?.[id]?.sets??plan.sets),0))} ست{!current.custom&&config?' · '+fa(config.prefs.min)+' دقیقه':''}</p>
         {!work.run&&<button disabled={busy} onClick={()=>start(plan)}>{!isToday?'اجرای برنامه '+days[index]+' برای امروز':current.complete?'اجرای دوباره تمرین':'شروع تمرین'}</button>}
       </div>:<div className="rest-card">
         <h2>{current.complete?'تمرین ثبت شد':!config?'بررسی محدودیت‌ها':plan?'حرکتی پیدا نشد':'روز استراحت'}</h2>
@@ -105,6 +106,7 @@ export function Dashboard({rows,work,config,saved,select,start,resume,busy,tab,g
       {plan&&ids.length>0?<><div className="section-title"><h2>حرکت‌های جلسه</h2><small>استراحت {fa(plan.rest)} ثانیه</small></div>
         {!!plan.before.length&&<details><summary>گرم کردن</summary>{movements(plan.before,true)}</details>}
         {movements(ids)}
+        <Downloads items={[...plan.before,...plan.ids,...plan.after].map(id=>lookup(rows,id)!)}/>
         {!!plan.after.length&&<details><summary>سرد کردن</summary>{movements(plan.after,true)}</details>}
       </>:!saved&&<button className="guest-library" onClick={()=>go('library')}>جست‌وجو در کتابخانه حرکات ←</button>}
     </>}

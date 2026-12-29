@@ -4,8 +4,10 @@ import type {Field} from './questionnaire'
 export type Step={id:ExerciseKey,time:number|false,j?:number,kg?:number,reps?:number,actual?:number}
 export type Result={date:string,sec:number,done:boolean,total:number,log:Step[]}
 export type Run={date:string,q:Step[],log:Step[],i:number,rest:number,resting:boolean,elapsed:number,since:number,until:number|false}
-export type Plan={before:ExerciseKey[],ids:ExerciseKey[],after:ExerciseKey[],sets:number,reps:number,rest:number}
-export type Work={plans:Record<string,Plan>,history:Result[],run?:Run|null,source?:string,rest?:number}
+export type Target={sets?:number,reps?:number}
+export type Plan={targetsById?:Record<string,Target>,before:ExerciseKey[],ids:ExerciseKey[],after:ExerciseKey[],sets:number,reps:number,rest:number}
+export type Template={id:string,version:number,name:string,plan:Plan,items:string[]}
+export type Work={templates?:Template[],plans:Record<string,Plan>,history:Result[],run?:Run|null,source?:string,rest?:number}
 export const empty=():Work=>({plans:{},history:[]})
 function check(ok:unknown):asserts ok {if(!ok)throw Error('Invalid workout data')}
 const obj=(x:unknown)=>x!==null&&typeof x==='object'&&!Array.isArray(x)
@@ -17,9 +19,34 @@ export function validateWork(w:Work,ids:Set<ExerciseKey>){
   const known=(id:ExerciseKey)=>ids.has(id)
   const entry=(s:Step,old=false)=>obj(s)&&(known(s.id)||old&&(int(s.id)||typeof s.id==='string'&&/^planfit:[a-z0-9-]+$/.test(s.id)))&&
     (num(s.time)||s.time===false)&&(s.j==null?Number(s.time)>0:int(s.j)&&s.j>0&&num(s.kg)&&num(s.reps))
-  for(const [date,p] of Object.entries(w.plans)){
-    check(day(date)&&obj(p)&&[p.ids,p.before,p.after].every(a=>Array.isArray(a)&&a.every(known)))
+  function validatePlan(p:Plan){
+    check(obj(p)&&[p.ids,p.before,p.after].every(a=>Array.isArray(a)&&a.every(known)))
     check(int(p.sets)&&p.sets>0&&p.sets<=100&&num(p.reps)&&num(p.rest)&&p.ids.length*p.sets<=10000)
+    if(p.targetsById!==undefined){
+      check(obj(p.targetsById))
+      const keys=new Set(p.ids.map(String))
+      for(const [id,t] of Object.entries(p.targetsById)){
+        check(keys.has(id)&&obj(t)&&Object.keys(t).every(k=>k==='sets'||k==='reps'))
+        check(t.sets===undefined||int(t.sets)&&t.sets>0&&t.sets<=100)
+        check(t.reps===undefined||int(t.reps)&&t.reps>0&&t.reps<=999)
+      }
+      check(p.ids.reduce<number>((n,id)=>n+(p.targetsById?.[id]?.sets??p.sets),0)<=10000)
+    }
+  }
+  for(const [date,p] of Object.entries(w.plans)){check(day(date));validatePlan(p)}
+  if(w.templates!==undefined){
+    check(Array.isArray(w.templates))
+    const seen=new Set<string>()
+    for(const t of w.templates){
+      check(obj(t)&&typeof t.name==='string'&&t.name.trim()&&t.name.length<=60&&int(t.version)&&t.version>0)
+      validatePlan(t.plan)
+      check(t.plan.ids.length&&int(t.plan.reps)&&t.plan.reps>=1&&t.plan.reps<=999&&int(t.plan.rest)&&t.plan.rest<=3600)
+      check(Array.isArray(t.items)&&t.items.length===t.plan.before.length+t.plan.ids.length+t.plan.after.length)
+      for(const id of [t.id,...t.items]){
+        check(typeof id==='string'&&/^[a-f0-9-]{36}$/.test(id)&&!seen.has(id))
+        seen.add(id)
+      }
+    }
   }
   for(const h of w.history)check(obj(h)&&day(h.date)&&num(h.sec)&&typeof h.done==='boolean'&&int(h.total)&&Array.isArray(h.log)&&h.total>=h.log.length&&h.log.every(x=>entry(x,true)))
   const r=w.run

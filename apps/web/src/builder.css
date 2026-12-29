@@ -24,3 +24,12 @@
 .builder-save p{margin:0 0 8px}
 .builder-save button{font-weight:bold}
 @media(max-width:370px){.builder-row{flex-wrap:wrap}.builder-row>div:first-of-type{max-width:76%}}
+.custom-target{align-items:end;margin:0 0 12px;grid-template-columns:1fr 1fr auto}
+.custom-target button{margin:0;font-size:12px}
+.custom-target label,.prescription label{min-width:0}
+.custom-target input::placeholder{color:#dbcac4;opacity:1}
+.templates,.downloads{margin:14px 0;padding:12px;border:1px solid #ff874547;border-radius:14px;overflow-wrap:anywhere}
+.templates input{margin-top:6px}
+.downloads progress{width:100%;accent-color:#ff8745}
+.downloads small,.templates small{display:block;margin:8px 0}
+.downloads button{min-height:44px}

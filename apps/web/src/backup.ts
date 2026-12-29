@@ -121,6 +121,14 @@ export function combine(current:RecordV1|undefined,incoming:RecordV1,created:num
       if(work.run&&!same(old.run,work.run))throw Error('Active session conflict')
       work.run=old.run;meta.active=prior.active
     }
+    if(old.templates){
+      const merged=new Map(old.templates.map(t=>[t.id,t]))
+      for(const t of work.templates??[]){
+        const local=merged.get(t.id)
+        if(!local||t.version>=local.version)merged.set(t.id,t)
+      }
+      work.templates=[...merged.values()]
+    }
     work.plans={...old.plans,...work.plans}
     meta.templates={...prior.templates,...meta.templates}
     work.source??=old.source

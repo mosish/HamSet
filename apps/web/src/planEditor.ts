@@ -11,6 +11,11 @@ export function arrange(plan:Plan,phase:Phase,index:number,action:-1|0|1){
   if(index<0||index>=list.length||target<0||target>=list.length)return plan
   if(!action)list.splice(index,1)
   else [list[index],list[target]]=[list[target]!,list[index]!]
+  if(phase==='ids'&&!action&&plan.targetsById){
+    const targetsById={...plan.targetsById}
+    if(!list.includes(plan.ids[index]!))delete targetsById[plan.ids[index]!]
+    return {...plan,ids:list,targetsById}
+  }
   return {...plan,[phase]:list}
 }
 export function updatePlan(work:Work,key:string,plan?:Plan):Work{
@@ -24,4 +29,20 @@ export function updatePlan(work:Work,key:string,plan?:Plan):Work{
     plans[key]=structuredClone({...plan,off:false,custom:true})
   }
   return {...work,plans}
+}
+
+export function saveTemplate(work:Work,name:string,draft:Plan,id?:string):Work{
+  const templates=work.templates??[],old=templates.find(t=>t.id===id)
+  name=name.trim()
+  if(!name||name.length>60||(id&&!old)||templates.some(t=>t.id!==id&&t.name===name))throw Error('Invalid template')
+  const {before,ids,after,sets,reps,rest,targetsById}=draft
+  const plan=structuredClone({before,ids,after,sets,reps,rest,targetsById})
+  const keys=(p:Plan)=>[...p.before,...p.ids,...p.after]
+  const remaining=old?keys(old.plan).map((key,i)=>({key,id:old.items[i]!})):[]
+  const items=keys(plan).map(key=>{
+    const i=remaining.findIndex(x=>x.key===key)
+    return i<0?crypto.randomUUID():remaining.splice(i,1)[0]!.id
+  })
+  const value={name,plan,items,id:old?.id??crypto.randomUUID(),version:(old?.version??0)+1}
+  return {...work,templates:old?templates.map(t=>t===old?value:t):[...templates,value]}
 }

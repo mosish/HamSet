@@ -1,3 +1,4 @@
+import {createHash} from 'node:crypto'
 // Build a read-only adapter without executing the legacy app or registering its worker.
 import {readFileSync,writeFileSync,mkdirSync,copyFileSync,existsSync} from 'node:fs'
 import assert from 'node:assert/strict'
@@ -47,19 +48,21 @@ writeFileSync('public/library.webmanifest',JSON.stringify({...manifest,id:'./lib
 for(const key of Object.keys(steps))copyFileSync(legacy('media/thumbs/'+key+'.webp'),'public/posters/native-'+key+'.webp')
 for(const license of ['font-license','three-license'])copyFileSync(legacy('media/'+license),'public/licenses/'+license+'.txt')
 const streams=new Set(rows.filter(x=>x.hd).map(x=>x.hd))
-const ready=new Set()
+const ready=new Map()
 for(const id of streams){
   const movie=legacy('media/hd/'+id+'.mp4'),poster=legacy('media/hamset-hd/'+id+'.webp')
   if(!existsSync(movie)||!existsSync(poster))continue
   copyFileSync(movie,'public/hd/'+id+'.mp4')
   copyFileSync(poster,'public/posters/'+id+'.webp')
-  ready.add(id)
+  const bytes=readFileSync(movie)
+  ready.set(id,{bytes:bytes.length,hash:createHash('sha256').update(bytes).digest('hex'),included:matches.offline.includes(id)})
 }
 if(ready.size!==streams.size){
   if(process.env.REQUIRE_HD==='1')throw Error('Prepare the HamSet-HD bundle before release')
   console.warn('Missing HD files. Showing available media only.')
 }
 for(const row of rows) if(!ready.has(row.hd))delete row.hd
+else row.stream=ready.get(row.hd)
 console.log(ready.size+' HD files, '+rows.length+' exercises including extended guides')
 writeFileSync('src/catalog.generated.json',JSON.stringify(rows))
 

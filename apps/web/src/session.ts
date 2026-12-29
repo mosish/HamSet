@@ -9,12 +9,13 @@ export function begin(w:Work,p:Plan,timed:(id:ExerciseKey)=>boolean,now:number):
   const stretch=(id:ExerciseKey)=>q.push({id,time:30})
   p.before.forEach(stretch)
   for(const id of p.ids){
+    const target=p.targetsById?.[id]
     let kg=0
     for(const h of w.history){
       const last=[...h.log].reverse().find(x=>x.id===id&&x.kg!==undefined)
       if(last){kg=last.kg!;break}
     }
-    for(let j=1;j<=p.sets;j++)q.push({id,j,kg,reps:p.reps,time:timed(id)?30:0})
+    for(let j=1;j<=(target?.sets??p.sets);j++)q.push({id,j,kg,reps:target?.reps??p.reps,time:timed(id)?30:0})
   }
   p.after.forEach(stretch)
   if(!q.length)throw Error('Empty plan')
