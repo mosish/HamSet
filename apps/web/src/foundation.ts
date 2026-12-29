@@ -6,7 +6,7 @@ import {dateKey,shift} from './week.ts'
 
 type Slot=ReturnType<typeof slots>[number]
 export type Prescription={slot:string,date:string,week:number,title:string,rir:string,missing:number[],
-  rest:Record<string,number>,seconds:number,raise:Record<string,number>,held:ExerciseKey[]}
+  reasons:Record<string,string[]>,rest:Record<string,number>,seconds:number,raise:Record<string,number>,held:ExerciseKey[]}
 const routines={
   A:[[6,250],[0,225],[4,86],[8,702],[3,551]],
   B:[[8,50],[4,881],[6,97],[0,54],[3,192]],
@@ -34,26 +34,31 @@ export function foundation(work:Work,today:string,row:Slot,rows:Slot[],choices:G
   if(!row.date||p.risk.length)return
   const kind=splitFor(row,rows,p.days.length),week=row.week
   const spec:Prescription={slot:row.id,date:row.date,week,title:titles[kind],rir:['۳','۲ تا ۳','۲','۳ تا ۴'][week-1]!,
-    rest:{},seconds:[20,25,30,20][week-1]!,raise:{},missing:[],held:[]}
+    reasons:{},rest:{},seconds:[20,25,30,20][week-1]!,raise:{},missing:[],held:[]}
   const ids:ExerciseKey[]=[],targets:Record<string,Target>={}
   const from=dateKey(shift(new Date(today+'T12:00:00'),-28))
-  const sets=(p.level===0?2:3)-(week===4?1:0)
+  const returning=p.returning&&week===1
+  const sets=(p.level===0||returning?2:3)-(week===4?1:0)
   const reps=[8,9,10,8][week-1]!
   const main=(n:number)=>n<(kind==='upper'||kind==='B'?4:kind==='A'?3:1)
   const list=routines[kind].map(([g,preferred],i)=>({g,preferred,compound:main(i)}))
   // Time-limited sessions keep compound lifts first and prioritize selected groups.
   list.sort((a,b)=>Number(b.compound)-Number(a.compound)||Number(p.focus.includes(b.g))-Number(p.focus.includes(a.g)))
   let budget=p.min*60-120
+  const matches=(gear:number[])=>[false,gear.some(x=>x<6),gear.some(x=>x>=12&&x<50),!gear.length][p.style??0]
+  const familiar=new Set(work.history.filter(h=>h.date>=from&&h.date<=today&&h.done)
+    .flatMap(h=>h.log.filter(s=>s.j).map(s=>s.id)))
   const rank=([k,,...gear]:Movement,preferred:number)=>
     Number(p.likes?.includes(Number(k)))*10+Number(k===preferred)*3+
-    Number([false,gear.some(x=>x<6),gear.some(x=>x>=12&&x<50),!gear.length][p.style??0])*4+
+    Number(!!matches(gear))*4+Number(familiar.has(k))*(returning?4:1)+
     Number(p.goal===4&&!gear.length)*4+Number(p.goal===1&&gear.length>0)*2
   for(const {g,preferred,compound} of list){
     const options=(choices[g]??[]).filter(([id,,...gear])=>!ids.includes(id)&&
       gear.every(k=>p.gear.includes(k)&&(!p.home||k<6||k>=50)))
     const choice=options.sort((a,b)=>rank(b,preferred)-rank(a,preferred))[0]
     if(!choice){spec.missing.push(g);continue}
-    const id=choice[0],rest=compound?120:90,base=compound?8:10
+    const [id,,...gear]=choice
+    const rest=compound?120:90,base=compound?8:10
     const [last,prior,third]=performance(work,id,today,from)
     const comparable=last&&prior&&last.date!==prior.date&&third?.date!==prior.date&&last.count===prior.count&&
       !!last.kg&&last.kg===prior.kg
@@ -72,6 +77,15 @@ export function foundation(work:Work,today:string,row:Slot,rows:Slot[],choices:G
     if(week>1&&week!==4&&!hold&&!extra&&comparable&&last.done&&prior.done&&last.kg&&
        last.min>=base+2&&prior.min>=base+2&&(last.rir??0)>=2&&(prior.rir??0)>=2&&count===last.count)
       spec.raise[id]=last.kg
+    const reasons=[gear.length?'تجهیزات در دسترس':'بدون وسیله']
+    if(p.focus.includes(g))reasons.push('عضلهٔ اولویت‌دار')
+    if(p.likes?.includes(Number(id)))reasons.push('حرکت مورد علاقه')
+    if(matches(gear))reasons.push('سبک دلخواه')
+    if(familiar.has(id))reasons.push('سابقهٔ اجرای کامل جلسه')
+    if(returning)reasons.push('شروع دوباره پس از وقفه')
+    if(id!==preferred)reasons.push('جایگزین متناسب با پروفایل')
+    if(count<sets)reasons.push('ست کمتر برای رعایت زمان')
+    spec.reasons[id]=reasons
     ids.push(id)
     targets[id]={sets:count,reps:target}
     spec.rest[id]=rest

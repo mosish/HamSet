@@ -130,3 +130,27 @@ Evidence reviewed for the proposal includes the [ACSM 2026 overview](https://pub
 and [Singer et al. on rest intervals](https://pubmed.ncbi.nlm.nih.gov/39205815/).
 
 Feedback checks passed 51 unit tests, 420 parity cases, strict HD release verification and both dashboard emulations.
+
+## Device test update — personalized workload
+
+The owner requested an update to the existing device test origin only.
+This remains pre-launch work. Keep the existing access setting, /media/
+scope, legacy entry point, auth project and older hashed assets.
+
+- Foundation uses completed-session familiarity to break ties and gives
+  returning profiles a first-week cap of two sets. Equipment and explicit
+  exclusions remain mandatory. Each selected movement has a reason list.
+- The daily fatigue control applies to generated workouts for today only.
+  Select all or individual groups. Primary and assisting muscle involvement
+  use the recovery model. Cap at one fewer set than the original, minimum
+  one, without stacking an earlier recovery reduction. Foundation additionally
+  bounds repetition targets and suppresses affected load prompts. The choice
+  is ephemeral. Starting a workout freezes the adjusted queue. Manual day
+  saves preserve the underlying draft without the temporary fatigue choice.
+- The selected report window now includes direct, assisting and incomplete
+  direct sets by muscle. The movement report compares the last two eligible
+  complete dates at the same positive load and set count. CSV adds RIR.
+- Release preparation uses the existing TypeScript/Vite and offline build.
+  Functional, device, restore, sync and upgrade tests are deferred by owner
+  request to final QA. Include narrow screens, same-day check-in reversal,
+  assisted muscle overlap, partial logs and missing effort fields in that phase.

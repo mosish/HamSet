@@ -75,3 +75,39 @@ export function moderate(p:Plan,states:State[],policy:Policy){
   }
   return {plan:affected.size?{...p,targetsById}:p,affected:[...affected]}
 }
+
+// This edit is local to the selected workout. Never stack reductions for
+// multiple groups of the same movement, or apply a second recovery cut.
+export function easeToday(original:Plan,adjusted:Plan,policy:Policy,groups:number[]){
+  const targets={...adjusted.targetsById},changed:ExerciseKey[]=[]
+  const raise={...adjusted.foundation?.raise}
+  for(const id of adjusted.ids){
+    if(!groups.includes(-1)&&!involved(policy,id).some(g=>groups.includes(g)))continue
+    const base=original.targetsById?.[id]?.sets??original.sets
+    const target=targets[id],sets=target?.sets??adjusted.sets
+    const reduced=Math.min(sets,Math.max(1,base-1))
+    targets[id]={...target,sets:reduced,...(adjusted.foundation&&target?.reps?{reps:Math.min(target.reps,adjusted.foundation.rest[id]===120?8:10)}:{})}
+    delete raise[id]
+    changed.push(id)
+  }
+  return {...adjusted,targetsById:targets,...(adjusted.foundation?{foundation:{...adjusted.foundation,raise}}:{}),changed}
+}
+
+export function workload(entries:Work['history'],policy:Policy){
+  const result=labels.map(label=>({label,direct:0,assists:0,partial:0,days:new Set<string>()}))
+  for(const h of entries)for(const step of h.log){
+    if(!step.j||step.time&&step.actual===0)continue
+    const item=policy.byId.get(step.id)
+    if(!item||['cardio','sports','mobility'].includes(item.part))continue
+    involved(policy,item.id).forEach((group,i)=>{
+      const m=result[group]!
+      if(i)m.assists++
+      else {m.direct++;if(!h.done)m.partial++}
+      m.days.add(h.date)
+    })
+  }
+  return result
+}
+export function movementGroups(plan:Plan,policy:Policy){
+  return [...new Set(plan.ids.flatMap(id=>involved(policy,id)))]
+}

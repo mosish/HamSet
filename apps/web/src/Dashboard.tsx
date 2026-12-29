@@ -2,7 +2,7 @@ import {feedback} from './feedback'
 import {ProgramPanel} from './ProgramPanel'
 import {Month} from './Month'
 import {Muscles} from './Muscles'
-import {moderate,readiness} from './readiness'
+import {moderate,readiness,movementGroups,easeToday} from './readiness'
 import {DayExtras} from './DayExtras'
 import {isMill} from './extras'
 import type {Policy} from './compatibility'
@@ -48,7 +48,14 @@ export function Dashboard({saveProgram,remove,saveDay,policy,rows,work,config,sa
   const base=current.custom||current.key<today?current.plan:adjustment?.plan
   const key=current.key+JSON.stringify(base)
   const modified=draft?.key===key&&JSON.stringify(base)!==JSON.stringify(draft.plan)
-  const plan=modified?draft.plan:base
+  const source=modified?draft.plan:base
+  const [fatigue,setFatigue]=useState<{key:string,groups:number[]}>()
+  const checkIn=current.key===today&&!current.custom&&!work.run&&policy.suggest&&source&&current.plan
+  const tired=checkIn&&fatigue?.key===key?fatigue.groups:[]
+  const eased=checkIn&&source&&tired.length?easeToday(checkIn,source,policy,tired):undefined
+  const plan=eased??source
+  const groupOptions=checkIn?movementGroups(checkIn,policy):[]
+  const toggle=(g:number)=>setFatigue({key,groups:tired.includes(g)?tired.filter(x=>x!==g):g===-1?[-1]:[...tired.filter(x=>x!==-1),g]})
   const isToday=current.key===today
   const ids=plan?.ids??[]
   const nowPlan=!isToday&&!current.custom&&plan&&current.plan?{...plan,
@@ -101,7 +108,7 @@ export function Dashboard({saveProgram,remove,saveDay,policy,rows,work,config,sa
       <i className={d.complete?'checked':d.trained?'partial':d.plan?.ids.length?'scheduled':''} aria-hidden="true">{d.complete?'✓':''}</i>
     </button>)}</div>}
     {saved&&progress&&<Muscles states={states}/>}
-    {progress?<><Progress now={now} work={work} rows={rows} open={action} goal={stats.goal}/>
+    {progress?<><Progress policy={policy} now={now} work={work} rows={rows} open={action} goal={stats.goal}/>
       <h2>همه تمرین‌ها</h2>
       <p>{fa(done.length)} جلسه کامل · {fa(work.history.length-done.length)} جلسه ناتمام</p>
       {work.history.length?<History work={work} rows={rows}/>:<p>با ثبت اولین ست، گزارش تمرین اینجا نمایش داده می‌شود.</p>}
@@ -127,18 +134,32 @@ export function Dashboard({saveProgram,remove,saveDay,policy,rows,work,config,sa
         <p>{fa(ids.length)} حرکت · {fa(ids.reduce<number>((n,id)=>n+(plan.targetsById?.[id]?.sets??plan.sets),0))} ست{!current.custom&&config?' · '+fa(config.prefs.min)+' دقیقه':''}</p>
         {nowPlan&&nowPlan!==plan&&JSON.stringify(nowPlan.targetsById)!==JSON.stringify(plan.targetsById)&&
           <small>برای اجرای امروز با توجه به ریکاوری، مجموع ست‌ها به {fa(ids.reduce<number>((n,id)=>n+(nowPlan.targetsById?.[id]?.sets??nowPlan.sets),0))} تغییر می‌کند.</small>}
+        {checkIn&&source&&<details className="daily-effort">
+          <summary>{tired.length?'تمرین سبک‌تر امروز':'امروز چقدر انرژی داری؟'}</summary>
+          <small>برای سبک‌تر شدن جلسه، عضلات خسته را انتخاب کن. این انتخاب فقط برای همین پیش‌نمایش است.</small>
+          <div className="muscle-choices">{[-1,...groupOptions].map(g=><button type="button" disabled={busy} key={g} aria-pressed={tired.includes(g)} onClick={()=>toggle(g)}>{g===-1?'کل بدن':states[g]?.label}</button>)}</div>
+          {eased&&<div aria-live="polite">
+            <small>{eased.changed.map(id=>lookup(rows,id)?.title).join('، ')}</small>
+            <small>{fa(ids.reduce<number>((n,id)=>n+(source.targetsById?.[id]?.sets??source.sets)-(plan.targetsById?.[id]?.sets??plan.sets),0))} ست کمتر · حداقل یک ست برای هر حرکت حفظ می‌شود. کاهش ریکاوری دوباره اعمال نمی‌شود.</small>
+            <button type="button" className="text-btn" onClick={()=>setFatigue(undefined)}>لغو انتخاب خستگی</button>
+          </div>}
+        </details>}
         {!work.run&&invalid?<button disabled={busy} onClick={()=>edit(current.key,plan)}>بررسی جایگزین‌ها</button>:!work.run&&<button disabled={busy} onClick={()=>start(nowPlan!)}>{past?'اجرای برنامه ذخیره‌شده برای امروز':!isToday?'اجرای برنامه '+days[index]+' برای امروز':current.complete?'اجرای دوباره تمرین':'شروع تمرین'}</button>}
       </div>:<div className="rest-card">
         <h2>{current.complete?'تمرین ثبت شد':!config?'بررسی محدودیت‌ها':plan?'حرکتی پیدا نشد':'روز استراحت'}</h2>
         <p>{!config?'پیشنهاد خودکار تا بررسی پروفایل متوقف است.':plan?'تجهیزات و ترجیحاتت را بازبینی کن.':'برای دیدن برنامه، یک روز تمرینی را انتخاب کن.'}</p>
         <button className="text-btn" onClick={()=>go(!config||plan?'profile':'library')}>{!config||plan?'بررسی پروفایل':'مرور حرکات'} ←</button>
       </div>}
+      {plan?.foundation&&<details className="session-list"><summary>چرا این حرکت‌ها انتخاب شدند؟</summary>
+        {plan.ids.map(id=><p key={id}><strong>{lookup(rows,id)?.title}</strong><br/>{plan.foundation?.reasons[id]?.join(' · ')}</p>)}
+        <small>برای تغییر اولویت عضلات، تجهیزات یا حرکات دلخواه، پروفایل را ویرایش کن.</small>
+      </details>}
       {adjustment&&adjustment.affected.length>0&&current.key>=today&&!modified&&!work.run&&<div className="recovery-note">
         <strong>ریکاوری · {adjustment.affected.join('، ')}</strong>
         {current.custom?<button disabled={busy} onClick={()=>stage({key,plan:adjustment.plan})}>پیش‌نمایش با ست‌های کمتر</button>:
         <small>برای این گروه‌ها تعداد ست‌ها کمتر شده است.</small>}
       </div>}
-      {notes.length>0&&<details className="session-list">
+      {!eased&&notes.length>0&&<details className="session-list">
         <summary>پیشنهاد بر اساس تمرین‌های قبلی</summary>
         <small>آخرین ثبت هر حرکت در ۲۸ روز اخیر · حجم وزنه حاصل جمع وزنه × تکرار هر ست است و قدرت را اندازه نمی‌گیرد.</small>
         {notes.map(n=><p key={n.id}><strong>{lookup(rows,n.id)?.title}</strong> · {date(new Date(n.date+'T12:00:00'))}
@@ -146,10 +167,10 @@ export function Dashboard({saveProgram,remove,saveDay,policy,rows,work,config,sa
           {n.volume>0?' · حجم '+fa(n.volume)+' کیلوگرم':''}<br/>{advice[n.reason]}</p>)}
       </details>}
       {!past&&plan&&!!ids.length&&!work.run&&<>
-        <DayExtras plan={plan} policy={policy} change={p=>stage({key,plan:p})} busy={busy} profile={()=>go('profile')}/>
+        <DayExtras plan={source??plan} policy={policy} change={p=>stage({key,plan:p})} busy={busy} profile={()=>go('profile')}/>
         {modified&&<div className="extras-actions">
           <small>تغییرات در اجرای همین جلسه اعمال می‌شوند. برای نگه داشتن برنامهٔ این روز، آن را ذخیره کن.</small>
-          <button disabled={busy} onClick={()=>saveDay(current.key,plan)}>ذخیره تغییرات این روز</button>
+          <button disabled={busy} onClick={()=>saveDay(current.key,source??plan)}>ذخیره تغییرات این روز</button>
           <button disabled={busy} onClick={()=>stage(undefined)}>لغو تغییرات</button>
         </div>}
       </>}

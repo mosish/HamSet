@@ -84,12 +84,27 @@ export function csv(entries:Result[],catalog:Exercise[]=[]){
     titles.set(x.id,title)
     if(x.legacyId!==undefined)titles.set(x.legacyId,title)
   }
-  const lines=['تاریخ میلادی,جلسه,وضعیت,زمان جلسه (ثانیه),شناسه حرکت,ست,تکرار,وزنه (کیلوگرم),حجم (کیلوگرم),زمان حرکت (ثانیه),نام حرکت']
+  const lines=['تاریخ میلادی,جلسه,وضعیت,زمان جلسه (ثانیه),شناسه حرکت,ست,تکرار,وزنه (کیلوگرم),حجم (کیلوگرم),زمان حرکت (ثانیه),نام حرکت,تکرار ذخیره']
   entries.forEach((h,i)=>{
     const head=[h.date,i+1,h.done?'کامل':'ناتمام']
-    if(!h.log.length)lines.push([...head,h.sec,'','','','','','',''].join(','))
+    if(!h.log.length)lines.push([...head,h.sec,'','','','','','','',''].join(','))
     h.log.forEach((s,j)=>lines.push([...head,j===0?h.sec:'',s.id,s.j??'',s.time?'':s.reps,
-      s.time?'':s.kg,s.time?'':(s.kg??0)*(s.reps??0),s.time&&typeof s.actual==='number'?s.actual:'',titles.get(s.id)??''].join(',')))
+      s.time?'':s.kg,s.time?'':(s.kg??0)*(s.reps??0),s.time&&typeof s.actual==='number'?s.actual:'',titles.get(s.id)??'',s.rir??''].join(',')))
   })
   return '\uFEFF'+lines.join('\r\n')
+}
+
+// Compare complete sessions only. Never infer effort from an unfilled field.
+export function matchedPerformance(entries:Result[],item:Exercise){
+  const samples=entries.flatMap(h=>{
+    const log=h.log.filter(s=>s.j&&!s.time&&(s.id===item.id||s.id===item.legacyId))
+    if(!log.length)return []
+    const kg=log[0]!.kg
+    return [{date:h.date,done:h.done,sets:log.length,kg:log.every(s=>s.kg===kg)?kg:undefined,
+      reps:log.reduce((n,s)=>n+(s.reps??0),0),rir:log.at(-1)?.rir}]
+  }).sort((a,b)=>b.date.localeCompare(a.date))
+  const complete=samples.filter(s=>s.done&&s.kg&&s.reps)
+  const latest=complete[0]
+  const prior=latest&&complete.find(s=>s.date<latest.date&&s.kg===latest.kg&&s.sets===latest.sets)
+  return {latest,prior,samples}
 }

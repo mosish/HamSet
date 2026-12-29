@@ -1,9 +1,11 @@
 import {useMemo,useState} from 'react'
-import {report,exerciseSeries,csv,type Period} from './analytics'
+import {workload} from './readiness'
+import type {Policy} from './compatibility'
+import {report,exerciseSeries,csv,matchedPerformance,type Period} from './analytics'
 import {dateKey} from './week'
 import type {Exercise} from './catalog'
 import type {Work} from './migration'
-import {History} from './Workout'
+import {History,lookup as lookupItem} from './Workout'
 import './progress.css'
 
 const fa=(n:number)=>n.toLocaleString('fa-IR',{maximumFractionDigits:2})
@@ -55,7 +57,7 @@ function Movement({move,previous,open}:{move:Move,previous?:Move,open:(d:Date)=>
   </>
 }
 
-export function Progress({work,rows,now,open,goal}:{work:Work,rows:Exercise[],now:Date,open:(d:Date)=>void,goal:number}){
+export function Progress({work,rows,now,open,goal,policy}:{policy:Policy,work:Work,rows:Exercise[],now:Date,open:(d:Date)=>void,goal:number}){
   const [length,period]=useState<Period>(7),[offset,back]=useState(0)
   const [metric,measure]=useState<Metric>('sets'),[selected,select]=useState('')
   const today=dateKey(now)
@@ -64,6 +66,11 @@ export function Progress({work,rows,now,open,goal}:{work:Work,rows:Exercise[],no
   const moves=useMemo(()=>exerciseSeries(entries,rows),[entries,rows])
   const previousMoves=useMemo(()=>exerciseSeries(data.priorEntries,rows),[data,rows])
   const move=moves.find(x=>String(x.id)===selected)??moves[0]
+  const loads=useMemo(()=>workload(entries,policy),[entries,policy])
+  const priorLoads=useMemo(()=>workload(data.priorEntries,policy),[data,policy])
+  const item=move&&lookupItem(rows,move.id)
+  const comparison=item&&matchedPerformance(entries,item)
+  const latest=comparison?.latest,prior=comparison?.prior
   const peak=Math.max(1,...buckets.flatMap(b=>[b.current[metric],b.previous[metric]]))
   function exportReport(){
     const a=document.createElement('a')
@@ -121,11 +128,26 @@ export function Progress({work,rows,now,open,goal}:{work:Work,rows:Exercise[],no
         <small>هر جلسه به تاریخ شروع آن تعلق دارد. ثبت‌های جلسات ناتمام هم حساب می‌شوند. زمان جلسه شامل استراحت است. حجم وزنه از مجموع وزن ثبت‌شده ضرب در تکرار هر ست به دست می‌آید. حرکات زمان‌دار در حجم و تکرار حساب نمی‌شوند. گرم و سرد کردن ست نیستند.</small>
       </details>
     </section>
+    {entries.length>0&&<details className="report-card">
+      <summary>حجم تمرین هر عضله</summary>
+      <small>تعداد ست مستقیم در بازهٔ انتخابی و بازهٔ قبل. ست‌های کمکی جدا هستند. ستون ناقص بخشی از ست‌های مستقیم است.</small>
+      <table><thead><tr>{['عضله','مستقیم','قبل','کمکی','ناقص'].map(x=><th key={x} scope="col">{x}</th>)}</tr></thead>
+        <tbody>{loads.map((m,i)=><tr key={m.label}><th scope="row">{m.label}</th>
+          <td>{fa(m.direct)}</td><td>{fa(priorLoads[i]!.direct)}</td><td>{fa(m.assists)}</td><td>{fa(m.partial)}</td></tr>)}</tbody>
+      </table>
+      <small>یک حرکت می‌تواند چند عضله را درگیر کند. فقط حرکات دارای نگاشت ریکاوری لحاظ شده‌اند.</small>
+    </details>}
     {work.run&&<small>تمرین در حال اجرا پس از پایان جلسه به گزارش اضافه می‌شود.</small>}
     {move&&<section className="report-card exercise-report"><h2>پیشرفت هر حرکت</h2>
       <select aria-label="انتخاب حرکت گزارش" value={String(move.id)} onChange={e=>select(e.target.value)}>
         {moves.map(x=><option key={x.id} value={String(x.id)}>{x.title}</option>)}
       </select>
+      {latest&&prior?<p className="matched-lift">
+        {fa(latest.kg!)} کیلوگرم · {fa(latest.sets)} ست در هر دو جلسه
+        <br/>{date(local(prior.date))} · {fa(prior.reps)} تکرار تا {date(local(latest.date))} · {fa(latest.reps)} تکرار
+        <br/>{trend(latest.reps,prior.reps)} در تکرارهای ثبت‌شده
+        {latest.rir!==undefined&&<small>تکرار ذخیره در ست آخر · {fa(latest.rir)}</small>}
+      </p>:!!comparison?.samples.length&&<small>برای مقایسه، دو جلسهٔ کامل در روزهای متفاوت با وزنه و تعداد ست برابر لازم است.</small>}
       <Movement key={String(move.id)+'-'+length+'-'+offset} move={move} previous={previousMoves.find(x=>x.id===move.id)} open={open}/>
     </section>}
     {!!entries.length&&<>

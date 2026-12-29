@@ -127,3 +127,11 @@ fieldset.day-extras,.extras-actions{display:grid;gap:10px;background:#211c19;bor
 .body-pair g[aria-pressed=true]{filter:brightness(1.25)}
 .body-pair g:hover,.body-pair g:focus-visible{stroke-width:4}
 
+
+.training-cover .daily-effort{width:100%;box-sizing:border-box;background:#19191ce8;border:1px solid #ffffff24;border-radius:16px;padding:12px;margin:0 0 8px}
+.daily-effort summary,.reports details.report-card>summary{cursor:pointer;color:#ffaf78;font-weight:700}
+.daily-effort small,.reports .matched-lift small{display:block;font-size:.875rem;line-height:1.9;margin-top:8px}
+.training-cover .daily-effort button:after{display:none}
+.training-cover .daily-effort button{font-size:.875rem;min-width:0}
+.training-cover .daily-effort .text-btn{background:transparent;color:#ffb482;padding:4px}
+.reports .matched-lift{background:#ff904512;border-inline-start:3px solid #ff9045;padding:12px;line-height:1.9;border-radius:12px}
