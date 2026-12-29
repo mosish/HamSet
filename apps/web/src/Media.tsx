@@ -1,3 +1,4 @@
+import {cacheVideo} from './Downloads'
 import display from '../../../mobile/display.json'
 import {useEffect,useRef,useState} from 'react'
 import type {Exercise} from './catalog'
@@ -59,6 +60,7 @@ export function imageUrl(item:Exercise){
 }
 
 export function Media({item}:{item:Exercise}){
+  const [prepared,ready]=useState<string>()
   const [movie,setMovie]=useState(Boolean(item.hd))
   const [playing,setPlaying]=useState(false)
   function toggle(video:HTMLVideoElement){
@@ -68,12 +70,31 @@ export function Media({item}:{item:Exercise}){
   const [failed,setFailed]=useState(false)
   const player=useRef<HTMLVideoElement>(null)
   useEffect(()=>{
+    if(!item.stream||item.stream.included||!movie||failed)return
+    let mounted=true
+    const prepare=()=>{
+      if(!navigator.serviceWorker?.controller)return
+      // Keep saving even if the user moves to the next exercise.
+      void cacheVideo(item).catch(()=>{}).finally(()=>{if(mounted)ready(item.hd)})
+    }
+    if(!navigator.serviceWorker?.controller)ready(item.hd)
+    prepare()
+    navigator.serviceWorker?.addEventListener('controllerchange',prepare)
+    window.addEventListener('online',prepare)
+    return ()=>{
+      mounted=false
+      navigator.serviceWorker?.removeEventListener('controllerchange',prepare)
+      window.removeEventListener('online',prepare)
+    }
+  },[item,movie,failed])
+  const playable=!item.stream||item.stream.included||prepared===item.hd
+  useEffect(()=>{
     const video=player.current
-    if(video){
+    if(video&&playable){
       video.muted=true
       void video.play().catch(()=>{})
     }
-  },[item.hd,movie,failed])
+  },[item.hd,movie,failed,playable])
   const base=import.meta.env.BASE_URL
   return <>
     {(!movie || failed) && !(display.models && item.model!==undefined && !movie) && imageUrl(item) &&
@@ -84,7 +105,7 @@ export function Media({item}:{item:Exercise}){
     </div>}
     {display.models && !movie && item.model!==undefined && <Model id={item.model}/>}
     {movie && item.hd && (failed?
-      <div role="alert">دریافت انیمیشن ممکن نشد.<button onClick={()=>setFailed(false)}>تلاش دوباره</button></div>:
+      <div role="alert">دریافت انیمیشن ممکن نشد.<button onClick={()=>{ready(undefined);setFailed(false)}}>تلاش دوباره</button></div>:
       <video ref={player} autoPlay playsInline muted loop role="button" tabIndex={0} aria-pressed={playing}
         onPlaying={()=>setPlaying(true)} onPause={()=>setPlaying(false)}
         onClick={e=>toggle(e.currentTarget)}
@@ -94,6 +115,6 @@ export function Media({item}:{item:Exercise}){
             if(!e.repeat)toggle(e.currentTarget)
           }
         }} aria-label={item.title}
-        onError={()=>setFailed(true)} poster={base+'posters/'+item.hd+'.webp'} src={base+'hd/'+item.hd+'.mp4'}/>)}
+        onError={()=>setFailed(true)} poster={base+'posters/'+item.hd+'.webp'} src={playable?base+'hd/'+item.hd+'.mp4':undefined}/>)}
   </>
 }

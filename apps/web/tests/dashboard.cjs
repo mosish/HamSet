@@ -34,9 +34,12 @@ async function run(ios=false){
   await p.getByText('سلام، آرمان').waitFor()
   await shot('dashboard')
   await p.waitForFunction(()=>navigator.serviceWorker.controller!==null,null,{timeout:60000})
-  const downloads=p.locator('.downloads').first()
-  await downloads.locator('summary').click()
-  const fetchVideos=()=>downloads.getByRole('button',{name:/دانلود آفلاین/}).click()
+  const downloads=p.locator('.day-download')
+  const fetchVideos=()=>downloads.getByRole('button',{name:/دانلود کل تمرین/}).click()
+  const savedMovies=()=>p.evaluate(async()=>{
+    const cache=await caches.open('hamset-downloads:'+new URL('./',location.href).href)
+    return (await cache.keys()).map(k=>new URL(k.url).pathname)
+  })
   await p.evaluate(()=>{
     const put=Cache.prototype.put
     let count=0
@@ -52,8 +55,11 @@ async function run(ios=false){
   await downloads.getByText(/کامل نشد/).waitFor()
   await downloads.getByText(/۳ از ۴/).waitFor()
   await fetchVideos()
-  await downloads.getByText(/دانلود کامل شد/).waitFor()
-  await downloads.getByText(/۴ از ۴/).waitFor()
+  await downloads.waitFor({state:'detached'})
+  assert.equal((await savedMovies()).length,2)
+  await p.reload()
+  await p.locator('.exercise-link:visible').first().waitFor()
+  assert.equal(await downloads.count(),0)
   if(!ios)await p.context().setOffline(true)
   assert.deepEqual(await p.evaluate(async()=>{
     const r=await fetch('./hd/2002.mp4',{headers:{Range:'bytes=0-31'}})
@@ -65,12 +71,16 @@ async function run(ios=false){
     await click('بستن')
     await p.context().setOffline(false)
   }
-  await downloads.locator('summary').click()
+  await p.evaluate(async()=>{await caches.delete('hamset-downloads:'+new URL('./',location.href).href)})
+  await p.reload()
+  await downloads.waitFor()
   await p.locator('.exercise-link:visible').first().evaluate(e=>e.scrollIntoView({block:'center'}))
   await shot('movements')
   await p.evaluate(()=>window.scrollTo(0,0))
   await p.locator('.exercise-link:visible').first().click()
-  await p.locator('dialog video').waitFor()
+  await p.waitForFunction(()=>document.querySelector('dialog video')?.currentTime>0)
+  assert.deepEqual(await savedMovies(),['/hd/2002.mp4'])
+  assert.equal(await p.locator('dialog .downloads').count(),0)
   await click('بستن')
   await p.evaluate(()=>window.scrollTo(0,0))
   assert.equal(await p.locator('.week-strip button').count(),7)
@@ -186,6 +196,11 @@ async function run(ios=false){
   await p.setViewportSize({width:320,height:640})
   await click('امروز')
   await shot('narrow')
+  await p.locator('.resume-card').click()
+  await click('ادامه جلسه')
+  await click('رد کردن')
+  await p.waitForFunction(()=>document.querySelector('.workout video[src$="2002.mp4"]')?.currentTime>0)
+  assert((await savedMovies()).includes('/hd/2002.mp4'))
   console.log(ios?'iPhone 13':'Pixel 7','Dashboard, direct day selection, weekly navigation, session resume and 320px layout passed')
  }finally{await b.close();await server.close()}
 }

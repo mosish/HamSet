@@ -100,8 +100,8 @@ export function Dashboard({rows,work,config,saved,select,start,resume,busy,tab,g
       {plan&&ids.length>0?<><div className="section-title"><h2>حرکت‌های جلسه</h2><small>استراحت {fa(plan.rest)} ثانیه</small></div>
         {!!plan.before.length&&<details><summary>گرم کردن</summary>{movements(plan.before,true)}</details>}
         {movements(ids)}
-        <Downloads items={[...plan.before,...plan.ids,...plan.after].map(id=>lookup(rows,id)!)}/>
         {!!plan.after.length&&<details><summary>سرد کردن</summary>{movements(plan.after,true)}</details>}
+        <Downloads day items={[...plan.before,...plan.ids,...plan.after].map(id=>lookup(rows,id)!)}/>
       </>:!saved&&<button className="guest-library" onClick={()=>go('library')}>جست‌وجو در کتابخانه حرکات ←</button>}
     </>}
   </section>

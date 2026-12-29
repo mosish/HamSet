@@ -16,7 +16,21 @@ async function inventory(){
   for(const k of keys)used+=Number(new URL(k.url).searchParams.get('bytes')??0)
   return {cache,used,urls:new Set(keys.map(k=>k.url))}
 }
+const changed='hamset-downloads-changed'
+const pending=new Map<string,Promise<void>>()
+export function cacheVideo(x:Exercise,signal=new AbortController().signal){
+  if(!x.stream||x.stream.included)return Promise.resolve()
+  const id=key(x)
+  const existing=pending.get(id)
+  if(existing)return existing
+  const task=download(x,signal).finally(()=>pending.delete(id))
+  pending.set(id,task)
+  return task
+}
 async function download(x:Exercise,signal:AbortSignal){
+  const before=await inventory()
+  if(before.urls.has(key(x)))return
+  if(before.used+x.stream!.bytes>limit)throw Error()
   const response=await fetch(file(x),{cache:'no-store',signal})
   if(response.status!==200)throw Error()
   const bytes=await response.arrayBuffer()
@@ -35,9 +49,10 @@ async function download(x:Exercise,signal:AbortSignal){
   }
   if(navigator.locks)await navigator.locks.request(bucket,save)
   else await save()
+  window.dispatchEvent(new Event(changed))
 }
 
-export function Downloads({items,manage=false}:{items:Exercise[],manage?:boolean}){
+export function Downloads({items,manage=false,day=false}:{items:Exercise[],manage?:boolean,day?:boolean}){
   const [snapshot,set]=useState<Awaited<ReturnType<typeof inventory>>>()
   const [message,tell]=useState('')
   const [busy,wait]=useState(false)
@@ -45,6 +60,18 @@ export function Downloads({items,manage=false}:{items:Exercise[],manage?:boolean
   const videos=[...new Map(items.filter(x=>x.stream).map(x=>[x.hd,x])).values()]
   const selection=videos.map(x=>x.hd).join(',')
   useEffect(()=>{tell('');return ()=>controller.current?.abort()},[selection])
+  useEffect(()=>{
+    const update=()=>{if(navigator.serviceWorker?.controller)void refresh()}
+    update()
+    window.addEventListener(changed,update)
+    window.addEventListener('focus',update)
+    navigator.serviceWorker?.addEventListener('controllerchange',update)
+    return ()=>{
+      window.removeEventListener(changed,update)
+      window.removeEventListener('focus',update)
+      navigator.serviceWorker?.removeEventListener('controllerchange',update)
+    }
+  },[selection])
   if(!manage&&!videos.length)return null
   const optional=videos.filter(x=>!x.stream!.included)
   const missing=optional.filter(x=>!snapshot?.urls.has(key(x)))
@@ -64,9 +91,11 @@ export function Downloads({items,manage=false}:{items:Exercise[],manage?:boolean
       if(remove){
         const cache=await caches.open(bucket)
         for(const x of remove)await cache.delete(key(x))
+        window.dispatchEvent(new Event(changed))
       }else{
         for(const x of missing){
-          await download(x,job.signal)
+          job.signal.throwIfAborted()
+          await cacheVideo(x,job.signal)
           await refresh()
         }
       }
@@ -77,6 +106,18 @@ export function Downloads({items,manage=false}:{items:Exercise[],manage?:boolean
       await refresh()
       controller.current=null;wait(false)
     }
+  }
+  if(!manage&&snapshot&&!missing.length)return null
+  if(day){
+    if(!snapshot)return message?<small role="status">{message}</small>:null
+    return <section className="day-download" style={{marginTop:16}}>
+      {busy?<><progress style={{width:"100%",accentColor:"var(--accent)"}} aria-label="پیشرفت دانلود" value={videos.length-missing.length} max={videos.length}/>
+        <button type="button" onClick={()=>controller.current?.abort()}>توقف دانلود</button></>:
+        <button type="button" disabled={over} onClick={()=>void run()}>دانلود کل تمرین برای اجرای آفلاین · {size(total(missing))}</button>}
+      {(busy||message)&&<small>{fa(videos.length-missing.length)} از {fa(videos.length)} ویدیو آماده است.</small>}
+      {over&&<small>از مدیریت دانلودهای آفلاین در برنامه من فضا آزاد کن.</small>}
+      {message&&<small role="status">{message}</small>}
+    </section>
   }
   return <details className="downloads" onToggle={e=>{if(e.currentTarget.open)void refresh()}}>
     <summary>{manage?'مدیریت دانلودهای آفلاین':'ویدیوهای آفلاین · '+size(total(videos))}</summary>

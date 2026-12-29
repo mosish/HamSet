@@ -1,4 +1,3 @@
-import {Downloads} from './Downloads'
 import {useEffect,useRef,useState} from 'react'
 import {alternatives,type Exercise} from './catalog'
 import {Media} from './Media'
@@ -26,7 +25,6 @@ export function Guide({item,rows,onClose}:{item:Exercise;rows:Exercise[];onClose
     <h2 id="exercise" tabIndex={-1}>{current.title}</h2>
     <small dir="ltr">{current.name}</small>
     <Media key={current.id} item={current}/>
-    <Downloads key={'download'+current.id} items={[current]}/>
     <h3>راهنمای اجرا</h3>
     <ol>{current.steps.map((step,i)=><li key={i}>{step}</li>)}</ol>
     {choices.length>0&&<section aria-label="جایگزین‌ها">
