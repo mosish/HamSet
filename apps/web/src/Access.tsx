@@ -86,6 +86,7 @@ export function Gate({children}:{children:(owner:string,exit:()=>void)=>ReactNod
   },[])
   async function exit(){
     warn(false)
+    try{sessionStorage.removeItem('hamset-intake')}catch{}
     if(owner&&auth){
       try{const result=await auth.signOut({scope:'local'});if(result.error)warn(true)}
       catch{warn(true)}

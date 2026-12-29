@@ -14,8 +14,8 @@ const short=['ش','ی','د','س','چ','پ','ج']
 const muscles=['سینه','سرشانه','پشت بازو','شکم','پشت','جلو بازو','چهارسر','پشت ران','باسن','ساق']
 type Props={rows:Exercise[],work:Work,config:ReturnType<typeof preparePlan>|undefined,saved?:Answers,
   select:(item:Exercise)=>void,start:(plan:Plan)=>void,resume:()=>void,busy:boolean,
-  tab:Tab,go:(tab:Tab)=>void,signup:()=>void}
-export function Dashboard({rows,work,config,saved,select,start,resume,busy,tab,go,signup}:Props){
+  edit:(key:string,plan?:Plan)=>void,tab:Tab,go:(tab:Tab)=>void,signup:()=>void}
+export function Dashboard({rows,work,config,saved,select,start,resume,busy,tab,go,signup,edit}:Props){
   const [now,setNow]=useState(()=>new Date())
   const [picked,pick]=useState<Date>()
   useEffect(()=>{if(tab!=='week')pick(undefined)},[tab])
@@ -96,6 +96,9 @@ export function Dashboard({rows,work,config,saved,select,start,resume,busy,tab,g
       {next&&!work.run&&<button className="upcoming" onClick={()=>action(next.day)}>
         <small>تمرین بعدی · {days[(next.day.getDay()+1)%7]} {date(next.day)}</small>
         <strong>{fa(next.plan!.ids.length)} حرکت</strong><span aria-hidden="true">‹</span>
+      </button>}
+      {saved&&!work.run&&current.key>=today&&<button className="edit-plan" disabled={busy} onClick={()=>edit(current.key,plan)}>
+        {current.custom||plan?'ویرایش برنامه':'ساخت برنامه'} {isToday?'امروز':date(selected)}
       </button>}
       {!calendar&&<><div className="section-title"><h2>این هفته</h2><button className="text-btn" onClick={()=>go('progress')}>مشاهده پیشرفت ←</button></div>{summary}</>}
       {current.history.length>0&&<div className="day-history"><History work={{...work,history:current.history}} rows={rows}/></div>}

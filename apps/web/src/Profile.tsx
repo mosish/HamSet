@@ -1,3 +1,7 @@
+import {Builder} from './Builder'
+import {updatePlan} from './planEditor'
+import {weekOf,dateKey} from './week'
+import type {ReactNode} from 'react'
 import {Dashboard} from './Dashboard'
 import type {Tab} from './Navigation'
 import {Workout,History,lookup} from './Workout'
@@ -31,7 +35,7 @@ function Question({field,values}:{field:Field,values:string[]}){
     type={options===undefined?'text':'number'} min={options} max={typeof multi==='number'?multi:undefined}
     step={['min','age','frequency','daily','quality','stress','energy'].includes(key)?1:'any'}/></label>
 }
-export function Profile({rows,select,playing,setPlaying,owner,setSetup,tab,go:navigate}:{tab:Tab,go:(tab:Tab)=>void,owner:string,setSetup:(v:boolean)=>void,playing:boolean,setPlaying:(b:boolean)=>void,rows:Exercise[],select:(x:Exercise)=>void}){
+export function Profile({rows,select,playing,setPlaying,owner,setSetup,tab,go:navigate,library}:{library:(add?: (x:Exercise)=>void)=>ReactNode,tab:Tab,go:(tab:Tab)=>void,owner:string,setSetup:(v:boolean)=>void,playing:boolean,setPlaying:(b:boolean)=>void,rows:Exercise[],select:(x:Exercise)=>void}){
   const pages=useMemo(()=>questionnaire(Object.fromEntries(rows.filter(r=>typeof r.id==='number'&&r.group!==10).map(r=>[r.id,r.title]))),[rows])
   const [record,setRecord]=useState<RecordV1>()
   const saved=record?.answers
@@ -46,6 +50,16 @@ export function Profile({rows,select,playing,setPlaying,owner,setSetup,tab,go:na
   useEffect(()=>{
     profileStore(owner,'read').then(value=>{
       if(value===undefined){
+        try{
+          const snapshot=JSON.parse(sessionStorage.getItem('hamset-intake')??'null')
+          if(snapshot?.owner===owner&&snapshot.version===1&&Number.isInteger(snapshot.step)&&snapshot.step>0&&snapshot.step<=pages.length){
+            const fields=pages.slice(0,snapshot.step).flatMap(p=>p[1])
+            if(valid(fields,snapshot.answers)){
+              setDraft(Object.fromEntries(fields.map(([key])=>[key,snapshot.answers[key]])))
+              setSetup(true);go(snapshot.step);return
+            }
+          }
+        }catch{/* Ignore unusable temporary answers. */}
         if(owner!=='local')go(0)
         return
       }
@@ -55,6 +69,13 @@ export function Profile({rows,select,playing,setPlaying,owner,setSetup,tab,go:na
       setRecord(record);setSetup(false)
     }).catch(()=>{block(true);warn('خواندن پروفایل ممکن نیست. برای حفظ اطلاعات، ذخیره غیرفعال شد.')}).finally(()=>setBusy(false))
   },[pages,ids,owner,setSetup])
+  useEffect(()=>{
+    if(busy||blocked)return
+    try{
+      if(!saved&&step>0)sessionStorage.setItem('hamset-intake',JSON.stringify({owner,step,answers:draft,version:1}))
+      else sessionStorage.removeItem('hamset-intake')
+    }catch{/* Storage is optional for unfinished registration. */}
+  },[step,draft,owner,saved,busy,blocked])
   function move(n:number){setSetup(n>=0);if(n<0||n===pages.length)review(false);warn('');go(n);window.scrollTo(0,0)}
   async function persist(clear=false,imported?:RecordV1){
     setBusy(true)
@@ -68,17 +89,23 @@ export function Profile({rows,select,playing,setPlaying,owner,setSetup,tab,go:na
   useEffect(()=>{
     if(step>=0)document.querySelector<HTMLElement>('.survey h2')?.focus({preventScroll:true})
   },[step])
+  const [editor,edit]=useState<{key:string,plan?:Plan,add?:Exercise}>()
+  const [notice,notify]=useState('')
+  useEffect(()=>{notify('')},[tab])
   const [writing,lock]=useState(false)
   const work=record?.work??empty()
   function showPlayer(on:boolean){setPlaying(on);window.scrollTo(0,0)}
-  async function commit(next:Work,exit=false){
+  async function commit(next:Work,exit=false,editing=false){
     if(!record||writing)return
     lock(true);warn('')
     try{
       validateWork(next,ids)
       const value=await profileStore(owner,'save',record,{...record,work:next})
       setRecord(value)
-      showPlayer(Boolean(next.run)&&!exit)
+      if(editing){
+        notify('برنامه این روز ذخیره شد.')
+        edit(undefined)
+      }else showPlayer(Boolean(next.run)&&!exit)
     }catch{warn('ثبت نشد. فضای ذخیره‌سازی را بررسی کنید. اگر در تب دیگری تغییری داده‌اید، صفحه را تازه کنید.')}
     finally{lock(false)}
   }
@@ -107,7 +134,10 @@ export function Profile({rows,select,playing,setPlaying,owner,setSetup,tab,go:na
     }
     return <form className="intake survey" autoComplete="off" key={step} onSubmit={e=>{
       e.preventDefault()
-      if(!page){void persist();return}
+      if(!page){
+        if(!valid(pages.flatMap(p=>p[1]),draft)){warn('پاسخ‌های الزامی را دوباره بررسی کنید.');return}
+        void persist();return
+      }
       const next=collect(e.currentTarget)
       if(!valid(page[1],next)){warn('پاسخ‌های الزامی و روزهای تمرین را بررسی کنید.');return}
       setDraft(next);move(reviewing?pages.length:step+1)
@@ -137,7 +167,27 @@ export function Profile({rows,select,playing,setPlaying,owner,setSetup,tab,go:na
   if(busy)return <p>در حال بررسی پروفایل…</p>
   const plan=saved&&preparePlan(groups as unknown as Groups,saved)
   if(plan)plan.prefs.rest=work.rest??60
-  if(tab!=='profile')return <>{alert}<Dashboard rows={rows} tab={tab} go={navigate} work={work} config={plan} saved={saved}
+  function openEditor(key:string,initial?:Plan,add?:Exercise){
+    warn('');notify('');edit({key,plan:initial,add})
+  }
+  function quickAdd(item:Exercise){
+    const today=new Date()
+    const slot=weekOf(today,work,plan).find(x=>x.key===dateKey(today))!
+    openEditor(slot.key,slot.plan,item)
+  }
+  const builder=editor&&<Builder date={editor.key} initial={editor.plan} add={editor.add} rows={rows}
+    busy={writing} error={error} custom={!!work.plans[editor.key]} close={()=>{warn('');edit(undefined)}}
+    save={p=>{
+      try{void commit(updatePlan(work,editor.key,p),false,true)}
+      catch{warn('ذخیره ممکن نیست. مقادیر یا جلسه فعال را بررسی کن.')}
+    }}/>
+  if(tab==='library')return <>
+    {!saved?<button onClick={()=>navigate('profile')}>برای افزودن حرکت، پروفایل بساز</button>:
+      work.run?<small>برای ویرایش برنامه ابتدا جلسه فعال را به پایان برسان.</small>:null}
+    {notice&&<p role="status">{notice}</p>}
+    {library(saved&&!work.run?quickAdd:undefined)}{builder}
+  </>
+  if(tab!=='profile')return <>{!editor&&alert}{builder}<Dashboard edit={openEditor} rows={rows} tab={tab} go={navigate} work={work} config={plan} saved={saved}
     busy={writing} start={start} select={select} resume={()=>showPlayer(true)} signup={()=>{setDraft({});move(0)}}/></>
   return <section className="intake">
     <h2>{saved?'برنامه هفتگی '+(saved.name?.[0]??'من'):'ساخت پروفایل تمرینی'}</h2>

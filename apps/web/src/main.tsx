@@ -27,8 +27,7 @@ function Library({rows,owner,exit}:{rows:Exercise[],owner:string,exit:()=>void})
   return <main className={playing||setup?undefined:"with-dock"}>
     <header><Brand/>{!playing&&<button className="account" onClick={exit}>{owner==='local'?'ورود یا ثبت‌نام':'خروج از حساب'}</button>}</header>
     {!playing&&!setup&&<Navigation tab={tab} go={go}/>}
-    <div hidden={tab==='library'}><Profile tab={tab} go={go} owner={owner} setSetup={setSetup} playing={playing} setPlaying={setPlaying} rows={rows} select={select}/></div>
-    <div hidden={tab!=='library'}>
+    <Profile tab={tab} go={go} owner={owner} setSetup={setSetup} playing={playing} setPlaying={setPlaying} rows={rows} select={select} library={add=><div>
     <h1>تمرین‌ها</h1>
     <section onChange={()=>setLimit(24)}>
       <input type="search" aria-label="جستجوی تمرین" placeholder="نام فارسی یا انگلیسی حرکت" value={query} onChange={event=>setQuery(event.target.value)}/>
@@ -41,12 +40,13 @@ function Library({rows,owner,exit}:{rows:Exercise[],owner:string,exit:()=>void})
     </section>
     <p role="status">{results.length?fa.format(results.length)+' حرکت':'حرکتی پیدا نشد.'}</p>
     {!results.length&&<button onClick={()=>{setFilters(initial);setQuery('')}}>پاک کردن فیلترها</button>}
-    {results.slice(0,limit).map(x=><button className="entry" key={x.id} onClick={()=>select(x)}>
+    {results.slice(0,limit).map(x=><div key={x.id} className="library-row"><button className="entry" onClick={()=>select(x)}>
       {imageUrl(x)?<img alt="" loading="lazy" onError={e=>{e.currentTarget.hidden=true}} src={imageUrl(x)}/>:<b>راهنما</b>}
       <div>{x.title}<small dir="ltr">{x.name}</small></div>
-    </button>)}
+    </button>{add&&<button className="quick-add" onClick={()=>add(x)} aria-label={'افزودن به امروز · '+x.title}>＋ افزودن به امروز</button>}</div>)}
     {results.length>limit && <button onClick={()=>setLimit(limit+24)}>نمایش بیشتر</button>}
     </div>
+    }/>
     {item&&<Guide item={item} rows={rows} onClose={()=>select(undefined)}/>}
   </main>
 }

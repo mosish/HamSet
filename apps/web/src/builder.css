@@ -1,0 +1,26 @@
+.library-row{display:flex;gap:6px;align-items:stretch;margin-bottom:10px}
+.library-row button{margin:0}
+.library-row .entry{min-width:0;flex:1;padding:9px}
+.library-row .entry div{min-width:0}
+.quick-add,.edit-plan{background:#ff874514;color:#ffad7d;border:1px solid #ff874547}
+.quick-add{width:24%;font-size:13px;padding:6px}
+.edit-plan{margin:12px 0 0;min-height:48px}
+.builder{padding-bottom:0}
+.builder fieldset{margin:0;padding:0;border:none;min-width:0}
+.builder h2{font-size:18px}
+.builder .bar{gap:4px}
+.builder h3{margin:0;font-size:16px}
+.builder .entry small{margin-inline-start:auto}
+.builder .entry{gap:12px}
+.prescription{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.prescription label{display:grid;margin:0;font-size:12px;align-content:end}
+.prescription input{min-width:0;padding:9px;font-size:16px;text-align:center}
+.builder-row{display:flex;align-items:center;gap:8px;border-top:1px solid #ffffff1a;padding:8px 0;font-size:14px}
+.builder-row img{width:17%;border-radius:8px}
+.move{display:flex;margin-inline-start:auto}
+.move button{background:#2c2424;color:white;font-size:18px;width:44px;min-height:44px;padding:0;margin:0}
+.move button:last-child{font-size:13px;color:#ff9883}
+.builder-save{background:#160f0f;position:sticky;bottom:0;padding:10px 0 max(4px,env(safe-area-inset-bottom))}
+.builder-save p{margin:0 0 8px}
+.builder-save button{font-weight:bold}
+@media(max-width:370px){.builder-row{flex-wrap:wrap}.builder-row>div:first-of-type{max-width:76%}}

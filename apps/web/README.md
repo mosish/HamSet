@@ -6,7 +6,7 @@ This is a separate Persian RTL preview. It leaves Phase 0 storage, phone testing
 
 ## Local profile
 
-- Nine Persian sections cover profile, training history, current ability, goals, availability, restrictions, recovery, nutrition and preferences. Optional answers can be omitted. Drafts remain in memory until final confirmation.
+- Nine Persian sections cover profile, training history, current ability, goals, availability, restrictions, recovery, nutrition and preferences. Optional answers can be omitted. Completed steps of first-time intake can resume in the same tab before final confirmation.
 - IndexedDB database hamset-preview-profile stores separate versioned records for the guest and each signed-in user. Editing replaces it in one transaction. Validation failures on read block writes. Delete requires confirmation. Browser storage is shared by anyone using this browser profile. Clearing site data removes it.
 - Weekly drafts use the legacy Saturday-first engine with selected equipment, days, time, level, goal and muscle priorities. Preferences rank eligible exercises and exclusions remove candidates first. A selected restriction or review hold suspends all suggestions. Free text and medical data are not interpreted. The preview assumes 60 seconds between sets and excludes warm-up and cooldown. This is a draft, not medical clearance.
 - Browser tests cover create, reload, failed transaction rollback, retry, hold and deletion. Chrome runs this flow offline.
@@ -43,7 +43,7 @@ The welcome screen uses HamSet's existing local athlete photograph, an original 
 
 1. Copy .env.example to .env.local and set the staging HTTPS project URL and browser publishable key. Never use a secret or service-role key. Without configuration only guest access works. Rebuild after configuration.
 2. In [Supabase email OTP settings](https://supabase.com/docs/guides/auth/auth-email-passwordless) enable email sign-in, allow new registrations and include {{ .Token }} in both Confirm signup and Magic Link templates. Configure mail delivery and test rate limits. The sign-in path disables automatic registration. Verification accepts 6–10 digits and normalizes Persian and Arabic digits.
-3. The provider creates the identity before onboarding. The client gates program access until questionnaire completion. Leaving the flow before saving discards draft answers. On re-entry the questionnaire opens again for that account. The same browser retains existing answers after sign-out. Account data remains in IndexedDB and is not encrypted by the app. Browser separation by key is not server authorization. Clearing site data or switching devices requires onboarding again. Deleting the local profile does not delete the Supabase identity.
+3. The provider creates the identity before onboarding. The client gates program access until questionnaire completion. Completed registration steps are temporarily retained in sessionStorage for reload in this tab. The current unsubmitted step and edits to an existing profile are not recovered. Cancellation and explicit sign-out clear temporary answers. On re-entry the questionnaire opens again for that account. The same browser retains existing answers after sign-out. Account data remains in IndexedDB and is not encrypted by the app. Browser separation by key is not server authorization. Clearing site data or switching devices requires onboarding again. Deleting the local profile does not delete the Supabase identity.
 4. Run npm ci, npm run build, then node tests/browser.cjs and node tests/access.cjs with Playwright available. The access suite runs a separate local development server with synthetic credentials and intercepted responses. No mail is sent. Check two real inboxes, wrong and expired codes, throttling, session expiry, account switching and installed iOS/Android behavior in staging before production. No OAuth, password reset or cloud profile sync is enabled.
 
 ### Screen map
@@ -57,3 +57,11 @@ Today shows the active session, the current plan or a rest state. Use the Saturd
 Weekly totals count distinct dates with completed sessions, plus confirmed sets and elapsed minutes including partial sessions. Timed warm-ups and cooldowns without a set number do not count as sets. Selecting a chart bar opens the corresponding date. No sample data ships with the app.
 
 Run node tests/dashboard.cjs after building. The test uses an isolated fixture and a fixed clock. Set CAPTURE to an existing directory to save mobile screenshots.
+
+## Dated workout editor
+
+After creating a profile, use افزودن به امروز in the exercise library or select today or a future date in the calendar and open the editor. A saved override takes priority over that date's generated draft. Saving on a rest day creates a training day. Reset removes the override and restores the underlying schedule. Cancel discards the editor state. The editor is unavailable during an active session. Use the same IndexedDB version check as session logging to refuse stale writes.
+
+The main block shares set count, repetitions and rest across exercises. Warm-up and cooldown entries are timed. New duplicate selections within one phase are blocked, including legacy aliases. Manual selections are not screened for equipment or health restrictions. This is a dated editor, not a reusable template manager.
+
+See [phase transition checks](PHASE-2.md) for reproducible verification and remaining release work.

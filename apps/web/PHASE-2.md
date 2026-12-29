@@ -1,0 +1,35 @@
+# Phase 1 candidate and Phase 2 entry criteria
+
+## Reproduce the baseline
+
+Use Node 24, the prepared mobile media and working browser dependencies described in README. Run from apps/web. Keep the existing public test site available during candidate evaluation.
+
+```powershell
+$env:REQUIRE_HD = '1'
+$env:CHROME = '1'
+npm ci
+npm run build
+npm test
+node tests/release.mjs
+node --experimental-strip-types tests/parity.mjs
+node tests/dashboard.cjs
+node tests/browser.cjs
+node tests/access.cjs
+```
+
+- The catalog evolved from 679 to 715 default entries and 440 additional guides. Verify all 648 earlier joins including the three existing native overrides. Verify all default posters, 691 distinct packaged streams and the exact offline selection of 20. The integrity script does not judge movement identity.
+- Use isolated browser profiles. Test guest, interrupted registration, wrong code, two-account separation, returning login, incomplete intake, exclusion, empty search, offline reload, import, stale writes and failed transaction rollback. The email endpoints are simulated in access.cjs.
+- Confirm a future rest day becomes a workout only after saving, persists offline, and reverts on reset. Check library add, alias and zero IDs, duplicate prevention, ordering, cancellation, and session resume.
+- Check 420 baseline planner fixtures against Phase 0. No user records are needed.
+
+## Outstanding release checks
+
+Record actual versions and evidence in ../../docs/device-check.md. On installed Android Chrome and iPhone Safari verify the update from the previous test build, touch targets, Persian keyboard, visibility after resume and a cold offline launch. Test a real Supabase staging project with two separate inboxes before enabling account access publicly. Confirm delivery, expiry, logout and account switching. Retain the guest fallback. Keep reported animation mismatches on the content review list.
+
+## Phase 2 order and acceptance
+
+1. Give templates, items, runs and logged sets stable IDs and versions. Migrate a copy of the current device record in a transaction. Verify counts, ordering, active cursor, units and rollback before switching reads. Keep the original until restore succeeds.
+2. Persist each confirmed set and its next cursor atomically. Kill the app after set three and reopen at four. Include skipped work, paused rest, clock changes, quota failure and duplicate taps on real phones.
+3. Add reusable templates, per-exercise prescriptions and explicit offline downloads. Show sizes before download. Protect logs from media eviction and test partial download recovery.
+4. Implement export, validation, restore and deletion of the current profile and sessions. The existing original-file export covers the imported snapshot only.
+5. Introduce optional account sync after the local model is stable. Require server-side owner isolation, a separate consent review for sensitive data, explicit conflict handling, and a durable outbox. Replay the same 100 operations twice with zero duplicate sets or sessions. Confirm denied cross-account and anonymous access with real staging accounts.
