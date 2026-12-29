@@ -22,7 +22,7 @@ const {buildSync}=require('esbuild')
     methods.push(options.method)
     return new Response('denied',{status:403})
    }
-   try{await fails(()=>cloud.sync('test',{...source,revision:'a'},()=>{}))}
+   try{await fails(()=>cloud.sync('test',{...source,cloud:true,revision:'a'},()=>{}))}
    finally{window.fetch=fetch}
    ok(methods.join()==='GET')
    const raw=JSON.stringify(source)

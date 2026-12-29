@@ -1,3 +1,4 @@
+import {operation,type Operation,type Anchor} from './reconcile.ts'
 import {indexed,verifyIndex,same,type Index} from './backup.ts'
 import type {Work} from './migration'
 import type {Field} from './questionnaire'
@@ -32,7 +33,7 @@ export function preparePlan(groups:Groups,a:Answers){
 }
 
 // Only the current device's preview profile. Never open the Phase 0 store.
-export type RecordV1={version:1,index?:Index,answers:Answers,work?:Work,cloud?:boolean,base?:string,revision?:string}
+export type RecordV1={version:1,index?:Index,syncConsent?:2,outbox?:Operation[],anchor?:Anchor,answers:Answers,work?:Work,cloud?:boolean,base?:string,revision?:string}
 async function openProfiles(){
   return new Promise<IDBDatabase>((resolve,reject)=>{
     const req=indexedDB.open('hamset-preview-profile',1)
@@ -55,7 +56,7 @@ export async function listArchives(owner:string){
   }finally{db.close()}
 }
 
-export async function profileStore(owner:string,action:'ack'|'restore'|'read'|'delete'|'save'|'migrate'|'recover'|'checkpoint',expected?:RecordV1,next?:RecordV1){
+export async function profileStore(owner:string,action:'merge'|'remoteCopy'|'restore'|'read'|'delete'|'save'|'migrate'|'recover'|'checkpoint',expected?:RecordV1,next?:RecordV1){
   const db=await openProfiles()
   try{
     return await new Promise<RecordV1|undefined>((resolve,reject)=>{
@@ -78,21 +79,18 @@ export async function profileStore(owner:string,action:'ack'|'restore'|'read'|'d
         try{
           result=read.result
           if(action==='read')return
-          if(action==='ack'){
-            if(result&&expected?.revision&&result.base===expected.base&&result.cloud){
-              result={...result,base:expected.revision}
-              store.put(result,key)
-            }
-            return
-          }
           if(!same(result,expected)){
             // Only a concurrent cloud acknowledgment may differ for a normal save.
-            if(action!=='save'||!result?.revision||!expected||!same({...result,base:undefined},{...expected,base:undefined})){
+            if(action!=='save'||!result?.revision||!expected||!same({...result,base:undefined,outbox:undefined,anchor:undefined},{...expected,base:undefined,outbox:undefined,anchor:undefined})){
               tx.abort();return
             }
           }
           if(action==='delete'){
             store.delete(archives(key));store.delete(key);result=undefined;return
+          }
+          if(action==='remoteCopy'){
+            if(!next)throw Error()
+            archive(next);return
           }
           if(action==='checkpoint'){
             if(!result)throw Error()
@@ -107,16 +105,20 @@ export async function profileStore(owner:string,action:'ack'|'restore'|'read'|'d
           }else{
             if(!next)throw Error()
             if(result&&(action==='restore'||action==='recover'))archive(result)
-            if(action==='restore'){
-              // Snapshot transport has no local IDs. Reuse matching historical identities.
-              const prior=result?.index
-              result=indexed(next,prior?{...result!,index:{...prior,active:null}}:undefined)
+            if(action==='restore'||action==='merge'){
+              verifyIndex(next)
+              result=next
             }else{
               const value={...next,base:action==='recover'?undefined:result?.base,revision:crypto.randomUUID()}
               if(action==='recover'){
                 verifyIndex(value)
                 result={...value,cloud:false}
-              }else result=indexed(value,result)
+              }else{
+                const previous=result
+                result=indexed(value,previous)
+                result.anchor=previous?.anchor
+                result.outbox=result.cloud?[...(previous?.outbox??[]),operation(result,previous)]:[]
+              }
             }
           }
           store.put(result,key)
