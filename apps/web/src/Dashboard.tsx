@@ -1,3 +1,4 @@
+import {ProgramPanel} from './ProgramPanel'
 import {Month} from './Month'
 import {Muscles} from './Muscles'
 import {moderate,readiness} from './readiness'
@@ -20,10 +21,10 @@ const fa=(n:number)=>n.toLocaleString('fa-IR')
 const date=(d:Date,month=true)=>d.toLocaleDateString('fa-IR-u-ca-persian',month?{day:'numeric',month:'long'}:{day:'numeric'})
 const short=['ش','ی','د','س','چ','پ','ج']
 const muscles=['سینه','سرشانه','پشت بازو','شکم','پشت','جلو بازو','چهارسر','پشت ران','باسن','ساق']
-type Props={remove:(position:number)=>void,saveDay:(key:string,plan:Plan)=>void,policy:Policy,rows:Exercise[],work:Work,config:ReturnType<typeof preparePlan>|undefined,saved?:Answers,
+type Props={saveProgram:(next:Work)=>void,remove:(position:number)=>void,saveDay:(key:string,plan:Plan)=>void,policy:Policy,rows:Exercise[],work:Work,config:ReturnType<typeof preparePlan>|undefined,saved?:Answers,
   select:(item:Exercise)=>void,start:(plan:Plan)=>void,resume:()=>void,busy:boolean,
   edit:(key:string,plan?:Plan)=>void,tab:Tab,go:(tab:Tab)=>void,signup:()=>void}
-export function Dashboard({remove,saveDay,policy,rows,work,config,saved,select,start,resume,busy,tab,go,signup,edit}:Props){
+export function Dashboard({saveProgram,remove,saveDay,policy,rows,work,config,saved,select,start,resume,busy,tab,go,signup,edit}:Props){
   const [now,setNow]=useState(()=>new Date())
   const [picked,pick]=useState<Date>()
   useEffect(()=>{if(tab!=='week')pick(undefined)},[tab])
@@ -82,6 +83,7 @@ export function Dashboard({remove,saveDay,policy,rows,work,config,saved,select,s
     <div className="dash-heading"><h1>{progress?'پیشرفت من':calendar?'تقویم تمرین':saved?.name?.[0]?'سلام، '+saved.name[0]:'تمرین امروز'}</h1>
       {calendar?<button className="text-btn" onClick={()=>pick(undefined)}>بازگشت به امروز</button>:<small>{days[(now.getDay()+1)%7]}، {date(now)}</small>}
     </div>
+    {calendar&&saved&&<ProgramPanel work={work} now={now} selected={current.key} schedule={config?.prefs.days} busy={busy} save={saveProgram}/>}
     {calendar?<Month selected={selected} pick={pick} work={work} limit={{...horizon,current:!!todaySlot?.plan?.ids.length}}/>:
     <div className="week-strip">{week.map((d,i)=><button key={d.key} aria-current={d.key===today?'date':undefined}
       aria-label={days[i]+' '+date(d.day)+(d.complete?'، تکمیل شده':d.trained?'، ناتمام':d.plan?.ids.length?'، تمرین':'')}

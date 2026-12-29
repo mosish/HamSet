@@ -20,7 +20,28 @@ export function monthDays(date:Date){
   }
   return days
 }
+import {slots as intent,endOf,locked} from './program.ts'
+function pilot(now:Date,work:Work,config?:Config|null){
+  const p=work.program!,today=dateKey(now),plans=new Map<string,Plan>()
+  const rows=intent(p)
+  const generate=(key:string)=>{
+    const row=rows.find(s=>s.date===key)
+    if(!row||!config||locked(work,key))return
+    const prefs={...config.prefs,days:p.days}
+    const draft=planDay(config.choices,prefs,row.weekday)
+    if(draft.ids.length)return {...draft,rest:prefs.rest}
+  }
+  const keys=new Set([...Object.keys(work.plans),...rows.flatMap(s=>s.date?[s.date]:[])])
+  for(const key of [...keys].sort()){
+    if(key<=today)continue
+    const plan=work.plans[key]??generate(key)
+    if(plan?.ids.length&&!('off' in plan&&plan.off))plans.set(key,plan)
+    if(plans.size===4)break
+  }
+  return {today,plans,until:[...plans.keys()].at(-1),currentPilot:generate(today)}
+}
 export function upcoming(now:Date,work:Work,config?:Config|null){
+  if(work.program&&dateKey(now)>=work.program.start&&dateKey(now)<=endOf(work.program))return pilot(now,work,config)
   const today=dateKey(now),plans=new Map<string,Plan>()
   const slots=new Map<number,Plan>()
   if(config)for(const i of config.prefs.days){
@@ -46,7 +67,7 @@ export function weekOf(date:Date,work:Work,config?:Config|null,limit=upcoming(da
   return Array.from({length:7},(_,i)=>{
     const day=shift(first,i),key=dateKey(day)
     const saved=work.plans[key] as (Plan&{off?:boolean})|undefined
-    const draft=config&&key===limit.today?planDay(config.choices,config.prefs,i):undefined
+    const draft='currentPilot' in limit?(key===limit.today?limit.currentPilot:undefined):config&&key===limit.today?planDay(config.choices,config.prefs,i):undefined
     const plan=key>limit.today?limit.plans.get(key):saved?saved.off?undefined:saved:draft&&!draft.off?{...draft,rest:config!.prefs.rest}:undefined
     const history=work.history.filter(h=>h.date===key)
     return {day,key,plan,custom:!!saved,history,complete:history.some(h=>h.done),trained:history.some(h=>h.log.length>0)}
@@ -54,6 +75,6 @@ export function weekOf(date:Date,work:Work,config?:Config|null,limit=upcoming(da
 }
 export function totals(week:ReturnType<typeof weekOf>){
   const sessions=week.flatMap(d=>d.history)
-  return {goal:week.filter(d=>d.plan?.ids.length).length,days:week.filter(d=>d.complete).length,
+  return {goal:week.filter(d=>d.complete||d.plan?.ids.length).length,days:week.filter(d=>d.complete).length,
     sets:sessions.flatMap(h=>h.log).filter(x=>x.j).length,minutes:Math.floor(sessions.reduce((sum,h)=>sum+h.sec,0)/60)}
 }

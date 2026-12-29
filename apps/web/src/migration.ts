@@ -7,7 +7,8 @@ export type Run={date:string,q:Step[],log:Step[],i:number,rest:number,resting:bo
 export type Target={sets?:number,reps?:number}
 export type Plan={treadmillMinutes?:number,targetsById?:Record<string,Target>,before:ExerciseKey[],ids:ExerciseKey[],after:ExerciseKey[],sets:number,reps:number,rest:number}
 export type Template={id:string,version:number,name:string,plan:Plan,items:string[]}
-export type Work={templates?:Template[],plans:Record<string,Plan>,history:Result[],run?:Run|null,source?:string,rest?:number}
+import {validateProgram,type Program} from './program.ts'
+export type Work={program?:Program,templates?:Template[],plans:Record<string,Plan>,history:Result[],run?:Run|null,source?:string,rest?:number}
 export const empty=():Work=>({plans:{},history:[]})
 function check(ok:unknown):asserts ok {if(!ok)throw Error('Invalid workout data')}
 const obj=(x:unknown)=>x!==null&&typeof x==='object'&&!Array.isArray(x)
@@ -15,6 +16,7 @@ const num=(x:unknown)=>Number.isFinite(x)&&Number(x)>=0
 const int=(x:unknown)=>num(x)&&Number.isSafeInteger(x)
 const day=(x:string)=>typeof x==='string'&&/^\d{4}-\d\d-\d\d$/.test(x)&&new Date(x).toISOString().slice(0,10)===x
 export function validateWork(w:Work,ids:Set<ExerciseKey>){
+  if(w?.program!==undefined)validateProgram(w.program)
   check(obj(w)&&obj(w.plans)&&Array.isArray(w.history))
   const known=(id:ExerciseKey)=>ids.has(id)
   const entry=(s:Step,old=false)=>obj(s)&&(known(s.id)||old&&(int(s.id)||typeof s.id==='string'&&/^planfit:[a-z0-9-]+$/.test(s.id)))&&

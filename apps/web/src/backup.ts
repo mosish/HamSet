@@ -144,6 +144,8 @@ export function combine(current:RecordV1|undefined,incoming:RecordV1,created:num
     }
     work.plans={...old.plans,...work.plans}
     meta.templates={...prior.templates,...meta.templates}
+    if(old.program&&work.program&&!same(old.program,work.program))throw Error('Program conflict')
+    if(old.program)work.program??=structuredClone(old.program)
     work.source??=old.source
     work.rest??=old.rest
   }
