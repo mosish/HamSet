@@ -67,3 +67,16 @@ test('Friday session crossing midnight remains in start week with partial timed 
  assert.equal(totals(weekOf(friday,w)).sets,r.sets)
  assert.equal(report(w.history,new Date(2027,0,2),7,0).current.sets,0)
 })
+
+import {programWeeks} from '../src/program.ts'
+test('program weeks retain intent after moves and distinguish skipped, missed, manual and partial dates',()=>{
+ const moved=change(work,first.id,'2027-01-05',today)
+ const w=change(moved,second.id,null,today)
+ const snapshot={...w,plans:{'2027-01-04':{ids:[0]}},history:[
+  {date:'2027-01-05',done:false,log:[{}]},{date:'2027-01-05',done:true,log:[{}]},
+  {date:'2027-01-11',done:false,log:[{}]}]}
+ assert.deepEqual(programWeeks(snapshot,'2027-01-12').map(list=>list.map(x=>x.status)),
+  [['complete','skipped'],['manual','missed'],['partial','pending'],['pending','pending']])
+ assert.equal(programWeeks({...w,run:{date:'2027-01-05'}},'2027-01-06')[0][0].status,'running')
+ assert.deepEqual(programWeeks(empty(),today),[])
+})

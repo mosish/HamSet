@@ -35,3 +35,12 @@ Before release, verify mixed-version clients, restore and rollback across
 two independent accounts, simultaneous offline edits involving workout
 history, and real-device behavior. Review the four-week content with the
 owner. No production deployment or database migration is part of this step.
+
+## Calendar progress
+
+The calendar now groups intent into four expandable weeks and reports one
+status per slot. Moves retain the original week. Skips stay in the denominator.
+History is date-based, so these labels describe activity on scheduled dates,
+including manual workouts. They do not prove adherence to the exercise list.
+No history backfill, persistent counters, new schema or extra generated plans.
+Verified 48 tests, 420 planner comparisons, strict HD release checks and both dashboard emulations. The synthetic photo fixture passes PNG bytes to avoid WebKit path handling.

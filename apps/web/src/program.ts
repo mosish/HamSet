@@ -38,3 +38,16 @@ export function change(w:Work,id:string,to:string|null,today:string):Work{
   validateProgram(program)
   return {...w,program}
 }
+
+// Dates are evidence of activity, not proof of following a specific workout.
+export function programWeeks(w:Work,today:string){
+  if(!w.program)return []
+  const rows=slots(w.program).map(row=>{
+    const d=row.date
+    const history=w.history.filter(h=>h.date===d)
+    const status=!d?'skipped':w.run?.date===d?'running':history.some(h=>h.done)?'complete':
+      history.length?'partial':w.plans[d]?'manual':d<today?'missed':'pending'
+    return {...row,status} as const
+  })
+  return [1,2,3,4].map(week=>rows.filter(r=>r.week===week))
+}
