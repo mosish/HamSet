@@ -1,3 +1,4 @@
+import {Progress} from './Progress'
 import {Downloads} from './Downloads'
 import {useEffect,useState} from 'react'
 import {dateKey,shift,weekOf,totals} from './week'
@@ -37,8 +38,6 @@ export function Dashboard({rows,work,config,saved,select,start,resume,busy,tab,g
   const title=areas.length>4?'تمرین کل بدن':areas.length?areas.slice(0,3).join('، '):'تمرین قدرتی'
   const action=(d?:Date)=>{pick(d);go('week')}
   const next=calendar||plan||!config?undefined:[...week.slice(index+1),...weekOf(shift(now,7),work,config)].find(d=>d.plan?.ids.length)
-  const daily=week.map(d=>totals([d]).sets)
-  const peak=Math.max(1,...daily)
   const done=work.history.filter(h=>h.done)
   const movements=(list:ExerciseKey[],timed=false)=>list.map((id,i)=>{
     const x=lookup(rows,id)!
@@ -68,12 +67,7 @@ export function Dashboard({rows,work,config,saved,select,start,resume,busy,tab,g
       <small>{short[i]}</small><strong>{date(d.day,false)}</strong>
       <i className={d.complete?'checked':d.trained?'partial':d.plan?.ids.length?'scheduled':''} aria-hidden="true">{d.complete?'✓':''}</i>
     </button>)}</div>
-    {progress?<><h2>این هفته</h2>{summary}
-      {stats.sets>0&&<section className="weekly-chart"><h3>ست‌های ثبت‌شده در هفته</h3>
-        <div>{daily.map((n,i)=><button key={i} aria-label={days[i]+'، '+fa(n)+' ست'} onClick={()=>action(week[i]!.day)}>
-          <small>{fa(n)}</small><i style={{height:Math.max(3,78*n/peak),opacity:n?1:.28}}/><small>{short[i]}</small>
-        </button>)}</div>
-      </section>}
+    {progress?<><Progress now={now} work={work} rows={rows} open={action} goal={stats.goal}/>
       <h2>همه تمرین‌ها</h2>
       <p>{fa(done.length)} جلسه کامل · {fa(work.history.length-done.length)} جلسه ناتمام</p>
       {work.history.length?<History work={work} rows={rows}/>:<p>با ثبت اولین ست، گزارش تمرین اینجا نمایش داده می‌شود.</p>}

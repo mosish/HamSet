@@ -1,0 +1,38 @@
+.reports{margin:0 0 24px;--muted:#bebcc4;--prior:#8f87b7}
+.report-period{display:grid;grid-template-columns:repeat(3,1fr);background:#202023;border-radius:16px;padding:4px;gap:4px}
+.report-period button{background:none;color:var(--muted);margin:0;padding:6px;border:0;min-height:44px;font-size:15px;border-radius:12px}
+.report-period button[aria-pressed=true]{background:#ff924c;color:#190900;font-weight:bold}
+.reports button:disabled{opacity:.4;cursor:default}
+.reports .metrics{margin-bottom:12px}
+.report-card{padding:16px;margin:12px 0;background:#202023;border-radius:20px;border:1px solid #ffffff14}
+.report-card h2{font-size:17px}
+.report-card select{padding:7px 10px;background:#302f35;min-height:44px;font-size:15px;max-width:100%;flex:none}
+.report-card .section-title select{width:45%}
+.report-card small{color:#cdcbd3;line-height:1.85}
+.report-total{margin:8px 0 12px}
+.report-total strong{font-size:30px;color:#ffab77;overflow-wrap:anywhere;line-height:1.3}
+.compare-chart{margin:0;padding:0;border:none;background:transparent}
+.compare-chart>div{gap:3px}
+.compare-chart button{flex:1;min-width:0;color:inherit;border-radius:6px}
+.compare-chart button:hover:not(:disabled){background:#ffffff0a}
+.compare-chart span{display:flex;align-items:end;justify-content:center;gap:2px;height:112px;border-bottom:1px solid #ffffff33;background:repeating-linear-gradient(to top,transparent 0 27px,#ffffff0c 27px 28px)}
+.compare-chart span i{width:32%;max-width:19px;min-height:2px;margin:0;border-radius:5px 5px 0 0;background:var(--accent)}
+.compare-chart span i+i,.report-key i+i{background:var(--prior)}
+.compare-chart small{padding-top:6px}
+.report-key{display:flex;align-items:center;gap:7px;margin:8px 0}
+.report-key i{width:10px;height:10px;border-radius:3px;background:var(--accent)}
+.report-key i+i{margin-inline-start:12px}
+.report-pair{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center;gap:4px;margin:16px 0}
+.report-pair div+div{border-inline-start:1px solid #ffffff20}
+.report-pair strong{font-size:19px;color:#ffb585;overflow-wrap:anywhere}
+.report-card details{margin:12px 0 0;background:#18181b;border-radius:12px}
+.report-card summary{font-size:14px;padding:10px}
+.report-card details>small{padding:0 12px 12px}
+.report-card table{width:100%;border-collapse:collapse;font-size:14px;table-layout:fixed;text-align:center}
+.report-card td,.report-card th{border-top:1px solid #ffffff17;padding:8px 2px;overflow-wrap:anywhere}
+.report-card th{font-weight:500;color:#d4cdd0}
+.exercise-report select{width:100%;margin-top:10px}
+.exercise-report svg{display:block;width:100%}
+.reports>.edit-plan{margin-bottom:6px}
+.reports>small{margin:8px 0}
+@media(max-width:365px){.report-card{padding:12px}.report-pair small{font-size:13px}.report-card h2{font-size:16px}}
