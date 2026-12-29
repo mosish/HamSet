@@ -4,6 +4,8 @@ export type Movement = readonly [id:ExerciseKey,title:string,...equipment:number
 export type Groups = readonly (readonly Movement[])[]
 export interface Preferences {
   days:number[]
+  likes?:number[]
+  style?:number
   focus:number[]
   gear:number[]
   risk:number[]

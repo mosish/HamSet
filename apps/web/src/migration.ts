@@ -1,11 +1,12 @@
 import type {ExerciseKey} from './catalog'
 import type {Answers} from './profileStore'
 import type {Field} from './questionnaire'
-export type Step={id:ExerciseKey,time:number|false,j?:number,kg?:number,reps?:number,actual?:number}
-export type Result={date:string,sec:number,done:boolean,total:number,log:Step[]}
-export type Run={date:string,q:Step[],log:Step[],i:number,rest:number,resting:boolean,elapsed:number,since:number,until:number|false}
+import type {Prescription} from './foundation'
+export type Step={rir?:number,restAfter?:number,raiseFrom?:number,id:ExerciseKey,time:number|false,j?:number,kg?:number,reps?:number,actual?:number}
+export type Result={slot?:string,date:string,sec:number,done:boolean,total:number,log:Step[]}
+export type Run={slot?:string,date:string,q:Step[],log:Step[],i:number,rest:number,resting:boolean,elapsed:number,since:number,until:number|false}
 export type Target={sets?:number,reps?:number}
-export type Plan={treadmillMinutes?:number,targetsById?:Record<string,Target>,before:ExerciseKey[],ids:ExerciseKey[],after:ExerciseKey[],sets:number,reps:number,rest:number}
+export type Plan={foundation?:Prescription,treadmillMinutes?:number,targetsById?:Record<string,Target>,before:ExerciseKey[],ids:ExerciseKey[],after:ExerciseKey[],sets:number,reps:number,rest:number}
 export type Template={id:string,version:number,name:string,plan:Plan,items:string[]}
 import {validateProgram,type Program} from './program.ts'
 export type Work={program?:Program,templates?:Template[],plans:Record<string,Plan>,history:Result[],run?:Run|null,source?:string,rest?:number}
@@ -19,10 +20,11 @@ export function validateWork(w:Work,ids:Set<ExerciseKey>){
   if(w?.program!==undefined)validateProgram(w.program)
   check(obj(w)&&obj(w.plans)&&Array.isArray(w.history))
   const known=(id:ExerciseKey)=>ids.has(id)
-  const entry=(s:Step,old=false)=>obj(s)&&(known(s.id)||old&&(int(s.id)||typeof s.id==='string'&&/^planfit:[a-z0-9-]+$/.test(s.id)))&&
+  const entry=(s:Step,old=false)=>obj(s)&&(s.rir===undefined||int(s.rir)&&s.rir<=10)&&(s.restAfter===undefined||s.restAfter===90||s.restAfter===120)&&(s.raiseFrom===undefined||num(s.raiseFrom))&&(known(s.id)||old&&(int(s.id)||typeof s.id==='string'&&/^planfit:[a-z0-9-]+$/.test(s.id)))&&
     (num(s.time)||s.time===false)&&(s.j==null?Number(s.time)>0:int(s.j)&&s.j>0&&num(s.kg)&&num(s.reps))
   function validatePlan(p:Plan){
     check(obj(p)&&[p.ids,p.before,p.after].every(a=>Array.isArray(a)&&a.every(known)))
+    check(p.foundation===undefined)
     if(p.treadmillMinutes!==undefined)check([3,5,10,15,20].includes(p.treadmillMinutes))
     check(int(p.sets)&&p.sets>0&&p.sets<=100&&num(p.reps)&&num(p.rest)&&p.ids.length*p.sets<=10000)
     if(p.targetsById!==undefined){
@@ -51,9 +53,10 @@ export function validateWork(w:Work,ids:Set<ExerciseKey>){
       }
     }
   }
-  for(const h of w.history)check(obj(h)&&day(h.date)&&num(h.sec)&&typeof h.done==='boolean'&&int(h.total)&&Array.isArray(h.log)&&h.total>=h.log.length&&h.log.every(x=>entry(x,true)))
+  const slotOk=(s?:string)=>s===undefined||typeof s==='string'&&/^foundation:1:\d{4}-\d\d-\d\d:[1-4]:[0-6]$/.test(s)
+  for(const h of w.history)check(obj(h)&&slotOk(h.slot)&&day(h.date)&&num(h.sec)&&typeof h.done==='boolean'&&int(h.total)&&Array.isArray(h.log)&&h.total>=h.log.length&&h.log.every(x=>entry(x,true)))
   const r=w.run
-  if(r!=null)check(obj(r)&&day(r.date)&&Array.isArray(r.q)&&r.q.every(x=>entry(x))&&int(r.i)&&r.i<r.q.length&&
+  if(r!=null)check(obj(r)&&slotOk(r.slot)&&day(r.date)&&Array.isArray(r.q)&&r.q.every(x=>entry(x))&&int(r.i)&&r.i<r.q.length&&
     Array.isArray(r.log)&&r.log.length<=r.i&&r.log.every(x=>entry(x))&&num(r.elapsed)&&num(r.since)&&
     (num(r.until)||r.until===false)&&num(r.rest)&&typeof r.resting==='boolean')
   check(w.rest===undefined||num(w.rest))

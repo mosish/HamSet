@@ -26,7 +26,8 @@ export function updatePlan(work:Work,key:string,plan?:Plan):Work{
     if(!plan.ids.length||![plan.sets,plan.reps,plan.rest].every(Number.isSafeInteger)||
        plan.sets<1||plan.sets>100||plan.reps<1||plan.reps>999||plan.rest<0||plan.rest>3600)
       throw Error('Invalid prescription')
-    plans[key]=structuredClone({...plan,off:false,custom:true})
+    const {foundation,...manual}=plan
+    plans[key]=structuredClone({...manual,off:false,custom:true})
   }
   return {...work,plans}
 }

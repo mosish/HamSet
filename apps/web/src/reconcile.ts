@@ -146,7 +146,7 @@ export function reconcile(local:RecordV1,remote:RecordV1,choice?:Choice){
     const alternate=choice==='cloud'?left:right
     const {run,index}=alternate
     if(run.log.length){
-      const entry={date:run.date,sec:Math.floor(run.elapsed/1000),done:false,total:run.q.length,log:run.log}
+      const entry={...(run.slot?{slot:run.slot}:{}),date:run.date,sec:Math.floor(run.elapsed/1000),done:false,total:run.q.length,log:run.log}
       work.history.unshift(entry)
       ordered.unshift({entry,index:{...index,queue:[]}})
     }

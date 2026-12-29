@@ -1,4 +1,50 @@
-# Phase 3 pilot
+# Phase 3 — Foundation
+
+**Owner status** HamSet is pre-launch with no real users. Version 19 is an
+earlier test environment, not a public product release. This supersedes older
+beta wording. Keep that environment unchanged. No main merge or deployment.
+The owner is reserving full regression and device testing for a final phase.
+
+## Current implementation
+
+The owner approved the Foundation name, split, optional reps in reserve (RIR)
+and user-confirmed load progression. New enrollments use foundation version 1.
+The existing pilot stays readable. One to three training days rotate A and B
+in chronological order, four rotate upper and lower. Choose up to four of the
+profile weekdays explicitly. Free days remain available for light activity.
+A missed date with no records can move to a free day within the same cycle.
+
+Foundation selects from filtered catalog groups using gear, setting, level,
+time, muscle focus, preferences, training style and goal. The mobility goal
+favors unweighted choices and the muscle goal favors equipped choices.
+No interpretation of medical notes, diet or sleep. Missing optional data
+does not bypass holds. The existing warm-up and cooldown controls stay opt-in.
+Only today and at most four future plans are exposed. A shorter time budget
+can trim sets and exercises. Manual saves detach the dynamic prescription.
+
+Exercise targets use recent working sets from 28 local dates. The weekly
+values below are ceilings. New movements start at baseline. Partial work,
+zero RIR, missed targets or a comparable volume drop can limit progression.
+Existing muscle moderation also reduces targets. A load prompt in weeks 2–3
+requires two complete, comparable positive-load sessions reaching the rep
+ceiling with at least two RIR. The person chooses the available increment
+and confirms the new weight. There is no automatic load increase.
+
+Only a same-day Foundation start links a run and result to a schedule slot.
+Other workouts remain visible separately. RIR is optional on the last
+repetition set. Rest and timed targets are frozen in the active queue.
+After day 28 the panel summarizes linked work and suggests a next step.
+The 60% and 85% attendance cutoffs are product heuristics. The report
+compares first and last eligible sessions at matched load and set count.
+It does not measure maximal strength. Leaving the cycle removes the schedule
+and its report, while retaining session history.
+
+Final QA should cover held profiles, short time budgets, swaps, consent,
+per-set timing, offline edits, export, rollback, matched session attribution,
+device isolation, interrupted upgrades and both physical phone platforms.
+Specialist content review remains open. No schema migration was applied.
+
+## Historical pilot notes
 
 Branch phase-3/programs-progress starts at e9759d43 (v19 handoff).
 The local sparse checkout has a separate baseline. Compare scoped changes
@@ -58,10 +104,9 @@ A missing log, different load or reduced volume alone cannot diagnose fatigue.
 
 The calendar still uses enrollment weekdays and the v19 split. Explicit
 schedule changes, linked session attribution, reviewed progression, per-item
-rest, effort input and end-of-cycle recommendations remain open. The owner's
-draft below is for discussion only. Do not silently change version 1 schedules.
+rest, effort input and end-of-cycle recommendations remain open. These gaps describe the earlier pilot. See the current implementation above.
 
-## Proposed content for review only
+## Owner-approved Foundation outline
 
 For healthy adults, alternate whole-body A and B on two or three available
 days, or upper/lower twice for experienced users with four suitable days.

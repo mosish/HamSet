@@ -7,6 +7,8 @@ export const remaining=(r:Run,now:number)=>Math.max(0,Math.ceil(Number(r.until)-
 export function begin(w:Work,p:Plan,timed:(id:ExerciseKey)=>boolean,now:number):Work{
   if(w.run)throw Error('Already running')
   const q:Step[]=[]
+  const date=new Date(now-new Date(now).getTimezoneOffset()*60000).toISOString().slice(0,10)
+  const spec=p.foundation?.date===date&&w.program?.id==='foundation'?p.foundation:undefined
   const stretch=(id:ExerciseKey)=>q.push({id,time:duration(p,id)})
   p.before.forEach(stretch)
   for(const id of p.ids){
@@ -16,20 +18,22 @@ export function begin(w:Work,p:Plan,timed:(id:ExerciseKey)=>boolean,now:number):
       const last=[...h.log].reverse().find(x=>x.id===id&&x.kg!==undefined)
       if(last){kg=last.kg!;break}
     }
-    for(let j=1;j<=(target?.sets??p.sets);j++)q.push({id,j,kg,reps:target?.reps??p.reps,time:timed(id)?30:0})
+    for(let j=1;j<=(target?.sets??p.sets);j++)q.push({id,j,kg,reps:target?.reps??p.reps,time:timed(id)?(id===551?p.foundation?.seconds??30:30):0,
+      ...(p.foundation?{restAfter:p.foundation.rest[id]}:{}),
+      ...(spec?.raise[id]&&j===1&&target?.sets===p.sets?{raiseFrom:spec.raise[id]}:{})})
   }
   p.after.forEach(stretch)
   if(!q.length)throw Error('Empty plan')
-  const date=new Date(now-new Date(now).getTimezoneOffset()*60000).toISOString().slice(0,10)
-  return {...w,run:{date,q,log:[],i:0,rest:p.rest,resting:false,elapsed:0,since:now,until:q[0]!.time}}
+
+  return {...w,run:{...(spec?{slot:spec.slot}:{}),date,q,log:[],i:0,rest:p.rest,resting:false,elapsed:0,since:now,until:q[0]!.time}}
 }
 export type Action='pause'|'resume'|'finish'|'complete'|'skip'|'extend'|'endRest'
-export function transition(w:Work,action:Action,now:number,values?:{kg:number,reps:number}):Work{
+export function transition(w:Work,action:Action,now:number,values?:{kg:number,reps:number,rir?:number}):Work{
   if(!w.run)throw Error('Missing session')
   const r={...w.run,q:[...w.run.q],log:[...w.run.log]}
   const sec=seconds(r,now),x=r.q[r.i]!
   function finish():Work{
-    const h={date:r.date,log:r.log,sec,total:r.q.length,done:r.log.length===r.q.length}
+    const h={...(r.slot?{slot:r.slot}:{}),date:r.date,log:r.log,sec,total:r.q.length,done:r.log.length===r.q.length}
     return {...w,run:null,history:r.log.length?[h,...w.history]:w.history}
   }
   if(action==='finish')return finish()
@@ -47,6 +51,7 @@ export function transition(w:Work,action:Action,now:number,values?:{kg:number,re
     const entry={...x,actual:x.time?Math.max(0,Math.min(x.time,x.time+sec-Number(r.until))):0}
     if(x.j&&!x.time){
       if(!values||!Number.isFinite(values.kg)||values.kg<0||!Number.isSafeInteger(values.reps)||values.reps<1)throw Error('Invalid set')
+      if(values.rir!==undefined&&(!Number.isInteger(values.rir)||values.rir<0||values.rir>10))throw Error('Invalid RIR')
       Object.assign(entry,values)
     }
     r.log.push(entry)
@@ -55,7 +60,7 @@ export function transition(w:Work,action:Action,now:number,values?:{kg:number,re
   const next=r.q[r.i]!
   if(values&&action==='complete'&&x.id===next.id&&next.j)r.q[r.i]={...next,kg:values.kg}
   r.resting=Boolean(action==='complete'&&x.j&&next.j&&r.rest)
-  r.until=sec+(r.resting?r.rest:Number(next.time))
+  r.until=sec+(r.resting?(x.restAfter??r.rest):Number(next.time))
   return {...w,run:r}
 }
 

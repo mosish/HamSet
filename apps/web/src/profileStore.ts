@@ -26,7 +26,7 @@ export function preparePlan(groups:Groups,a:Answers){
   const score=(id:number,needs:number[])=>4*Number(likes.includes(id))+
     Number([false,needs.some(k=>k<6),needs.some(k=>k>=12&&k<50),!needs.length][style]??false)
   const choices=groups.map(list=>list.map(([id,title,...items])=>[id,title,...requirements(id,items)] as const).filter(([id])=>!avoid.includes(Number(id))).sort(([x,,...nx],[y,,...ny])=>score(Number(y),ny)-score(Number(x),nx)))
-  const prefs:Preferences={days:ids('days'),gear:ids('gear'),focus:ids('focus'),risk:[],
+  const prefs:Preferences={likes,style,days:ids('days'),gear:ids('gear'),focus:ids('focus'),risk:[],
     home:a.home?.[0]==='1'?1:0,min:Number(a.min?.[0]),rest:60,
     goal:Number(a.goal?.[0]) as Preferences['goal'],level:Number(a.level?.[0]) as Preferences['level'],
     warm:false,cool:false}

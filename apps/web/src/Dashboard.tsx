@@ -79,7 +79,7 @@ export function Dashboard({saveProgram,remove,saveDay,policy,rows,work,config,sa
     const x=lookup(rows,id)!
     return <button className="entry exercise-link" key={i} onClick={()=>select(x)}>
       <img src={imageUrl(x)} alt="" loading="lazy"/>
-      <div>{x.title}<small>{timed?(isMill(id)?fa(plan!.treadmillMinutes??5)+' دقیقه':'۳۰ ثانیه'):fa(plan!.targetsById?.[id]?.sets??plan!.sets)+' ست · '+(id===551||['cardio','sports'].includes(x.part)?'۳۰ ثانیه':fa(plan!.targetsById?.[id]?.reps??plan!.reps)+' تکرار')}</small></div>
+      <div>{x.title}<small>{timed?(isMill(id)?fa(plan!.treadmillMinutes??5)+' دقیقه':'۳۰ ثانیه'):fa(plan!.targetsById?.[id]?.sets??plan!.sets)+' ست · '+(id===551||['cardio','sports'].includes(x.part)?fa(id===551?plan!.foundation?.seconds??30:30)+' ثانیه':fa(plan!.targetsById?.[id]?.reps??plan!.reps)+' تکرار')}{!timed&&plan?.foundation?.rest[id]?' · استراحت '+fa(plan.foundation.rest[id]!)+' ثانیه':''}</small></div>
       <span aria-hidden="true">‹</span>
     </button>
   })
@@ -118,7 +118,12 @@ export function Dashboard({saveProgram,remove,saveDay,policy,rows,work,config,sa
         <button onClick={signup}>ساخت برنامه شخصی</button>
       </div>:plan&&ids.length?<div className="training-cover">
         <div className="eyebrow">{current.custom?(isToday?'تمرین امروز · ذخیره‌شده':'برنامه ذخیره‌شده'):isToday?'برنامه امروز':'برنامه '+days[index]}</div>
-        <h2>{title}</h2>
+        <h2>{plan.foundation?'پایهٔ قدرت · '+plan.foundation.title:title}</h2>
+        {plan.foundation&&<>
+          <p>هفتهٔ {fa(plan.foundation.week)} · هدف {plan.foundation.rir} تکرار ذخیره</p>
+          {!!plan.foundation.held.length&&<small>براساس آخرین ثبت، فشار این حرکت‌ها افزایش نیافت · {plan.foundation.held.map(id=>lookup(rows,id)?.title).join('، ')}</small>}
+          {!!plan.foundation.missing.length&&<small>حرکت سازگار پیدا نشد · {plan.foundation.missing.map(i=>muscles[i]).join('، ')}</small>}
+        </>}
         <p>{fa(ids.length)} حرکت · {fa(ids.reduce<number>((n,id)=>n+(plan.targetsById?.[id]?.sets??plan.sets),0))} ست{!current.custom&&config?' · '+fa(config.prefs.min)+' دقیقه':''}</p>
         {nowPlan&&nowPlan!==plan&&JSON.stringify(nowPlan.targetsById)!==JSON.stringify(plan.targetsById)&&
           <small>برای اجرای امروز با توجه به ریکاوری، مجموع ست‌ها به {fa(ids.reduce<number>((n,id)=>n+(nowPlan.targetsById?.[id]?.sets??nowPlan.sets),0))} تغییر می‌کند.</small>}

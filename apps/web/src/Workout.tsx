@@ -17,7 +17,7 @@ export function Workout({work,run,rows,commit,close,busy,error}:{
   const [confirm,ask]=useState(false)
   const x=run.q[run.i]!,item=lookup(rows,x.id)!
   const left=remaining(run,now),paused=!run.since
-  function act(action:Action,exit=false,values?:{kg:number,reps:number}){
+  function act(action:Action,exit=false,values?:{kg:number,reps:number,rir?:number}){
     if(busy||clockSource.review)return
     const tap=performance.now()
     if(action==='complete'||action==='skip'){
@@ -60,12 +60,29 @@ export function Workout({work,run,rows,commit,close,busy,error}:{
         e.preventDefault()
         if(paused||confirm||busy||run.resting)return
         const data=new FormData(e.currentTarget)
-        act('complete',false,inputs?{reps:Number(data.get('reps')),kg:Number(data.get('kg'))}:undefined)
+        act('complete',false,inputs?{reps:Number(data.get('reps')),kg:Number(data.get('kg')),...(data.get('rir')?{rir:Number(data.get('rir'))}:{})}:undefined)
       }}>
         {inputs&&<div className="controls">
           <label className="answer">تکرار<input type="number" name="reps" min="1" max="9007199254740991" step="1" required defaultValue={x.reps}/></label>
           <label className="answer">وزنه (کیلوگرم)<input type="number" name="kg" min="0" step="any" required defaultValue={x.kg}/></label>
         </div>}
+        {inputs&&run.slot&&run.q[run.i+1]?.id!==x.id&&<label className="answer">با فرم درست چند تکرار دیگر می‌توانستی انجام بدهی؟
+          <select name="rir" defaultValue=""><option value="">اختیاری</option>
+            {[0,1,2,3,4,5,6,7,8,9,10].map(n=><option key={n} value={n}>{fa(n)}</option>)}
+          </select>
+        </label>}
+        {inputs&&!!x.raiseFrom&&<details className="session-list">
+          <summary>پیشنهاد افزایش وزنه از {fa(x.raiseFrom)} کیلوگرم</summary>
+          <p>در دو نوبت به سقف تکرار رسیدی. اگر فرم حرکت مناسب بود و احساس آمادگی داری، کوچک‌ترین وزنهٔ بالاتر را انتخاب کن.</p>
+          <label>وزنهٔ جدید (کیلوگرم)<input name="proposal" type="number" step="any"/></label>
+          <button type="button" onClick={e=>{
+            const form=e.currentTarget.form!
+            const next=Number(new FormData(form).get('proposal'))
+            if(!Number.isFinite(next)||next<=x.raiseFrom!){window.alert('وزنه‌ای بیشتر از مقدار قبلی وارد کن.');return}
+            if(window.confirm('وزنهٔ این ست به '+fa(next)+' کیلوگرم تغییر کند؟'))
+              (form.elements.namedItem('kg') as HTMLInputElement).value=String(next)
+          }}>تأیید وزنهٔ پیشنهادی من</button>
+        </details>}
         {!paused&&!run.resting&&!confirm&&<button>{inputs?'ثبت ست':'ثبت حرکت'}</button>}
       </form>
       {confirm?<><p>پایان جلسه؟ فقط موارد ثبت‌شده در سوابق می‌مانند.</p>
@@ -90,7 +107,7 @@ export function History({work,rows,remove}:{work:Work,rows:Exercise[],remove?:(p
   return <details><summary>سوابق تمرین · {fa(work.history.length)}</summary>
     {work.history.map((h,i)=><details key={i}><summary>{h.date} · {h.done?'کامل':'ناتمام'} · {fa(h.log.length)} از {fa(h.total)}</summary>
       <time dir="ltr">{clock(h.sec)}</time>
-      {h.log.map((x,j)=><p key={j}>{lookup(rows,x.id)?.title??String(x.id)} · {x.time?fa(typeof x.actual==='number'?x.actual:x.time)+' ثانیه':fa(x.reps!)+' تکرار · '+fa(x.kg!)+' کیلوگرم'}</p>)}
+      {h.log.map((x,j)=><p key={j}>{lookup(rows,x.id)?.title??String(x.id)} · {x.time?fa(typeof x.actual==='number'?x.actual:x.time)+' ثانیه':fa(x.reps!)+' تکرار · '+fa(x.kg!)+' کیلوگرم'}{x.rir!==undefined?' · '+fa(x.rir)+' تکرار ذخیره':''}</p>)}
       {remove&&<button type="button" className="text-btn" onClick={()=>remove(i)}>حذف این جلسه</button>}
     </details>)}
   </details>

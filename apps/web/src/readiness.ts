@@ -70,7 +70,7 @@ export function moderate(p:Plan,states:State[],policy:Policy){
     if(sets<=1)continue
     const lower=active.some(m=>m.lift?.id===row.id&&m.lift.date===m.date&&m.lift.previous&&m.lift.kg<m.lift.previous)
     const count=lower||active.some(m=>m.remaining>=2)?Math.max(1,Math.floor(sets/2)):sets-1
-    targetsById[id]={...target,sets:count}
+    targetsById[id]={...target,sets:count,...(p.foundation&&target?.reps?{reps:Math.min(target.reps,p.foundation.rest[id]===120?8:10)}:{})}
     for(const m of active)affected.add(m.label)
   }
   return {plan:affected.size?{...p,targetsById}:p,affected:[...affected]}
