@@ -27,7 +27,7 @@ const equipment={'body only':'body',kettlebells:'kettlebell','medicine ball':'me
 const modelByAsset=new Map(Object.entries(matches.native).map(([id,asset])=>[asset,Number(id)]))
 const rows=Object.keys(steps).map(key=>{
   const id=Number(key),slug=aliases[key],gear=native[key].equipment
-  return {id,...labels.get(id),model:id,legacyId:slug?'planfit:'+slug:undefined,hd:matches.native[key]??video[slug],
+  return {id,...labels.get(id),primary:native[key].primaryMuscles,secondary:native[key].secondaryMuscles,model:id,legacyId:slug?'planfit:'+slug:undefined,hd:matches.native[key]??video[slug],
     equipment:equipment[gear]??gear??'unspecified',name:native[key].name,
     alias:slug && (titles[slug]+' '+external.find(x=>x.slug===slug).name),steps:steps[key]}
 })

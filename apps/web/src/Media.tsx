@@ -55,6 +55,7 @@ function Model({id}:{id:number}){
 }
 
 export function imageUrl(item:Exercise){
+  if(item.id==='planfit:kneeling-upper-back-rotation')return new URL('./rotation.webp',import.meta.url).href
   const key=item.hd ?? (item.model===undefined?undefined:'native-'+item.model)
   return key===undefined?undefined:import.meta.env.BASE_URL+'posters/'+key+'.webp'
 }

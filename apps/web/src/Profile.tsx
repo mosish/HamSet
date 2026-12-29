@@ -1,3 +1,8 @@
+import {Icon,sections,Question} from './ProfileFields'
+import {Portrait} from './Portrait'
+import {moderate,readiness} from './readiness'
+import {equipmentPolicy} from './compatibility'
+import {Equipment} from './Equipment'
 import {Backups} from './Backups'
 import {removeSession,verifyIndex} from './backup'
 import {sync,removeSnapshot} from './sync'
@@ -8,7 +13,7 @@ import {weekOf,dateKey} from './week'
 import type {ReactNode} from 'react'
 import {Dashboard} from './Dashboard'
 import type {Tab} from './Navigation'
-import {Workout,History,lookup} from './Workout'
+import {Workout,lookup} from './Workout'
 import {begin} from './session'
 import {empty,type Work,type Plan} from './migration'
 import {ImportBackup,downloadBackup} from './ImportBackup'
@@ -24,21 +29,6 @@ import {imageUrl} from './Media'
 
 const fa=(n:number)=>n.toLocaleString('fa-IR')
 const failure='ذخیره انجام نشد. دسترسی مرورگر به حافظه را بررسی کنید و دوباره تلاش کنید.'
-function Question({field,values}:{field:Field,values:string[]}){
-  const [key,title,options,multi]=field
-  const required=mandatory.includes(key)
-  const label=title+(required?' *':'')
-  if(typeof options==='object'){
-    const list=Object.entries(options)
-    const choices=list.map(([id,text])=><label key={id}>
-      <input type={multi?'checkbox':'radio'} name={key} value={id} defaultChecked={values.includes(id)} required={!multi&&required}/>{text}
-    </label>)
-    return list.length>15?<details><summary>{label}</summary>{choices}</details>:<fieldset><legend>{label}</legend>{choices}</fieldset>
-  }
-  return <label className="answer">{label}<input name={key} required={required} defaultValue={values[0]} maxLength={300}
-    type={options===undefined?'text':'number'} min={options} max={typeof multi==='number'?multi:undefined}
-    step={['min','age','frequency','daily','quality','stress','energy'].includes(key)?1:'any'}/></label>
-}
 export function Profile({rows,select,playing,setPlaying,owner,setSetup,tab,go:navigate,library}:{library:(add?: (x:Exercise)=>void)=>ReactNode,tab:Tab,go:(tab:Tab)=>void,owner:string,setSetup:(v:boolean)=>void,playing:boolean,setPlaying:(b:boolean)=>void,rows:Exercise[],select:(x:Exercise)=>void}){
   const pages=useMemo(()=>questionnaire(Object.fromEntries(rows.filter(r=>typeof r.id==='number'&&r.group!==10).map(r=>[r.id,r.title]))),[rows])
   const [record,setRecord]=useState<RecordV1>()
@@ -186,6 +176,7 @@ export function Profile({rows,select,playing,setPlaying,owner,setSetup,tab,go:na
   }
   function start(p:Plan){
     if(work.run||writing)return
+    if(policy.blocked(p)){warn('تجهیزات این برنامه را بررسی کن و حرکت ناسازگار را جایگزین کن.');return}
     const timed=(id:Plan['ids'][number])=>id===551||['cardio','sports'].includes(lookup(rows,id)?.part??'')
     void commit(begin(work,p,timed,Date.now()))
   }
@@ -201,12 +192,13 @@ export function Profile({rows,select,playing,setPlaying,owner,setSetup,tab,go:na
   if(step>=0&&!busy){
     const page=pages[step]
     const primary=[
-      ['name','age','height','weight'],['level','status'],['lift0','lift1','lift2','cardio'],['goal','timeframe'],
+      ['name','sex','age','height','weight','target'],['level','status'],['lift0','lift1','lift2','cardio'],['goal','timeframe'],
       ['days','min','home','gear'],['risk','hold'],['sleep','quality','stress'],['balance','protein'],['style','like','avoid']
     ][step]??[]
-    const visible=page?.[1].filter(([key])=>primary.includes(key))??[]
+    const visible=page?.[1].filter(([key])=>primary.includes(key)).sort(([a],[b])=>primary.indexOf(a)-primary.indexOf(b))??[]
     const extra=page?.[1].filter(([key])=>!primary.includes(key))??[]
-    const renderField=(f:Field)=><Question key={f[0]} field={f} values={draft[f[0]]??[]}/>
+    const renderField=(f:Field)=>f[0]==='home'?<Equipment key="location" initial={draft}/>:f[0]==='gear'?null:
+      <Question key={f[0]} field={f} values={draft[f[0]]??[]} answers={draft} update={v=>setDraft(d=>({...d,[f[0]]:[v]}))}/>
 
     const collect=(form:HTMLFormElement)=>{
       const data=new FormData(form),next={...draft}
@@ -224,9 +216,9 @@ export function Profile({rows,select,playing,setPlaying,owner,setSetup,tab,go:na
       setDraft(next);move(reviewing?pages.length:step+1)
     }}>
       {step===0&&!saved&&owner!=='local'&&backups}
-      <div className="eyebrow">مرحله {fa(step+1)} از {fa(pages.length+1)}</div>
-      <progress aria-label="پیشرفت پرسش‌نامه" value={step+1} max={pages.length+1}/>
-      <h2 tabIndex={-1}>{page?.[0]??'مرور و ذخیره'}</h2>
+      <div className="eyebrow">{reviewing?'ویرایش پروفایل':'مرحله '+fa(step+1)+' از '+fa(pages.length+1)}</div>
+      {!reviewing&&<progress aria-label="پیشرفت پرسش‌نامه" value={step+1} max={pages.length+1}/>}
+      <h2 className="form-heading" tabIndex={-1}><Icon name={sections[step]??'settings'}/>{page?.[0]??'مرور و ذخیره'}</h2>
       {step===0&&state&&!saved&&<small>{state}</small>}
       <p className="subhead">{['دوست داری چی صدات کنیم؟','تمرین‌های قبلی‌ات را بهتر بشناسیم.','وزنه و تکرار تقریبی هم کافی است.','با چه هدفی تمرین می‌کنی؟','چه روزهایی و کجا تمرین می‌کنی؟','اگر مطمئن نیستی، توقف پیشنهادها را انتخاب کن.','معمولاً بعد از تمرین چطور استراحت می‌کنی؟','هر قدر راحتی درباره تغذیه‌ات بگو.','کدام حرکت‌ها را ترجیح می‌دهی؟','پیش از ساخت برنامه پاسخ‌هایت را بررسی کن.'][step]}</p>
       {page?<><small>{visible.some(([k])=>mandatory.includes(k))?'پاسخ به موارد ستاره‌دار ضروری است.':'پاسخ‌های این مرحله اختیاری‌اند.'}</small>
@@ -234,13 +226,13 @@ export function Profile({rows,select,playing,setPlaying,owner,setSetup,tab,go:na
         {!!extra.length&&<details className="optional"><summary>{['اطلاعات بیشتر درباره بدن','جزئیات سابقه تمرین','سایر حرکات و فعالیت‌ها','اولویت عضلات و اهداف دیگر','سایر ترجیحات زمانی','جزئیات آسیب و محدودیت‌ها','جزئیات بازیابی','جزئیات تغذیه','ترجیحات بیشتر'][step]} · اختیاری</summary>{extra.map(renderField)}</details>}
         </>:
         <><p>اطلاعات روی دستگاه ذخیره می‌شوند. از دستگاه مشترک استفاده نکن.</p>
-        {owner!=='local'&&<label><input type="checkbox" checked={cloud} onChange={e=>allow(e.target.checked)}/> ارسال تغییرات بین دستگاه‌ها و همگام‌سازی پاسخ‌ها از جمله اطلاعات سلامت، برنامه‌ها، جلسات و ست‌ها با حسابم را می‌خواهم. غیرفعال کردن، نسخه قبلی حساب را پاک نمی‌کند.</label>}
+        {owner!=='local'&&<label className="cloud-switch"><input type="checkbox" checked={cloud} onChange={e=>allow(e.target.checked)}/> ارسال تغییرات بین دستگاه‌ها و همگام‌سازی پاسخ‌ها از جمله اطلاعات سلامت، برنامه‌ها، جلسات و ست‌ها با حسابم را می‌خواهم. غیرفعال کردن، نسخه قبلی حساب را پاک نمی‌کند.</label>}
          {pages.map(([title,fields],i)=><details key={title}><summary>{title}</summary>
           {fields.map(([k,label,options])=>draft[k]?.length?<div key={k}>{label} · {draft[k].map(v=>typeof options==='object'?Object.entries(options).find(([id])=>id===v)?.[1]:v).join('، ')}</div>:null)}
           <button type="button" onClick={()=>{review(true);move(i)}}>ویرایش {title}</button></details>)}</>}
       <div className="actions">
       {alert}
-      <button disabled={busy}>{page?reviewing?'بازگشت به مرور':'ادامه':'ذخیره و نمایش برنامه'}</button>
+      <button disabled={busy}>{page?reviewing?'بررسی تغییرات':'ادامه':'ذخیره و نمایش برنامه'}</button>
       <div className="controls">
         {step>0&&!reviewing&&<button type="button" disabled={busy} onClick={e=>{setDraft(collect(e.currentTarget.form!));move(step-1)}}>قبلی</button>}
         {(owner==='local'||saved)&&<button type="button" disabled={busy} onClick={()=>{setDraft({});move(-1)}}>انصراف</button>}
@@ -249,7 +241,8 @@ export function Profile({rows,select,playing,setPlaying,owner,setSetup,tab,go:na
     </form>
   }
   if(busy)return <p>در حال بررسی پروفایل…</p>
-  const plan=saved&&preparePlan(groups as unknown as Groups,saved)
+  const policy=equipmentPolicy(rows,groups as unknown as Groups,saved??{})
+  const plan=saved&&preparePlan(policy.expanded,saved)
   if(plan)plan.prefs.rest=work.rest??60
   function openEditor(key:string,initial?:Plan,add?:Exercise){
     warn('');notify('');edit({key,plan:initial,add})
@@ -257,9 +250,10 @@ export function Profile({rows,select,playing,setPlaying,owner,setSetup,tab,go:na
   function quickAdd(item:Exercise){
     const today=new Date()
     const slot=weekOf(today,work,plan).find(x=>x.key===dateKey(today))!
-    openEditor(slot.key,slot.plan,item)
+    const base=slot.plan&&!slot.custom?moderate(slot.plan,readiness(work,policy,slot.key),policy).plan:slot.plan
+    openEditor(slot.key,base,item)
   }
-  const builder=editor&&<Builder libraryId={editor.libraryId} templates={work.templates??[]}
+  const builder=editor&&<Builder policy={policy} libraryId={editor.libraryId} templates={work.templates??[]}
     change={(name,plan,id)=>void changeTemplates(()=>saveTemplate(work,name,plan,id))}
     remove={id=>void changeTemplates(()=>({...work,templates:work.templates?.filter(t=>t.id!==id)}))} date={editor.key} initial={editor.plan} add={editor.add} rows={rows}
     busy={writing} error={error} custom={!!work.plans[editor.key]} close={()=>{warn('');edit(undefined)}}
@@ -273,13 +267,28 @@ export function Profile({rows,select,playing,setPlaying,owner,setSetup,tab,go:na
     {notice&&<p role="status">{notice}</p>}
     {library(saved&&!work.run?quickAdd:undefined)}{builder}
   </>
-  if(tab!=='profile')return <>{!editor&&alert}{(conflict||record?.cloud&&!enabled)&&<button onClick={()=>navigate('profile')}>بررسی همگام‌سازی در برنامه من</button>}{builder}<Dashboard edit={openEditor} rows={rows} tab={tab} go={navigate} work={work} config={plan} saved={saved}
+  if(tab!=='profile')return <>{!editor&&alert}{(conflict||record?.cloud&&!enabled)&&<button onClick={()=>navigate('profile')}>بررسی همگام‌سازی در پروفایل</button>}{builder}<Dashboard remove={eraseSession} saveDay={(key,p)=>void commit(updatePlan(work,key,p),false,true)} policy={policy} edit={openEditor} rows={rows} tab={tab} go={navigate} work={work} config={plan} saved={saved}
     busy={writing} start={start} select={select} resume={()=>showPlayer(true)} signup={()=>{setDraft({});move(0)}}/></>
   return <section className="intake">
     {builder}
-    <h2>{saved?'برنامه هفتگی '+(saved.name?.[0]??'من'):'ساخت پروفایل تمرینی'}</h2>
+    {saved?<><Portrait owner={owner} name={saved.name?.[0]||'ورزشکار'}/>
+      <details className="profile-sections"><summary>ویرایش اطلاعات فردی و تمرینی</summary>
+        <div className="section-menu">{pages.map(([title],i)=><button disabled={writing} key={title} onClick={()=>{
+          setDraft(saved);confirmRemove(false);review(true);move(i)
+        }}><Icon name={sections[i]!}/><span>{title}</span><b aria-hidden="true">‹</b></button>)}</div>
+      </details></>:<h2>ساخت پروفایل تمرینی</h2>}
     {!saved&&<p>با پاسخ به پرسش‌ها، پیش‌نویس برنامهٔ هفتگی خود را ببینید. اطلاعات فقط روی همین مرورگر می‌ماند.</p>}
     {!editor&&alert}
+    {saved&&<Equipment initial={saved} busy={writing} save={async answers=>{
+       if(!record||writing)throw Error()
+       lock(true);warn('')
+       try{
+         const next={...record,answers}
+         check(next)
+         const value=await profileStore(owner,'save',record,next)
+         setRecord(value);choose(undefined);report('')
+       }finally{lock(false)}
+    }}/>}
     {work.run&&<button disabled={writing} onClick={()=>showPlayer(true)}>باز کردن جلسه نیمه‌تمام</button>}
     {saved&&<details><summary>برنامه‌های من · {fa(work.templates?.length??0)}</summary>
       {!work.run&&<button disabled={writing} onClick={()=>{warn('');edit({key:dateKey(new Date()),libraryId:''})}}>ساخت برنامه جدید</button>}
@@ -287,17 +296,12 @@ export function Profile({rows,select,playing,setPlaying,owner,setSetup,tab,go:na
         {t.plan.ids.map((id,i)=><p key={i}>{lookup(rows,id)?.title} · {fa(t.plan.targetsById?.[id]?.sets??t.plan.sets)} ست</p>)}
         <Downloads items={[...t.plan.before,...t.plan.ids,...t.plan.after].map(id=>lookup(rows,id)!)}/>
         {!work.run&&<button disabled={writing} onClick={()=>{warn('');edit({key:dateKey(new Date()),libraryId:t.id,plan:t.plan})}}>ویرایش {t.name}</button>}
-        {!work.run&&<button disabled={writing} onClick={()=>start(t.plan)}>اجرای {t.name}</button>}
+        {!work.run&&policy.blocked(t.plan)?<small>برای جایگزینی حرکت ناسازگار، برنامه را ویرایش کن.</small>:!work.run&&<button disabled={writing} onClick={()=>start(t.plan)}>اجرای {t.name}</button>}
       </details>)}
     </details>}
     <Downloads items={rows} manage/>
-    {work.history.length>0&&<History work={work} rows={rows} remove={eraseSession}/>}
-    {Object.entries(work.plans).map(([date,p])=><details key={date}><summary>برنامه ذخیره‌شده · {date}</summary>
-      {[...p.before,...p.ids,...p.after].map((id,i)=><div key={i}>{lookup(rows,id)?.title}</div>)}
-      {!work.run&&p.ids.length>0&&<button disabled={writing} onClick={()=>start(p)}>اجرای برنامه ذخیره‌شده برای امروز</button>}
-    </details>)}
     {!saved&&<small>انتقال فایل فقط پیش از ساخت پروفایل در دسترس است.</small>}
-    <button disabled={writing} onClick={()=>{setDraft(saved??{});confirmRemove(false);move(0)}}>{saved?'ویرایش پروفایل':'شروع پرسش‌نامه'}</button>
+    <button disabled={writing} onClick={()=>{setDraft(saved??{});confirmRemove(false);move(0)}}>{saved?'ویرایش کامل پروفایل':'شروع پرسش‌نامه'}</button>
     {saved&&owner!=='local'&&<div>
       {record?.cloud&&!enabled&&<div>
         <p>برای ادامه همگام‌سازی بین دستگاه‌ها، ارسال پاسخ‌های سلامت، برنامه‌ها، جلسات و ست‌ها را تأیید کن. تا آن زمان تغییرات فقط روی دستگاه ذخیره می‌شوند.</p>
@@ -327,7 +331,6 @@ export function Profile({rows,select,playing,setPlaying,owner,setSetup,tab,go:na
     {backups}
     {record?.work?.source&&<button onClick={()=>downloadBackup(record.work!.source!)}>دریافت فایل اصلی انتقال</button>}
     {saved&&(plan?<><p>{fa(plan.prefs.days.length)} روز در هفته · هر جلسه {fa(plan.prefs.min)} دقیقه</p>
-      <button onClick={()=>navigate('week')}>مشاهده تقویم تمرین</button>
       <small>پیش‌نویس بر اساس زمان، سطح، هدف، تجهیزات و ترجیحات انتخابی است. متن آزاد و اطلاعات پزشکی تحلیل نمی‌شوند.</small></>:<p>پیشنهاد خودکار تا بررسی پروفایل متوقف است.</p>)}
     {saved&&!writing&&<div className="controls">{remove?<><small>پروفایل، سوابق و همه نسخه‌های پشتیبان این پروفایل در مرورگر حذف می‌شوند. ابتدا فایل پشتیبان بگیر. اگر نسخه ابری داری، پس از ورود دوباره بازیابی می‌شود.</small><button onClick={()=>persist(true)}>تأیید حذف پروفایل</button><button onClick={()=>confirmRemove(false)}>لغو</button></>:<button onClick={()=>confirmRemove(true)}>حذف پروفایل محلی</button>}</div>}
   </section>

@@ -48,7 +48,7 @@ const read=()=>page.evaluate(()=>new Promise(resolve=>{
       return [reg?.installing?.state,reg?.active?.state,document.visibilityState]
     }).catch(()=>[])),15000)
     try{await page.waitForFunction(()=>navigator.serviceWorker.controller!==null,null,{timeout:180000,polling:300})}finally{clearInterval(status)}
-    await click('برنامه من')
+    await page.getByRole('button',{name:/^(برنامه من|پروفایل)$/}).click()
     await page.getByText('انتقال از نسخه قبلی').click()
     const sample={p:{name:'QA',days:[0],home:0,gear:[],focus:[],risk:[],goal:0,level:1,min:30,rest:0},history:[],plans:{},
       run:{date:'2026-12-29',q:Array.from({length:5},(_,i)=>({id:230,time:0,j:i+1,kg:5,reps:9})),

@@ -1,0 +1,77 @@
+import type {ExerciseKey} from './catalog'
+import type {Plan,Work} from './migration'
+import type {Policy} from './compatibility'
+import {labels} from './extras.ts'
+
+const days=(key:string)=>Date.parse(key+'T00:00:00Z')/86400000
+type Lift={date:string,id:ExerciseKey,title:string,kg:number,reps:number,previous?:number}
+type State={label:string,date?:string,sets:number,assists:number,remaining:number,window:number,lift?:Lift}
+function involved(policy:Policy,id:ExerciseKey){
+  const row=policy.byId.get(id)
+  if(!row)return []
+  const group=policy.muscles.get(row.id)??(row.part==='lower_back'?4:undefined)
+  const name=row.name.toLowerCase()
+  if(group==null&&row.part==='leg'){
+    if(/calf/.test(name))return [9]
+    if(/leg curl|deadlift/.test(name))return [7,8]
+    if(/glute|hip thrust|bridge/.test(name))return [8,7]
+    if(/squat|lunge|leg press/.test(name))return [6,8]
+  }
+  if(group==null||group>9)return []
+  if(group===0&&/press|push.?up/.test(name))return [0,2,1]
+  if(group===1&&/press/.test(name))return [1,2]
+  if(group===4&&/row|pulldown|pull.up|chin.up/.test(name))return [4,5]
+  if(group===6&&/press|squat|lunge/.test(name))return [6,8]
+  if(group===8&&/bridge/.test(name))return [8,7]
+  return [group]
+}
+
+// Calendar-day planning heuristic. Logs have no reliable time-of-day or velocity.
+export function readiness(work:Work,policy:Policy,key:string){
+  const states:State[]=labels.map(label=>({label,sets:0,assists:0,remaining:0,window:0}))
+  const lifts=new Map<string,Lift>()
+  const today=days(key)
+  const sessions=work.run?[...work.history,work.run]:[...work.history]
+  for(const session of sessions.filter(h=>days(h.date)<=today).sort((a,b)=>a.date.localeCompare(b.date))){
+    for(const s of session.log){
+      if(!s.j||s.time&&s.actual===0)continue
+      const row=policy.byId.get(s.id)
+      if(!row||['cardio','sports','mobility'].includes(row.part))continue
+      const groups=involved(policy,row.id)
+      groups.forEach((g,i)=>{
+        const m=states[g]!
+        if(m.date!==session.date){m.date=session.date;m.sets=0;m.assists=0}
+        if(i)m.assists++
+        else m.sets++
+        const window=m.sets+m.assists*0.5>=8?3:2
+        const remaining=window-(today-days(session.date))
+        if(remaining>=m.remaining){m.remaining=remaining;m.window=window}
+      })
+      if(!groups.length||s.time||!s.kg||!s.reps)continue
+      const k=row.id+':'+s.reps,old=lifts.get(k)
+      if(old?.date===session.date&&old.kg>=s.kg)continue
+      const lift={id:row.id,title:row.title,date:session.date,kg:s.kg,reps:s.reps,
+        previous:old?.date===session.date?old.previous:old?.kg}
+      lifts.set(k,lift)
+      const m=states[groups[0]!]!
+      if(m.lift?.date!==lift.date||lift.previous||!m.lift?.previous)m.lift=lift
+    }
+  }
+  return states
+}
+export function moderate(p:Plan,states:State[],policy:Policy){
+  const affected=new Set<string>(),targetsById={...p.targetsById}
+  if(policy.suggest)for(const id of p.ids){
+    const row=policy.byId.get(id)
+    if(!row||['cardio','sports','mobility'].includes(row.part))continue
+    const active=involved(policy,id).map(g=>states[g]!).filter(m=>m.remaining>0)
+    if(!active.length)continue
+    const target=targetsById[id],sets=target?.sets??p.sets
+    if(sets<=1)continue
+    const lower=active.some(m=>m.lift?.id===row.id&&m.lift.date===m.date&&m.lift.previous&&m.lift.kg<m.lift.previous)
+    const count=lower||active.some(m=>m.remaining>=2)?Math.max(1,Math.floor(sets/2)):sets-1
+    targetsById[id]={...target,sets:count}
+    for(const m of active)affected.add(m.label)
+  }
+  return {plan:affected.size?{...p,targetsById}:p,affected:[...affected]}
+}

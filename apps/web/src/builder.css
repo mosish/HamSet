@@ -33,3 +33,6 @@
 .downloads progress{width:100%;accent-color:#ff8745}
 .downloads small,.templates small{display:block;margin:8px 0}
 .downloads button{min-height:44px}
+.gear-issue{padding:12px;margin:8px 0;background:#302219;color:#ffc49a;border-radius:12px;font-size:.92rem}
+.gear-issue button{margin-top:8px;width:100%}
+.gear-issue summary{cursor:pointer}

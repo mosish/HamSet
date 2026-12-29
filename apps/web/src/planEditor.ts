@@ -35,8 +35,8 @@ export function saveTemplate(work:Work,name:string,draft:Plan,id?:string):Work{
   const templates=work.templates??[],old=templates.find(t=>t.id===id)
   name=name.trim()
   if(!name||name.length>60||(id&&!old)||templates.some(t=>t.id!==id&&t.name===name))throw Error('Invalid template')
-  const {before,ids,after,sets,reps,rest,targetsById}=draft
-  const plan=structuredClone({before,ids,after,sets,reps,rest,targetsById})
+  const {before,ids,after,sets,reps,rest,targetsById,treadmillMinutes}=draft
+  const plan=structuredClone({before,ids,after,sets,reps,rest,targetsById,treadmillMinutes})
   const keys=(p:Plan)=>[...p.before,...p.ids,...p.after]
   const remaining=old?keys(old.plan).map((key,i)=>({key,id:old.items[i]!})):[]
   const items=keys(plan).map(key=>{

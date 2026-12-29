@@ -5,7 +5,7 @@ export type Step={id:ExerciseKey,time:number|false,j?:number,kg?:number,reps?:nu
 export type Result={date:string,sec:number,done:boolean,total:number,log:Step[]}
 export type Run={date:string,q:Step[],log:Step[],i:number,rest:number,resting:boolean,elapsed:number,since:number,until:number|false}
 export type Target={sets?:number,reps?:number}
-export type Plan={targetsById?:Record<string,Target>,before:ExerciseKey[],ids:ExerciseKey[],after:ExerciseKey[],sets:number,reps:number,rest:number}
+export type Plan={treadmillMinutes?:number,targetsById?:Record<string,Target>,before:ExerciseKey[],ids:ExerciseKey[],after:ExerciseKey[],sets:number,reps:number,rest:number}
 export type Template={id:string,version:number,name:string,plan:Plan,items:string[]}
 export type Work={templates?:Template[],plans:Record<string,Plan>,history:Result[],run?:Run|null,source?:string,rest?:number}
 export const empty=():Work=>({plans:{},history:[]})
@@ -21,6 +21,7 @@ export function validateWork(w:Work,ids:Set<ExerciseKey>){
     (num(s.time)||s.time===false)&&(s.j==null?Number(s.time)>0:int(s.j)&&s.j>0&&num(s.kg)&&num(s.reps))
   function validatePlan(p:Plan){
     check(obj(p)&&[p.ids,p.before,p.after].every(a=>Array.isArray(a)&&a.every(known)))
+    if(p.treadmillMinutes!==undefined)check([3,5,10,15,20].includes(p.treadmillMinutes))
     check(int(p.sets)&&p.sets>0&&p.sets<=100&&num(p.reps)&&num(p.rest)&&p.ids.length*p.sets<=10000)
     if(p.targetsById!==undefined){
       check(obj(p.targetsById))

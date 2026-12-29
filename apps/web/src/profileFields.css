@@ -1,0 +1,64 @@
+.profile-icon{width:22px;height:22px;flex:none;color:#ffa56c;vertical-align:middle}
+.intake .profile-sections[open]{display:block;padding:14px}
+.intake .profile-sections button{display:flex;align-items:center;width:100%;gap:12px;padding:10px 12px;border:1px solid #39383c;border-radius:15px;margin-top:8px;font-size:15px;background:#222226;text-align:right}
+.profile-sections button b{margin-inline-start:auto;font:24px system-ui;color:#b6aaa2}
+.profile-sections .profile-icon,.form-heading .profile-icon{background:#402b22;width:40px;height:40px;padding:9px;border-radius:13px;box-sizing:border-box}
+.survey .form-heading{display:flex;align-items:center;gap:12px;font-size:23px}
+.profile-sections button:active,.intake .profile-sections button:hover{border-color:#ff955f}
+.survey .entry-field{min-width:0;margin:12px 0}
+.intake.survey .entry-field .answer{display:flex;gap:8px;align-items:center;margin:0 0 8px;padding:0}
+.entry-field .answer .profile-icon{width:19px;height:19px}
+.field-control{display:flex;align-items:center;border:1px solid #454448;background:#212125;border-radius:14px;padding:5px;gap:2px}
+.field-control:focus-within{border-color:#ff9959;box-shadow:0 0 0 2px #ff995920}
+.survey .field-control input{flex:1;min-width:0;padding:8px;margin:0;background:transparent;border:0;outline:none;color:white;font-size:16px}
+.field-control input[type=number]{text-align:center;appearance:textfield;direction:ltr}
+.field-control input::-webkit-inner-spin-button{appearance:none}
+.survey .field-control button{margin:0;width:36px;height:38px;min-height:0;padding:0;flex:none;border-radius:10px;background:#353336;color:#ffad75;font-size:20px}
+.survey .identity-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}
+.identity-grid .entry-field:nth-child(-n+3){grid-column:1/-1}
+.survey .identity-grid .entry-field{margin:8px 0}
+.quick-picks{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.survey .quick-picks button{display:flex;align-items:center;justify-content:center;gap:5px;width:auto;flex:auto;padding:7px 10px;margin:0;border:1px solid #454448;background:#252529;color:#dbd8d6;font-size:14px;border-radius:12px}
+.quick-picks .profile-icon{width:18px;height:18px}
+.survey .quick-picks button[aria-pressed=true],.intake.survey label.pick-card:has(input:checked){color:#ffb987;background:#3e281e;border-color:#ff9657}
+.intake.survey .profile-picks{padding:10px 0;border:none;background:transparent;min-width:0}
+.intake.survey label.pick-card{display:flex;align-items:center;gap:12px;background:#222226;border:1px solid #39393d;color:#eee;border-radius:14px;padding:12px;margin:7px 0;cursor:pointer}
+.pick-card span{flex:1}
+.intake.survey .pick-card input,.survey .cloud-switch input{margin:0;width:21px;height:21px;accent-color:#ff9856;flex:none}
+.intake.survey .pick-card input[type=checkbox],.survey .cloud-switch input{appearance:none;display:inline-block;width:42px;height:24px;background:#56565d;border-radius:20px;padding:3px;border:0;vertical-align:middle;cursor:pointer}
+.pick-card input[type=checkbox]:before,.cloud-switch input:before{content:'';display:block;width:18px;height:18px;border-radius:50%;background:white}
+.intake.survey .pick-card input[type=checkbox]:checked,.survey .cloud-switch input:checked{background:#ff9856}
+.pick-card input:checked:before,.cloud-switch input:checked:before{transform:translateX(-18px)}
+.survey .cloud-switch{display:flex;align-items:flex-start;gap:10px;line-height:1.9}
+@media(max-width:370px){.survey .identity-grid{grid-template-columns:1fr}}
+@media(min-width:390px){.survey .profile-picks.toggles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.intake.survey .toggles label.pick-card{margin:0;padding:10px}}
+
+.intake .profile-sections[open]{max-height:none;overflow:visible}
+.section-menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
+.intake .section-menu button{position:relative;display:grid;justify-items:start;gap:7px;margin:0;padding:12px;background:linear-gradient(145deg,#2c2929,#212124);color:#f6eeea;font-size:14px}
+.section-menu button b{position:absolute;left:14px;top:15px}
+.intake .section-menu button:last-child{grid-column:1/-1;display:flex}
+.survey .identity-grid .entry-field:nth-child(3){grid-column:auto}
+.identity-grid .field-control input{padding:7px 0}
+.identity-grid .entry-field:first-child input{padding:7px 10px}
+.identity-grid .entry-field:nth-child(2){grid-row:2}
+.identity-grid .quick-picks button{min-width:40%;margin:0;min-height:44px}
+.identity-grid .entry-field:nth-child(n+3) .answer{font-size:13px;gap:5px}
+@media(max-width:370px){.survey .identity-grid .entry-field:nth-child(3){grid-column:1/-1}}
+
+.survey .identity-grid .entry-field:nth-child(-n+2){grid-column:1/-1}
+.survey .identity-grid .entry-field:nth-child(n+3) .answer{min-height:32px;line-height:1.35}
+.intake.survey .pick-card input[type=checkbox],.survey .cloud-switch input{direction:rtl}
+.survey .target-field{grid-column:1/-1}
+.bmi-guide{border-radius:14px;padding:12px;background:#28211d;margin-top:8px;line-height:1.9}
+.bmi-guide small,.exercise-map small{display:block;color:#ded6cf;font-size:13px}
+.survey .bmi-guide button{margin:8px 0;padding:10px;font-size:14px;background:#442b1a;color:#ffb885;border:1px solid #af663e}
+.exercise-map{margin-block:14px;padding:12px;border:1px solid #414045;background:#1a191d;border-radius:16px}
+.exercise-map h3{margin:0 0 8px}
+.muscle-legend strong{display:block;font-size:14px;line-height:1.9;color:#ff9959}
+.muscle-legend strong+strong{color:#71caff}
+.muscle-legend strong:before{content:'';display:inline-block;background:currentColor;width:10px;height:10px;margin-inline-end:7px;border-radius:50%}
+.exercise-map .body-pair{max-width:390px}
+.exercise-map .body-pair g{mix-blend-mode:color}
+.exercise-map .body-pair g path{fill-opacity:.95}
+

@@ -11,6 +11,8 @@ export interface Exercise {
   part: string
   group?: number
   equipment: string
+  primary?:string[]
+  secondary?:string[]
   extended?: boolean
   steps: string[]
 }

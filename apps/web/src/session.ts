@@ -1,3 +1,4 @@
+import {duration} from './extras.ts'
 import type {ExerciseKey} from './catalog'
 import type {Work,Run,Step,Plan} from './migration'
 
@@ -6,7 +7,7 @@ export const remaining=(r:Run,now:number)=>Math.max(0,Math.ceil(Number(r.until)-
 export function begin(w:Work,p:Plan,timed:(id:ExerciseKey)=>boolean,now:number):Work{
   if(w.run)throw Error('Already running')
   const q:Step[]=[]
-  const stretch=(id:ExerciseKey)=>q.push({id,time:30})
+  const stretch=(id:ExerciseKey)=>q.push({id,time:duration(p,id)})
   p.before.forEach(stretch)
   for(const id of p.ids){
     const target=p.targetsById?.[id]

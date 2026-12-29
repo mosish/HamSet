@@ -37,3 +37,15 @@ Record actual versions and evidence in ../../docs/device-check.md. On installed 
 3. Add reusable templates, per-exercise prescriptions and explicit offline downloads. Show sizes before download. Protect logs from media eviction and test partial download recovery.
 4. Implement export, validation, restore and deletion of the current profile and sessions. The existing original-file export covers the imported snapshot only.
 5. Evolve the opt-in snapshot sync into per-operation sync after the local model is stable. Require server-side owner isolation, a separate consent review for sensitive data, explicit conflict handling, and a durable outbox. Replay the same 100 operations twice with zero duplicate sets or sessions. Confirm denied cross-account and anonymous access with real staging accounts.
+
+## Release 16 — per-muscle planning preview
+
+The user brought a limited recovery feature forward from the deferred backlog. This is a calendar heuristic for workload planning. The logs do not measure force, movement velocity or biological recovery. Do not infer watts or a precise readiness percentage.
+
+- Count logged working sets, including partial sessions. Exclude warm-up, cooldown and treadmill entries. Selected compound lifts assign half credit to assisting groups.
+- Allow two calendar days, or three from a day with at least eight weighted sets. Use the latest applicable end date. These are product defaults, not clinically validated thresholds.
+- While the window remains open, reduce eligible automatic prescriptions by one set, or halve them with two or more days remaining or a comparable drop in load. Keep at least one set. Compare weights only within a movement at equal repetitions. Saved plans require explicit acceptance of a lighter preview.
+- Verify with tests/readiness.test.mjs, tests/browser.cjs and tests/dashboard.cjs. Retain the safety holds, manual plan ownership and active-session queue.
+- Future validation should cover subjective exertion and fatigue, precise timestamps and measured velocity before introducing physiological scores.
+
+Background reading on variation in recovery by effort level: [Morán-Navarro et al.](https://pubmed.ncbi.nlm.nih.gov/28965198/).

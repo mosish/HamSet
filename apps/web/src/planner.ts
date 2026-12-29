@@ -1,5 +1,6 @@
+import type {ExerciseKey} from './catalog'
 // Compatibility engine for existing Saturday-first profiles. No storage or UI dependencies.
-export type Movement = readonly [id:number,title:string,...equipment:number[]]
+export type Movement = readonly [id:ExerciseKey,title:string,...equipment:number[]]
 export type Groups = readonly (readonly Movement[])[]
 export interface Preferences {
   days:number[]
@@ -19,7 +20,7 @@ export interface SessionDraft {
   off:boolean
   sets:number
   reps:number
-  ids:number[]
+  ids:ExerciseKey[]
   before:number[]
   after:number[]
 }
@@ -39,7 +40,7 @@ export function planDay(groups:Groups,p:Preferences,weekday:number):SessionDraft
   })
   const sets=p.min<=15?1:p.level+2
   const max=Math.max(1,Math.floor((p.min*60+p.rest)/(sets*(50+p.rest)+30)))
-  const ids:number[]=[]
+  const ids:ExerciseKey[]=[]
   for(let rank=0;rank<10;rank++){
     for(const list of options){
       const choice=list[rank]
@@ -52,4 +53,11 @@ export function planDay(groups:Groups,p:Preferences,weekday:number):SessionDraft
   return {targets,off:slot<0,sets,reps:repsByGoal[p.goal],ids,
     before:p.warm&&!p.risk.length?[...warm,...warm]:[],
     after:p.cool&&!p.risk.length?[...cool,...cool]:[]}
+}
+
+// Match the actual instructions, including the raised step used for calf work.
+export function requirements(id:ExerciseKey,items:number[]){
+  if(id===306)return [0]
+  if(id===718||id===772)return [...items,63]
+  return items
 }

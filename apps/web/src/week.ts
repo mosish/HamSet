@@ -7,13 +7,47 @@ export function dateKey(d:Date){
 export function shift(d:Date,n:number){
   return new Date(d.getFullYear(),d.getMonth(),d.getDate()+n,12)
 }
-export function weekOf(date:Date,work:Work,config?:{choices:Groups,prefs:Preferences}|null){
+type Config={choices:Groups,prefs:Preferences}
+const persianDay=new Intl.DateTimeFormat('en-u-ca-persian',{day:'numeric'})
+export const numberInMonth=(d:Date)=>Number(persianDay.format(d))
+export function monthDays(date:Date){
+  const first=shift(date,1-numberInMonth(date))
+  const days=[first]
+  for(let i=1;i<31;i++){
+    const d=shift(first,i)
+    if(numberInMonth(d)===1)break
+    days.push(d)
+  }
+  return days
+}
+export function upcoming(now:Date,work:Work,config?:Config|null){
+  const today=dateKey(now),plans=new Map<string,Plan>()
+  const slots=new Map<number,Plan>()
+  if(config)for(const i of config.prefs.days){
+    const draft=planDay(config.choices,config.prefs,i)
+    if(draft.ids.length)slots.set(i,{...draft,rest:config.prefs.rest})
+  }
+  const keys=Object.keys(work.plans).filter(k=>k>today).sort()
+  if(!slots.size){
+    for(const key of keys){
+      const p=work.plans[key] as Plan&{off?:boolean}
+      if(!p.off&&p.ids.length)plans.set(key,p)
+      if(plans.size===4)break
+    }
+  }else for(let i=1;plans.size<4&&i<=7*(4+keys.length);i++){
+    const day=shift(now,i),key=dateKey(day)
+    const p=(work.plans[key]??slots.get((day.getDay()+1)%7)) as (Plan&{off?:boolean})|undefined
+    if(p&&!p.off&&p.ids.length)plans.set(key,p)
+  }
+  return {today,plans,until:[...plans.keys()].at(-1)}
+}
+export function weekOf(date:Date,work:Work,config?:Config|null,limit=upcoming(date,work,config)){
   const first=shift(date,-((date.getDay()+1)%7))
   return Array.from({length:7},(_,i)=>{
     const day=shift(first,i),key=dateKey(day)
     const saved=work.plans[key] as (Plan&{off?:boolean})|undefined
-    const draft=config?planDay(config.choices,config.prefs,i):undefined
-    const plan=saved?saved.off?undefined:saved:draft&&!draft.off?{...draft,rest:config!.prefs.rest}:undefined
+    const draft=config&&key===limit.today?planDay(config.choices,config.prefs,i):undefined
+    const plan=key>limit.today?limit.plans.get(key):saved?saved.off?undefined:saved:draft&&!draft.off?{...draft,rest:config!.prefs.rest}:undefined
     const history=work.history.filter(h=>h.date===key)
     return {day,key,plan,custom:!!saved,history,complete:history.some(h=>h.done),trained:history.some(h=>h.log.length>0)}
   })

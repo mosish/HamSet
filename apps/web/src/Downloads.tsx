@@ -115,7 +115,7 @@ export function Downloads({items,manage=false,day=false}:{items:Exercise[],manag
         <button type="button" onClick={()=>controller.current?.abort()}>توقف دانلود</button></>:
         <button type="button" disabled={over} onClick={()=>void run()}>دانلود کل تمرین برای اجرای آفلاین · {size(total(missing))}</button>}
       {(busy||message)&&<small>{fa(videos.length-missing.length)} از {fa(videos.length)} ویدیو آماده است.</small>}
-      {over&&<small>از مدیریت دانلودهای آفلاین در برنامه من فضا آزاد کن.</small>}
+      {over&&<small>از مدیریت دانلودهای آفلاین در پروفایل فضا آزاد کن.</small>}
       {message&&<small role="status">{message}</small>}
     </section>
   }

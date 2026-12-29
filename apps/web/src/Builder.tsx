@@ -1,3 +1,6 @@
+import {DayExtras} from './DayExtras'
+import {first,isMill,placeMill} from './extras'
+import {swap,type Policy} from './compatibility'
 import {useEffect,useRef,useState} from 'react'
 import {filterCatalog,type Exercise} from './catalog'
 import {Downloads} from './Downloads'
@@ -8,11 +11,12 @@ import {imageUrl} from './Media'
 import './builder.css'
 
 const phases:[Phase,string][]=[['before','گرم کردن'],['ids','تمرین اصلی'],['after','سرد کردن']]
-type Props={libraryId?:string,templates:Template[],change:(name:string,plan:Plan,id?:string)=>void,remove:(id:string)=>void,date:string,rows:Exercise[],initial?:Plan,add?:Exercise,custom:boolean,
+type Props={policy:Policy,libraryId?:string,templates:Template[],change:(name:string,plan:Plan,id?:string)=>void,remove:(id:string)=>void,date:string,rows:Exercise[],initial?:Plan,add?:Exercise,custom:boolean,
   close:()=>void,busy:boolean,error:string,save:(plan?:Plan)=>void}
-export function Builder({libraryId,templates,change,remove,date,rows,initial,add,custom,close,busy,error,save}:Props){
+export function Builder({policy,libraryId,templates,change,remove,date,rows,initial,add,custom,close,busy,error,save}:Props){
   const [draft,set]=useState<Plan>(()=>{
     const plan=initial??{before:[],ids:[],after:[],sets:3,reps:10,rest:60}
+    if(add&&isMill(add.id)&&!plan.ids.some(isMill))return placeMill(plan,add.id===first?'first':'last')
     return add&&!contains(plan.ids,add)?{...plan,ids:[...plan.ids,add.id]}:plan
   })
   const [name,rename]=useState(templates.find(t=>t.id===libraryId)?.name??'')
@@ -29,7 +33,8 @@ export function Builder({libraryId,templates,change,remove,date,rows,initial,add
     return ()=>d.close()
   },[])
   const label=new Date(date+'T12:00:00').toLocaleDateString('fa-IR-u-ca-persian',{weekday:'long',month:'long',day:'numeric'})
-  const matches=phase?filterCatalog(rows,query,{hd:false,extended:false,part:'',equipment:''}):[]
+  const invalid=policy.blocked(draft)
+  const matches=phase?filterCatalog(rows,query,{hd:false,extended:false,part:'',equipment:''}).filter(x=>!isMill(x.id)&&!policy.reason(x.id)):[]
   const duplicate=add&&initial&&contains(initial.ids,add)
   function show(next?:Phase){search('');more(12);pick(next);dialog.current!.scrollTo(0,0)}
   return <dialog className="builder" ref={dialog} aria-labelledby="builder-title" onCancel={e=>{
@@ -41,16 +46,17 @@ export function Builder({libraryId,templates,change,remove,date,rows,initial,add
     {phase?<section>
       <p>{phases.find(x=>x[0]===phase)?.[1]} · {label}</p>
       <input type="search" autoFocus aria-label="جستجوی حرکت برای افزودن" placeholder="نام فارسی یا انگلیسی" value={query} onChange={e=>{search(e.target.value);more(12)}}/>
-      {!matches.length&&<p role="status">حرکتی پیدا نشد.</p>}
+      {!matches.length&&<p role="status">حرکت سازگار با تجهیزاتت پیدا نشد.</p>}
       {matches.slice(0,limit).map(x=>{
         const used=contains(draft[phase],x)
         return <button className="entry" key={x.id} disabled={used} onClick={()=>{
-          set({...draft,[phase]:[...draft[phase],x.id]});show()
+          const next={...draft,[phase]:[...draft[phase],x.id]}
+          set(phase==='after'&&draft.after.some(isMill)?placeMill(next,'last'):next);show()
         }}><img src={imageUrl(x)} alt="" loading="lazy"/>{x.title}<small>{used?'در برنامه':'افزودن'}</small></button>
       })}
       {matches.length>limit&&<button onClick={()=>more(limit+12)}>نمایش بیشتر</button>}
-    </section>:<form onSubmit={e=>{e.preventDefault();if(!busy&&draft.ids.length){if(libraryId!==undefined)change(name,draft,template?.id);else save(draft)}}}>
-      <small>انتخاب دستی محدودیت‌ها و تجهیزات را بررسی نمی‌کند. {libraryId===undefined?'تغییرات این روز فقط با ذخیره برنامه روز ثبت می‌شوند.':'ذخیره در این بخش تقویم را تغییر نمی‌دهد.'}</small>
+    </section>:<form onSubmit={e=>{e.preventDefault();if(!busy&&!invalid&&draft.ids.length){if(libraryId!==undefined)change(name,draft,template?.id);else save(draft)}}}>
+      <small>فقط حرکات سازگار با تجهیزات پروفایل قابل ذخیره‌اند. محدودیت‌های بدنی را خودت بررسی کن. {libraryId===undefined?'تغییرات این روز فقط با ذخیره برنامه روز ثبت می‌شوند.':'ذخیره در این بخش تقویم را تغییر نمی‌دهد.'}</small>
       <details className="templates" open={libraryId!==undefined}><summary>برنامه‌های من · {templates.length.toLocaleString('fa-IR')}</summary>
         <fieldset disabled={busy}>
           {libraryId===undefined&&<small>برای استفاده در این روز، یک برنامه را به پیش‌نویس بیاور و سپس برنامه روز را ذخیره کن.</small>}
@@ -58,15 +64,16 @@ export function Builder({libraryId,templates,change,remove,date,rows,initial,add
             set(structuredClone(t.plan));select(t.id);rename(t.name);ask(false)
           }}>استفاده از {t.name} · {t.plan.ids.length.toLocaleString('fa-IR')} حرکت</button>)}
           <label>نام برنامه<input value={name} maxLength={60} placeholder="مثلاً بالاتنه" onChange={e=>rename(e.target.value)}/></label>
-          {(libraryId===undefined||template)&&<button type="button" disabled={!draft.ids.length||!name.trim()} onClick={()=>change(name,draft)}>ذخیره به‌عنوان برنامه جدید</button>}
+          {(libraryId===undefined||template)&&<button type="button" disabled={invalid||!draft.ids.length||!name.trim()} onClick={()=>change(name,draft)}>ذخیره به‌عنوان برنامه جدید</button>}
           {template&&<>
-            {libraryId===undefined&&<button type="button" disabled={!draft.ids.length||!name.trim()} onClick={()=>change(name,draft,template.id)}>به‌روزرسانی {template.name}</button>}
+            {libraryId===undefined&&<button type="button" disabled={invalid||!draft.ids.length||!name.trim()} onClick={()=>change(name,draft,template.id)}>به‌روزرسانی {template.name}</button>}
             <button className="text-btn" type="button" onClick={()=>{
               if(confirm('این برنامه از فهرست حذف شود؟ برنامه‌های تقویم و سوابق حفظ می‌شوند.'))remove(template.id)
             }}>حذف از برنامه‌های من</button>
           </>}
         </fieldset>
       </details>
+      <DayExtras plan={draft} policy={policy} change={set} busy={busy}/>
       <Downloads items={[...draft.before,...draft.ids,...draft.after].map(id=>lookup(rows,id)!)}/>
       <small>پیش‌فرض جلسه · برای تغییر ست یا تکرار، مقدار دلخواه را زیر حرکت وارد کن.</small>
       {add&&<p role="status">{add.title} {duplicate?'از قبل در برنامه است.':'به پیش‌نویس اضافه شد.'}</p>}
@@ -80,13 +87,18 @@ export function Builder({libraryId,templates,change,remove,date,rows,initial,add
           {draft[key].map((id,i)=>{
             const item=lookup(rows,id)!
             const timed=id===551||['cardio','sports'].includes(item.part)
+            const issue=policy.reason(id)
+            const alternative=issue&&key==='ids'?policy.replacement(id,draft):undefined
             const target=draft.targetsById?.[id]
             return <div key={i}><div className="builder-row"><img src={imageUrl(item)} alt=""/>
-              <div>{item.title}{key!=='ids'&&<small>۳۰ ثانیه</small>}</div>
+              <div>{item.title}{key!=='ids'&&<small>{isMill(id)?(draft.treadmillMinutes??5).toLocaleString('fa-IR')+' دقیقه':'۳۰ ثانیه'}</small>}</div>
               <div className="move">{([-1,1,0] as const).map(a=>
                 <button key={a} type="button" aria-label={(a===0?'حذف ':a===1?'پایین بردن ':'بالا بردن ')+item.title}
-                  disabled={i+a<0||i+a>=draft[key].length} onClick={()=>set(arrange(draft,key,i,a))}>{a===0?'حذف':a===1?'↓':'↑'}</button>)}</div>
+                  disabled={i+a<0||i+a>=draft[key].length||(a!==0&&(isMill(id)||isMill(draft[key][i+a]!)))} onClick={()=>set(arrange(draft,key,i,a))}>{a===0?'حذف':a===1?'↓':'↑'}</button>)}</div>
             </div>
+            {issue&&<div className="gear-issue"><strong>{issue}</strong>
+              {alternative?<button type="button" onClick={()=>set(swap(draft,key,i,alternative.id))}>جایگزینی با {alternative.title}</button>:
+              <small>جایگزین سازگار پیدا نشد. حرکت را حذف کن یا تجهیزات پروفایل را تغییر بده.</small>}</div>}
             {key==='ids'&&<div className="prescription custom-target">
               {(['sets','reps'] as const).map(field=>timed&&field==='reps'?<small key={field}>۳۰ ثانیه</small>:
                 <label key={field}>{field==='sets'?'ست':'تکرار'}
@@ -112,9 +124,10 @@ export function Builder({libraryId,templates,change,remove,date,rows,initial,add
       </fieldset>
       <div className="builder-save">
         {error&&<p role="alert">{error}</p>}
+        {invalid&&<small role="alert">حرکت ناسازگار را جایگزین یا حذف کن.</small>}
         {!draft.ids.length&&<small>حداقل یک حرکت اصلی انتخاب کن.</small>}
-        {libraryId===undefined?<button disabled={busy||!draft.ids.length||reset}>ذخیره برنامه روز</button>:
-          <button disabled={busy||!name.trim()||!draft.ids.length}>{template?'به‌روزرسانی '+template.name:'ذخیره به‌عنوان برنامه جدید'}</button>}
+        {libraryId===undefined?<button disabled={invalid||busy||!draft.ids.length||reset}>ذخیره برنامه روز</button>:
+          <button disabled={invalid||busy||!name.trim()||!draft.ids.length}>{template?'به‌روزرسانی '+template.name:'ذخیره به‌عنوان برنامه جدید'}</button>}
       </div>
     </form>}
   </dialog>

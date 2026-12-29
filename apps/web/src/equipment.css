@@ -1,0 +1,29 @@
+.intake button.gear-open{display:flex;align-items:center;gap:12px;width:100%;background:#281f1b;border:1px solid #845034;color:white;text-align:right;padding:14px;border-radius:16px}
+.gear-open small{display:block;color:#dacbc1;font-weight:400}
+.gear-open>span:last-child{margin-inline-start:auto;color:#ff9145;font-size:26px}
+.gear-stack{display:flex}
+.gear-photo{display:block;aspect-ratio:1;width:100%;background-color:#e7e1dc;background-repeat:no-repeat}
+.gear-stack .gear-photo{width:37px;border:2px solid #281f1b;border-radius:50%}
+.gear-stack .gear-photo+.gear-photo{margin-inline-start:-16px}
+.sheet-0{background-image:url('./gear/0.webp')}
+.sheet-12{background-image:url('./gear/12.webp')}
+.sheet-24{background-image:url('./gear/24.webp')}
+.sheet-36{background-image:url('./gear/36.webp')}
+.sheet-51{background-image:url('./gear/51.webp')}
+dialog.equipment{width:min(96vw,36rem);max-height:91svh;background:#181514;color:white;padding:14px 14px 0;overscroll-behavior:contain}
+.equipment .bar,.gear-tools,.gear-filters{display:flex;align-items:center;gap:8px;margin:10px 0}
+.equipment .bar{justify-content:space-between}
+.equipment .bar h2{margin:0;font-size:18px}
+.gear-tools button{flex:1;width:auto}
+.gear-filters{overflow:auto;padding-bottom:4px}
+.gear-filters button{flex:none;width:auto;min-width:0}
+.equipment button:not(.gear-save button){background:#302b29;border:1px solid #514640;color:white;font-size:13px;padding:8px 12px}
+.equipment .gear-filters button[aria-pressed=true]{color:#ffac73;border-color:#ff9145}
+.equipment input[type=search]{width:100%;box-sizing:border-box}
+.gear-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(94px,1fr));gap:8px}
+.equipment .gear-grid button[aria-pressed]{position:relative;display:flex;align-items:center;flex-direction:column;gap:6px;border:2px solid #38312e;padding:0 0 7px;overflow:hidden;border-radius:12px;line-height:1.6}
+.equipment .gear-grid button[aria-pressed=true]{border-color:#ff9145;background:#492c1b}
+.gear-check{position:absolute;right:4px;top:4px;background:#28201cc9;border-radius:50%;width:21px;height:21px}
+[aria-pressed=true]>.gear-check{background:#ff9145;color:#191412}
+.gear-save{position:sticky;bottom:0;background:#181514;padding:12px 0 max(12px,env(safe-area-inset-bottom))}
+.gear-save button{width:100%;background:#ff9145;color:#191412}

@@ -1,3 +1,4 @@
+import {requirements} from './planner.ts'
 import {operation,type Operation,type Anchor} from './reconcile.ts'
 import {indexed,verifyIndex,same,type Index} from './backup.ts'
 import type {Work} from './migration'
@@ -24,7 +25,7 @@ export function preparePlan(groups:Groups,a:Answers){
   const avoid=ids('avoid'), likes=ids('like'),style=Number(a.style?.[0])
   const score=(id:number,needs:number[])=>4*Number(likes.includes(id))+
     Number([false,needs.some(k=>k<6),needs.some(k=>k>=12&&k<50),!needs.length][style]??false)
-  const choices=groups.map(list=>list.filter(([id])=>!avoid.includes(id)).sort(([x,,...nx],[y,,...ny])=>score(y,ny)-score(x,nx)))
+  const choices=groups.map(list=>list.map(([id,title,...items])=>[id,title,...requirements(id,items)] as const).filter(([id])=>!avoid.includes(Number(id))).sort(([x,,...nx],[y,,...ny])=>score(Number(y),ny)-score(Number(x),nx)))
   const prefs:Preferences={days:ids('days'),gear:ids('gear'),focus:ids('focus'),risk:[],
     home:a.home?.[0]==='1'?1:0,min:Number(a.min?.[0]),rest:60,
     goal:Number(a.goal?.[0]) as Preferences['goal'],level:Number(a.level?.[0]) as Preferences['level'],
@@ -86,7 +87,7 @@ export async function profileStore(owner:string,action:'removeSession'|'merge'|'
             }
           }
           if(action==='delete'){
-            store.delete(archives(key));store.delete(key);result=undefined;return
+            store.delete('portrait:'+key);store.delete(archives(key));store.delete(key);result=undefined;return
           }
           if(action==='remoteCopy'){
             if(!next)throw Error()
@@ -127,6 +128,28 @@ export async function profileStore(owner:string,action:'removeSession'|'merge'|'
           store.put(result,key)
           verify(key,result)
         }catch{try{tx.abort()}catch{/* Already aborted. */}}
+      }
+    })
+  }finally{db.close()}
+}
+
+// Portraits are device-only, outside the sync, export and archive records.
+export async function portrait(owner:string,value?:string|null){
+  const db=await openProfiles()
+  try{
+    return await new Promise<string|null>((resolve,reject)=>{
+      const tx=db.transaction('profiles',value===undefined?'readonly':'readwrite')
+      const store=tx.objectStore('profiles'),key='portrait:'+ownerKey(owner)
+      tx.onabort=()=>reject(tx.error)
+      let result=value??null
+      tx.oncomplete=()=>resolve(result)
+      if(value===undefined){
+        const req=store.get(key)
+        req.onsuccess=()=>{result=req.result??null}
+      }else if(value===null)store.delete(key)
+      else{
+        const check=store.getKey(ownerKey(owner))
+        check.onsuccess=()=>check.result?store.put(value,key):tx.abort()
       }
     })
   }finally{db.close()}
