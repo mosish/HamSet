@@ -1,3 +1,4 @@
+import {feedback} from './feedback'
 import {ProgramPanel} from './ProgramPanel'
 import {Month} from './Month'
 import {Muscles} from './Muscles'
@@ -53,6 +54,14 @@ export function Dashboard({saveProgram,remove,saveDay,policy,rows,work,config,sa
   const nowPlan=!isToday&&!current.custom&&plan&&current.plan?{...plan,
     targetsById:moderate(current.plan,states,policy).plan.targetsById}:plan
   const invalid=plan&&policy.blocked(plan)
+  const notes=plan&&!invalid&&!modified&&policy.suggest?feedback(work,today,current.key,plan):[]
+  const advice={
+    recovery:'برای ریکاوری، ست‌های کمتر را نگه دار.',
+    partial:'جلسهٔ قبل ناقص بود. پیش از تغییر فشار، علت توقف را بررسی کن.',
+    review:'برای مقایسه، وزنه و تکرار هر ست را ثبت کن.',
+    repeat:'تکرارها کمتر از هدف یا نوبت قبل بود. فعلاً فشار را بیشتر نکن.',
+    steady:'در وزنهٔ یکسان به هدف رسیدی. همین عملکرد را با فرم مناسب تکرار کن.'
+  }
   const substitutions=!current.custom&&config?config.choices.flatMap(list=>{
     const first=list[0],used=list.find(([id])=>ids.some(k=>k===id))
     if(!first||!used||!policy.reason(first[0]))return []
@@ -124,6 +133,13 @@ export function Dashboard({saveProgram,remove,saveDay,policy,rows,work,config,sa
         {current.custom?<button disabled={busy} onClick={()=>stage({key,plan:adjustment.plan})}>پیش‌نمایش با ست‌های کمتر</button>:
         <small>برای این گروه‌ها تعداد ست‌ها کمتر شده است.</small>}
       </div>}
+      {notes.length>0&&<details className="session-list">
+        <summary>پیشنهاد بر اساس تمرین‌های قبلی</summary>
+        <small>آخرین ثبت هر حرکت در ۲۸ روز اخیر · حجم وزنه حاصل جمع وزنه × تکرار هر ست است و قدرت را اندازه نمی‌گیرد.</small>
+        {notes.map(n=><p key={n.id}><strong>{lookup(rows,n.id)?.title}</strong> · {date(new Date(n.date+'T12:00:00'))}
+          <br/>{fa(n.sets)} ست · {fa(n.reps)} تکرار{n.kg?' · '+fa(n.kg)+' کیلوگرم':''}
+          {n.volume>0?' · حجم '+fa(n.volume)+' کیلوگرم':''}<br/>{advice[n.reason]}</p>)}
+      </details>}
       {!past&&plan&&!!ids.length&&!work.run&&<>
         <DayExtras plan={plan} policy={policy} change={p=>stage({key,plan:p})} busy={busy} profile={()=>go('profile')}/>
         {modified&&<div className="extras-actions">
