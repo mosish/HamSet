@@ -1,3 +1,4 @@
+import {rule,holdSeconds,homeGear} from './coaching.ts'
 import type {ExerciseKey as Key} from './catalog'
 import type {Policy} from './compatibility'
 import type {Preferences} from './planner'
@@ -24,6 +25,7 @@ const additions:Record<number,string[]>={
 const canonical=(id:Key,p:Policy)=>p.byId.get(id)?.id??id
 export function groupFor(id:Key,p:Policy){
   const k=canonical(id,p)
+  if(rule(k))return rule(k)!.focus
   if(k===floorCalf)return 9
   for(const [g,list] of Object.entries(additions))if(list.some(s=>'planfit:'+s===k))return Number(g)
   return p.muscles.get(k)
@@ -31,11 +33,15 @@ export function groupFor(id:Key,p:Policy){
 export const needs=(id:Key,p:Policy)=>p.needs.get(canonical(id,p))??[]
 export const equipmentFor=(plan:Plan,p:Policy)=>[...new Set([...plan.before,...plan.ids,...plan.after].flatMap(id=>needs(id,p)))]
 const fits=(id:Key,s:Settings,p:Policy,profileOnly=false)=>p.suggest&&!p.reason(id)&&
-  needs(id,p).every(n=>(!s.home||n<6||n>=50)&&(profileOnly||!s.excluded.includes(n)))
+  needs(id,p).every(n=>(!s.home||homeGear(n))&&(profileOnly||!s.excluded.includes(n)))
 export function choicesFor(g:number,s:Settings,p:Policy,profileOnly=false){
   const native=(p.expanded[g]??[]).map(([id])=>id)
+  for(const [id,row] of p.byId){
+    const r=rule(id)
+    if(id===row.id&&r?.focus===g&&r.level<=s.level&&p.approved(id))native.push(id)
+  }
   const more=(additions[g]??[]).map(slug=>('planfit:'+slug) as Key)
-  return [...new Set([...native,...more,...(g===9?[floorCalf as Key]:[])].map(id=>canonical(id,p)))].filter(id=>eligibleSlot(id,g,false)&&fits(id,s,p,profileOnly))
+  return [...new Set([...native,...more,...(g===9?[floorCalf as Key]:[])].map(id=>canonical(id,p)))].filter(id=>(rule(id)?.level??0)<=s.level&&(!rule(id)?.optIn||s.rest>=120)&&eligibleSlot(id,g,false)&&fits(id,s,p,profileOnly))
 }
 export function activeGear(s:Settings,p:Policy){
   // A candidate contributes gear only if its entire kit is in the profile.
@@ -54,6 +60,7 @@ export function initialSettings(plan:Plan|undefined,p:Policy,prefs:Preferences):
 }
 export const exerciseSeconds=(id:Key,plan:Plan,p:Policy)=>{
   const row=p.byId.get(id)
+  if(holdSeconds(id))return holdSeconds(id)!
   if(id===551)return plan.foundation?.seconds??30
   if(row&&['cardio','sports'].includes(row.part))return 30
   return (plan.targetsById?.[id]?.reps??plan.reps)*4*(perSide(id)?2:1)
@@ -70,6 +77,7 @@ export function estimate(plan:Plan,p:Policy){
 export const lastSet=recentSet
 export type Context={work:Work,today:string,date:string,prefs:Preferences,policy:Policy,tired:number[]}
 function target(id:Key,s:Settings,c:Context){
+  if(rule(id)?.optIn)return {sets:2,reps:id===29097?2:4}
   const prev=lastSet(c.work,id,c.today)
   const kind=pattern(id,groupFor(id,c.policy)??3,c.policy)
   const {reps:base,high}=dose(kind,s.level,c.prefs.goal)
@@ -125,9 +133,9 @@ export function generateSession(s:Settings,c:Context,previous?:Plan){
       const kind=pattern(id,g,p)
       const technique=kind==='lunge'&&id==='planfit:dumbbell-backward-lunge'?2:
         kind==='hinge'&&s.level>0&&groups.includes(12)?-2:kind==='legPress'?2:0
-      const unilateral=s.minutes>=50&&s.level>0&&[1,4,5].includes(g)&&perSide(id)?1:0
+      const unilateral=s.minutes>=50&&s.level>0&&[1,4,5,8].includes(g)&&perSide(id)?1:0
       const compound=g<=4&&['row','pull','press'].includes(kind)&&g!==2?2:0
-      return technique+unilateral+compound-Number(fatigued(id))*5+Number(!!p.byId.get(id)?.hd)*2+Number(kit.length>0&&prefs.goal!==4)+Number(prefs.likes?.includes(Number(id))??false)*12+Number(previous?.ids.includes(id)??false)*6+
+      return technique+unilateral+compound-Number(kind==='rotation')*3-Number(fatigued(id))*5+Number(!!p.byId.get(id)?.hd)*2+Number(kit.length>0&&prefs.goal!==4)+Number(prefs.likes?.includes(Number(id))??false)*12+Number(previous?.ids.includes(id)??false)*6+
         Number(style??false)*4+Number(lastSet(c.work,id,c.today)?.done??false)*2+Number(!!p.byId.get(id)?.hd)+
         Number(prefs.goal===4&&!kit.length||prefs.goal===1&&kit.length>0)*2
     }
@@ -136,6 +144,7 @@ export function generateSession(s:Settings,c:Context,previous?:Plan){
   })
   // Give each target an opportunity before assigning extra sets or accessories.
   function add(id:Key,first:boolean){
+    if(rule(id)?.optIn&&(fatigued(id)||s.rest<120||c.tired.includes(-1)))return false
     const t=target(id,s,c)
     const cost=exerciseSeconds(id,{...seed,targetsById:{[id]:t}},p)+s.rest
     if(!remainingSets||budget<cost)return false
@@ -174,7 +183,7 @@ export function generateSession(s:Settings,c:Context,previous?:Plan){
     })
   }
   ids.sort((a,b)=>{
-    const rank=(k:Key)=>pattern(k,groupFor(k,p)!,p)==='lunge'?2.5:priority.indexOf(groupFor(k,p)!)
+    const rank=(k:Key)=>rule(k)?.optIn?-1:pattern(k,groupFor(k,p)!,p)==='lunge'?2.5:priority.indexOf(groupFor(k,p)!)
     return rank(a)-rank(b)
   })
   const plan=phases()
@@ -195,7 +204,7 @@ export function replacements(plan:Plan,phase:Phase,index:number,s:Settings,p:Pol
   const used=new Set([...plan.before,...plan.ids,...plan.after].map(x=>canonical(x,p)))
   if(phase!=='ids'){
     const areas=plan.ids.map(k=>groupFor(k,p)??-1)
-    if(areas.every(lower))return lowerExtras(areas,phase==='before').map(k=>canonical(k,p)).filter(k=>!used.has(k)&&fits(k,s,p))
+    if(areas.every(lower))return lowerExtras(areas,phase==='before').map(k=>canonical(k,p)).filter(k=>!rule(k)?.optIn&&!used.has(k)&&fits(k,s,p))
     const related=plan.ids.flatMap(k=>{
       const single={...plan,ids:[k],before:[],after:[]}
       return (phase==='before'?warmups:cooldowns)(single,p).ids
@@ -205,7 +214,7 @@ export function replacements(plan:Plan,phase:Phase,index:number,s:Settings,p:Pol
     const groups=plan.ids.map(k=>groupFor(k,p))
     const relevant=extra.filter((_,i)=>phase==='before'?i<2||groups.some(g=>g!==undefined&&(i===4?g>=6&&g<=9:g<=5)):
       groups.includes([7,6,4,0,9][i]!)).map(k=>('planfit:'+k) as Key)
-    return [...new Set([...related,...relevant].map(k=>canonical(k,p)))].filter(k=>!used.has(k)&&fits(k,s,p))
+    return [...new Set([...related,...relevant].map(k=>canonical(k,p)))].filter(k=>!rule(k)?.optIn&&!used.has(k)&&fits(k,s,p))
   }
   const g=plan.foundation?.groups[id]??groupFor(id,p)
   if(g===undefined)return []
@@ -214,7 +223,7 @@ export function replacements(plan:Plan,phase:Phase,index:number,s:Settings,p:Pol
     Number(needs(k,p).some(n=>needs(id,p).includes(n)))*3+Number(!!p.byId.get(k)?.hd)+
     Number(perSide(id)===perSide(k))-Number(!!c&&movementGroups({...plan,ids:[k]},p).some(i=>recovery?.[i]?.remaining||c.tired.includes(i)))*4+Number(!!c&&!!lastSet(c.work,k,c.today)?.done)*2
   const others=plan.ids.filter((key,i)=>i!==index&&groupFor(key,p)===g)
-  return choicesFor(g,s,p).filter(k=>!used.has(k)&&
+  return choicesFor(g,s,p).filter(k=>!rule(k)?.optIn&&!used.has(k)&&
     (!plan.creator||!others.some(x=>pattern(x,g,p)===pattern(k,g,p)))&&(!plan.foundation||
     p.expanded[g]?.some(([key])=>key===k)&&eligibleSlot(k,g,plan.foundation.rest[id]===120))).sort((a,b)=>score(b)-score(a))
 }

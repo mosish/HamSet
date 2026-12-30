@@ -1,3 +1,4 @@
+import {rule} from './coaching.ts'
 export type ExerciseKey = number | `planfit:${string}` | 'hamset:floor-calf'
 export interface Exercise {
   id: ExerciseKey
@@ -36,6 +37,7 @@ export function alternatives(rows:Exercise[],current:Exercise){
   const used=new Set<string>()
   const rank=(x:Exercise)=>4*Number(kind>=0 && family(x)===kind)+2*Number(current.equipment===x.equipment)+Number(typeof x.id==='number')
   return rows.filter(x=>{
+    if(rule(x.id)?.manual||rule(x.id)?.optIn)return false
     if(x.extended || x.id===current.id || x.part!==current.part || (x.hd && x.hd===current.hd))return false
     if(x.group!==undefined && current.group!==undefined && x.group!==current.group)return false
     const other=family(x)

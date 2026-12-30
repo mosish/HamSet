@@ -22,7 +22,8 @@ test('Studio considers only complete kits for the requested targets and honors t
   const hip='planfit:barbell-hip-thrust'
   for(const gear of [[6],[5],[5,6],[5,6,47,63]]){
     const c=profile(gear),s=settings(c,8),p=c.policy
-    assert.deepEqual(activeGear(s,p),gear.length>=2?[5,6]:gear.includes(5)?[5]:[])
+    assert.deepEqual(activeGear(s,p),gear.filter(n=>n===5||n===6))
+    assert.equal(choicesFor(8,s,p).includes(29058),gear.includes(6))
     assert.equal(choicesFor(8,s,p).includes(hip),gear.length>=2)
     assert.equal(choicesFor(8,{...s,excluded:[6]},p).includes(hip),false)
     assert.equal(p.byId.get(hip).hd,'4014')

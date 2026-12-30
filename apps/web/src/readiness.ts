@@ -1,3 +1,5 @@
+import {activation} from './activation.ts'
+import {rule} from './coaching.ts'
 import type {ExerciseKey} from './catalog'
 import type {Plan,Work} from './migration'
 import type {Policy} from './compatibility'
@@ -10,6 +12,10 @@ function involved(policy:Policy,id:ExerciseKey){
   const row=policy.byId.get(id)
   if(!row)return []
   const group=policy.muscles.get(row.id)??(row.part==='lower_back'?4:undefined)
+  if(rule(row.id)&&group!==undefined){
+    const act=activation(row)
+    return [...new Set([group,...act.primary,...act.secondary].filter(n=>n<10))]
+  }
   const name=row.name.toLowerCase()
   if(group==null&&row.part==='leg'){
     if(/calf/.test(name))return [9]

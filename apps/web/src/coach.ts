@@ -1,3 +1,4 @@
+import {rule} from './coaching.ts'
 import type {ExerciseKey as Key} from './catalog'
 import type {Policy} from './compatibility'
 import type {Work} from './migration'
@@ -6,13 +7,15 @@ export const floorCalf='hamset:floor-calf'
 export const lower=(g:number)=>g>=6&&g<=9||g===12
 export const priority=[6,0,7,4,8,1,12,2,5,11,10,9,3]
 export const families:Record<string,string>={
-  rear:'نشر خم',hammer:'جلو بازو چکشی',stability:'ثبات متناوب تنه',
+  rotation:'چرخش شانه',power:'توان',rear:'نشر خم',hammer:'جلو بازو چکشی',stability:'ثبات متناوب تنه',
   press:'پرس',fly:'فلای',squat:'اسکوات',legPress:'پرس پا',lunge:'لانج',extension:'جلو ران',
   hinge:'خم شدن از لگن',curl:'خم کردن زانو',bridge:'پل باسن',kick:'باز کردن ران',
   calf:'بالا بردن پاشنه',back:'باز کردن تنه',row:'کشش افقی',pull:'کشش عمودی',
   lateral:'نشر',arm:'خم کردن آرنج',triceps:'باز کردن آرنج',hold:'ثبات تنه',core:'میان‌تنه',shrug:'بالا بردن شانه'
 }
 export function pattern(id:Key,g:number,p:Policy){
+  const spec=rule(id)
+  if(spec)return spec.kind
   const n=p.byId.get(id)?.name.toLowerCase()??''
   switch(g){
     case 0:return /fly|deck|crossover/.test(n)?'fly':'press'
@@ -52,6 +55,7 @@ export function recentSet(work:Work,id:Key,today:string){
 // Offer a previously demonstrated load only when the new prescription is comparable.
 export function loadHint(work:Work,id:Key,today:string,sets:number,reps:number){
   const h=recentSet(work,id,today)
+  if(rule(id)?.optIn||rule(id)?.seconds)return
   if(!h?.done||!h.consistent||!h.last.kg||h.count<sets||h.min<reps||h.last.time)return
   return h.last.kg
 }

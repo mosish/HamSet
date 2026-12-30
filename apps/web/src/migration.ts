@@ -37,7 +37,7 @@ export function validateWork(w:Work,ids:Set<ExerciseKey>){
       const c=p.creator
       check(obj(c)&&['full','warm','cool','home'].every(k=>typeof c[k as keyof typeof c]==='boolean'))
       check(Array.isArray(c.groups)&&c.groups.length>0&&c.groups.length<=13&&c.groups.every(g=>int(g)&&g<13))
-      check(Array.isArray(c.excluded)&&c.excluded.length<=66&&c.excluded.every(g=>int(g)&&g<66))
+      check(Array.isArray(c.excluded)&&c.excluded.length<=77&&c.excluded.every(g=>int(g)&&g<77))
       check(int(c.level)&&c.level<=2&&int(c.minutes)&&c.minutes>=10&&c.minutes<=180&&int(c.rest)&&c.rest<=3600)
     }
     if(p.treadmillMinutes!==undefined)check([3,5,10,15,20].includes(p.treadmillMinutes))

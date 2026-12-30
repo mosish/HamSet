@@ -34,6 +34,12 @@ async function run(ios){
   }
   await click('Exercises')
   await check()
+  await p.locator('input[type=search]').fill('Cable Cuffed Single Arm Tricep Extension')
+  await p.locator('.entry').first().click()
+  await p.locator('dialog .clip-muscles').waitFor()
+  assert((await p.locator('dialog').innerText()).includes('Cable wrist cuffs'))
+  await check()
+  await click('Close')
   await p.locator('input[type=search]').fill('Seated Good Morning')
   await p.locator('.entry').first().click()
   await p.locator('dialog canvas').waitFor()

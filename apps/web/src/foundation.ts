@@ -10,7 +10,10 @@ export type Prescription={slot:string,date:string,week:number,title:string,rir:s
   positions:Record<string,number>,groups:Record<string,number>,reasons:Record<string,string[]>,rest:Record<string,number>,seconds:number,raise:Record<string,number>,held:ExerciseKey[]}
 // The same muscle group alone is insufficient for a compound slot.
 // Exclude ambiguous variants from automated selection, including switches.
+import {rule,homeGear} from './coaching.ts'
 export function eligibleSlot(id:ExerciseKey,group:number,compound:boolean){
+  const recipe=rule(id)
+  if(recipe)return !recipe.manual&&(!compound||!!recipe.compound)
   if(id===756||id===154||id==='planfit:superman-row')return false
   if(!compound)return true
   if(group===0)return ![230,349,'planfit:pec-deck-fly'].includes(id)
@@ -19,7 +22,7 @@ export function eligibleSlot(id:ExerciseKey,group:number,compound:boolean){
   if(group===8)return id!==305
   return true
 }
-export const perSide=(id:ExerciseKey)=>['planfit:dead-bug','planfit:bird-dog',97,702,238,495,305,224,491,'planfit:dumbbell-backward-lunge','planfit:lunge','planfit:staggered-deadlift','planfit:kettlebell-row'].includes(id)
+export const perSide=(id:ExerciseKey)=>!!rule(id)?.side||['planfit:dead-bug','planfit:bird-dog',97,702,238,495,305,224,491,'planfit:dumbbell-backward-lunge','planfit:lunge','planfit:staggered-deadlift','planfit:kettlebell-row'].includes(id)
 const routines={
   A:[[6,250],[0,225],[4,86],[8,702],[3,551]],
   B:[[8,50],[4,881],[6,97],[0,54],[3,192]],
@@ -67,8 +70,8 @@ export function foundation(work:Work,today:string,row:Slot,rows:Slot[],choices:G
     Number(p.goal===4&&!gear.length)*4+Number(p.goal===1&&gear.length>0)*2
   const swaps=work.program?.swaps?.[row.id]
   for(const {g,preferred,compound,position} of list){
-    const options=(choices[g]??[]).filter(([id,,...gear])=>eligibleSlot(id,g,compound)&&!ids.includes(id)&&
-      gear.every(k=>p.gear.includes(k)&&(!p.home||k<6||k>=50)))
+    const options=(choices[g]??[]).filter(([id,,...gear])=>eligibleSlot(id,g,compound)&&(!rule(id)||(!rule(id)?.optIn&&(rule(id)?.level??0)<=(returning?0:p.level)))&&!ids.includes(id)&&
+      gear.every(k=>p.gear.includes(k)&&(!p.home||homeGear(k))))
     const requested=swaps?.[position]
     const picked=options.find(([k])=>k===requested)
     const reserved=new Set(list.filter(s=>s.g===g&&s.position!==position).map(s=>swaps?.[s.position]))

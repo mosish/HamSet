@@ -1,3 +1,4 @@
+import {homeGear,rule} from './coaching.ts'
 import type {ExerciseKey} from './catalog'
 // Compatibility engine for existing Saturday-first profiles. No storage or UI dependencies.
 export type Movement = readonly [id:ExerciseKey,title:string,...equipment:number[]]
@@ -38,8 +39,8 @@ export function planDay(groups:Groups,p:Preferences,weekday:number):SessionDraft
   const targets=[...base].sort((a,b)=>Number(p.focus.includes(b))-Number(p.focus.includes(a)))
   const options=targets.map(group=>{
     if(p.risk.some(r=>restrictions[r]?.includes(String(group))??true))return []
-    return (groups[group]??[]).filter(([,,...needs])=>needs.every(k=>
-      p.gear.includes(k) && (!p.home || k<6 || k>=50)))
+    return (groups[group]??[]).filter(([id,,...needs])=>(rule(id)?.level??0)<=(p.returning?0:p.level)&&needs.every(k=>
+      p.gear.includes(k) && (!p.home || homeGear(k))))
   })
   const sets=p.min<=15?1:p.level+2
   const max=Math.max(1,Math.floor((p.min*60+p.rest)/(sets*(50+p.rest)+30)))

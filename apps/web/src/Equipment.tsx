@@ -1,3 +1,4 @@
+import {gearPosters} from './ExtraClips'
 import {Icon} from './ProfileFields'
 import {useEffect,useRef,useState} from 'react'
 import {gear,gearGroups,equipmentNames} from './questionnaire'
@@ -10,6 +11,8 @@ const fa=(n:number)=>n.toLocaleString('fa-IR')
 const normalize=(s:string)=>s.replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/[\s\u200c-]/g,'').toLowerCase()
 const cards=equipmentNames.map((name,i)=>({name,id:String(i),group:gear.findIndex(list=>list.includes(name))}))
 export function Picture({id}:{id:string}){
+  const poster=gearPosters[Number(id)-66]
+  if(poster)return <span aria-hidden="true" className="gear-photo" style={{backgroundImage:'url('+import.meta.env.BASE_URL+'posters/'+poster+'.webp)',backgroundSize:'contain',backgroundRepeat:'no-repeat',backgroundPosition:'center'}}/>
   if(id==='65')return <span aria-hidden="true" className="gear-photo" style={{backgroundImage:'url('+import.meta.env.BASE_URL+'posters/9003.webp)',backgroundSize:'cover',backgroundPosition:'center'}}/>
   const n=Number(id),start=n<36?Math.floor(n/12)*12:n<51?36:51
   const cols=start<36?4:5,pos=n-start

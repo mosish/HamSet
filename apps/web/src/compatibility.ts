@@ -1,3 +1,4 @@
+import {rule,homeGear} from './coaching.ts'
 import type {Exercise,ExerciseKey} from './catalog'
 import type {Plan} from './migration'
 import type {Answers} from './profileStore'
@@ -135,6 +136,12 @@ export function equipmentPolicy(rows:Exercise[],groups:Groups,a:Answers){
   for(const row of rows){
     byId.set(row.id,row)
     if(row.legacyId)byId.set(row.legacyId,row)
+    const recipe=rule(row.id)
+    if(recipe){
+      needs.set(row.id,recipe.gear)
+      muscles.set(row.id,recipe.focus===10?5:recipe.focus===11?4:recipe.focus)
+      continue
+    }
     const key=String(row.id).replace('planfit:','')
     const leg=/calf/.test(key)?9:/leg-curl|deadlift|hamstring/.test(key)?7:/hip|glute|bridge/.test(key)?8:6
     const group=extraGroups[key]??(row.part==='leg'&&/calf|leg-curl|deadlift|glute|bridge|squat|lunge|leg-press/.test(key)?leg:parts.indexOf(row.part))
@@ -156,6 +163,16 @@ export function equipmentPolicy(rows:Exercise[],groups:Groups,a:Answers){
     muscles.set(row.id,i)
     return [[row.id,row.title,...items] as const]
   })])
+  const level=a.status?.[0]==='2'?0:Number(a.level?.[0]??0)
+  const approved=(key:ExerciseKey)=>{
+    const spec=rule(key)
+    return !spec||(!spec.manual&&spec.level<=level&&(!spec.optIn||a.like?.includes(String(key))))
+  }
+  for(const row of rows){
+    const spec=rule(row.id)
+    if(!spec||!approved(row.id)||spec.focus>=10||spec.optIn)continue
+    expanded[spec.focus]?.push([row.id,row.title,...spec.gear])
+  }
   const avoid=new Set((a.avoid??[]).map(Number))
   function reason(id:ExerciseKey){
     const row=byId.get(id)
@@ -163,7 +180,7 @@ export function equipmentPolicy(rows:Exercise[],groups:Groups,a:Answers){
     if(!items)return 'تجهیزات این حرکت هنوز تأیید نشده است'
     const missing=items.filter(k=>!gear.has(k))
     if(missing.length)return 'نیاز به '+missing.map(k=>equipmentNames[k]).join('، ')
-    if(a.home?.[0]==='1'&&items.some(k=>k>=6&&k<50))return 'خارج از امکانات حالت خانه'
+    if(a.home?.[0]==='1'&&items.some(k=>!homeGear(k)))return 'خارج از امکانات حالت خانه'
     if(avoid.has(Number(row.id)))return 'در فهرست حرکات حذف‌شده'
     return ''
   }
@@ -181,7 +198,7 @@ export function equipmentPolicy(rows:Exercise[],groups:Groups,a:Answers){
     return (expanded[group]??[]).map(([k])=>byId.get(k)!).filter(x=>x&&!used.has(x.id)&&!reason(x.id))
       .sort((x,y)=>rank(y)-rank(x))[0]
   }
-  return {needs,reason,blocked,replacement,expanded,byId,muscles,suggest:a.hold?.[0]==='0'&&!a.risk?.length}
+  return {approved,needs,reason,blocked,replacement,expanded,byId,muscles,suggest:a.hold?.[0]==='0'&&!a.risk?.length}
 }
 export type Policy=ReturnType<typeof equipmentPolicy>
 export function swap(p:Plan,phase:'ids'|'before'|'after',index:number,to:ExerciseKey):Plan{

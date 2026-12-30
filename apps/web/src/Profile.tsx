@@ -21,6 +21,7 @@ import {validateWork} from './migration'
 import type {RecordV1} from './profileStore'
 import {useEffect,useMemo,useState,useRef} from 'react'
 import type {Exercise} from './catalog'
+import {holdSeconds} from './coaching.ts'
 import {questionnaire,type Field} from './questionnaire'
 import {mandatory,valid,profileStore,preparePlan,type Answers} from './profileStore'
 import {type Groups} from './planner'
@@ -178,7 +179,7 @@ export function Profile({rows,select,playing,setPlaying,owner,setSetup,tab,go:na
   function start(p:Plan){
     if(work.run||writing)return
     if(policy.blocked(p)){warn('تجهیزات این برنامه را بررسی کن و حرکت ناسازگار را جایگزین کن.');return}
-    const timed=(id:Plan['ids'][number])=>id===551||['cardio','sports'].includes(lookup(rows,id)?.part??'')
+    const timed=(id:Plan['ids'][number])=>!!holdSeconds(id)||id===551||['cardio','sports'].includes(lookup(rows,id)?.part??'')
     void commit(begin(work,p,timed,Date.now()))
   }
   const backups=<Backups owner={owner} ids={ids} record={record} disabled={writing||busy} check={check} done={value=>{

@@ -193,3 +193,7 @@ One search now covers 1,156 entries. Of those, 1,031 use 1,020 distinct HD video
 ## Device test 28
 
 The male demonstration library now uses 230 distinct original clips across 247 existing entries. Another 108 variants appear in Additional videos, outside generated plans. Together these cover 353 supplied MP4 filenames after collapsing 15 byte-identical aliases. The catalog retains 1,156 stable IDs. [Import and verification](apps/web/PHASE-3.md#device-test-28) require the separate authorized media archive.
+
+## Device test 29
+
+The main library now contains 1,264 exercises, including all 108 formerly supplemental male clips. The additions include Persian and English technique steps, primary and assisting muscles, required equipment, experience thresholds and movement patterns. Eleven new equipment options are opt-in. The coach uses 107 of these exercises under eligibility rules. The guillotine press is manual only. See [coaching rules and verification](apps/web/PHASE-3.md#device-test-29).

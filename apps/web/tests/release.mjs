@@ -32,8 +32,14 @@ for(const {file,aliases,ids,sha256} of male){
 assert.equal(names.size,353)
 assert.equal(imported.size,338)
 assert.equal(replacements.size,247)
-const extras=json('src/extras.generated.json')
-assert.deepEqual(extras.map(x=>x.id),male.filter(x=>!x.ids.length).map(x=>'m28-'+x.sha256.slice(0,16)))
+const promoted=json('src/coaching.json')
+assert.equal(promoted.length,108)
+for(const spec of promoted){
+  const clip=male.find(x=>x.file===spec.file)
+  const row=ids.get(spec.id)
+  assert.equal(row.hd,'m28-'+clip.sha256.slice(0,16))
+  assert([clip.sha256,spec.previewHash].includes(row.stream.hash))
+}
 let overrides=0
 for(const [slug,asset] of Object.entries(clips)){
   const item=ids.get('planfit:'+slug)
@@ -48,10 +54,10 @@ for(const [key,asset] of Object.entries(additions)){
   const row=rows.find(x=>String(x.id)===key)
   assert.equal(row.hd,replacements.get(row.id)??asset)
 }
-assert.equal(rows.filter(x=>x.hd).length,1034)
+assert.equal(rows.filter(x=>x.hd).length,1142)
 const main=rows.filter(x=>!x.extended)
-assert.equal(main.length,715)
-assert.equal(main.filter(x=>x.hd).length,704)
+assert.equal(main.length,823)
+assert.equal(main.filter(x=>x.hd).length,812)
 const streams=new Set(imported)
 for(const x of rows.filter(x=>x.hd||!x.extended)){
   const key=x.hd??'native-'+x.model

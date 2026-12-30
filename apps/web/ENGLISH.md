@@ -18,3 +18,7 @@ Open release work includes bilingual validation of each exercise, typed message 
 ## Device test 27
 
 The library now has one search scope. English guides use explicit technique exceptions, native instructions or pattern summaries with equipment, stance and grip cues. Preserve source steps for comparison. Review cue accuracy and left/right semantics individually before marking translation complete.
+
+## Device test 29
+
+All 108 promoted movements now have dedicated English and Persian steps. Check the English guide, equipment and muscle labels in tests/language.cjs. The larger legacy library still includes pattern-based summaries.

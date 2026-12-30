@@ -1,3 +1,4 @@
+import {holdSeconds,rule} from './coaching'
 import {names,groupFor} from './studio'
 import {Studio,Pencil} from './SessionStudio'
 import {eligibleSlot,perSide} from './foundation'
@@ -93,7 +94,7 @@ export function Dashboard({error,saveStudio,saveProgram,remove,saveDay,policy,ro
     const x=lookup(rows,id)!
     return <button className="entry exercise-link" key={i} onClick={()=>select(x)}>
       <img src={imageUrl(x)} alt="" loading="lazy"/>
-      <div>{x.title}<small>{timed?(isMill(id)?fa(plan!.treadmillMinutes??5)+' دقیقه':'۳۰ ثانیه'):fa(plan!.targetsById?.[id]?.sets??plan!.sets)+' ست · '+(id===551||['cardio','sports'].includes(x.part)?fa(id===551?plan!.foundation?.seconds??30:30)+' ثانیه':fa(plan!.targetsById?.[id]?.reps??plan!.reps)+' تکرار'+((plan!.foundation||plan!.creator)&&perSide(id)?' برای هر سمت':''))}{!timed&&plan?.foundation?.rest[id]?' · استراحت '+fa(plan.foundation.rest[id]!)+' ثانیه':''}</small></div>
+      <div>{x.title}<small>{timed?(isMill(id)?fa(plan!.treadmillMinutes??5)+' دقیقه':'۳۰ ثانیه'):fa(plan!.targetsById?.[id]?.sets??plan!.sets)+' ست · '+(!!holdSeconds(id)||id===551||['cardio','sports'].includes(x.part)?fa(id===551?plan!.foundation?.seconds??30:holdSeconds(id)??30)+' ثانیه':fa(plan!.targetsById?.[id]?.reps??plan!.reps)+' تکرار'+((plan!.foundation||plan!.creator||rule(id)?.side)&&perSide(id)?' برای هر سمت':''))}{!timed&&plan?.foundation?.rest[id]?' · استراحت '+fa(plan.foundation.rest[id]!)+' ثانیه':''}</small></div>
       <span aria-hidden="true">‹</span>
     </button>
   })

@@ -1,3 +1,6 @@
+import {ClipMuscles} from './ExtraClips'
+import {equipmentNames} from './questionnaire'
+import {rule} from './coaching'
 import {ExerciseMap} from './BodyMap'
 import {useEffect,useRef,useState} from 'react'
 import {alternatives,type Exercise} from './catalog'
@@ -12,6 +15,7 @@ export function Guide({item,rows,onClose,session=false}:{session?:boolean;item:E
   const [history,navigate]=useState([item])
   const [expanded,expand]=useState(false)
   const current=history.at(-1)!
+  const spec=rule(current.id)
   const choices=session?[]:alternatives(rows,current)
   useEffect(()=>{
     const node=dialog.current!
@@ -34,6 +38,14 @@ export function Guide({item,rows,onClose,session=false}:{session?:boolean;item:E
       href={'https://planfit.ai/en/exercise/'+String(current.id).slice(8)}>مشاهدهٔ ویدیوی اصلی در Planfit ↗</a>}
     {current.id===50&&<a className="demo-source" target="_blank" rel="noopener noreferrer"
       href="https://www.strongermobileapp.com/exercises/barbell-glute-bridge">مقایسه با اجرای Stronger ↗</a>}
+    {spec&&<section className="recovery-note">
+      <strong>{['مبتدی','متوسط','پیشرفته'][spec.level]} · {spec.gear.map(n=>equipmentNames[n]).join('، ')||'وزن بدن'}</strong>
+      <ClipMuscles item={current}/>
+      {spec.side&&<p>تکرارها برای هر سمت است.</p>}
+      {spec.seconds&&<p>{spec.seconds.toLocaleString(english?'en':'fa-IR')} ثانیه</p>}
+      {spec.manual&&<p>فقط با انتخاب دستی و نظارت مربی</p>}
+      {spec.optIn&&<p>پیشنهاد فقط برای سطح پیشرفته پس از افزودن به علاقه‌مندی‌ها و با تسلط قبلی</p>}
+    </section>}
     <h3>راهنمای اجرا</h3>
     {english&&!current.englishSteps&&!technique[String(current.id).replace(/^planfit:/,'')]&&<small>Movement overview · see original for full instructions</small>}
     <ol>{(english?englishGuide(current):current.steps).map((step,i)=><li key={i}>{step}</li>)}</ol>

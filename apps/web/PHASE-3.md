@@ -346,3 +346,15 @@ From apps/web with the previous build inputs restored, use Python 3 and FFmpeg w
 2. Build with REQUIRE_HD=1, then run `node tests/release.mjs` and the browser suites. Use a clean build directory to avoid shipping unused old copies.
 3. Verify 338 distinct videos. The 230 matched binaries are byte-identical to their sources and cover 247 entries including three previous diagrams or illustrations. Core video bytes decreased from 232,102,077 to 224,878,233. These figures exclude supplemental media. The other 108 videos use 640 by 480 test derivatives and separate bilingual search results, with no program or history IDs. No schema change is required.
 4. Validate offline installation and upgrade with the prior build. Cache keys for new streams include a source hash prefix. The bundled offline set follows stable exercises across video replacements. Supplemental videos use on-demand playback and do not enter workout downloads.
+
+## Device test 29
+
+The 108 entries in src/coaching.json have stable numeric IDs 29001 through 29108. Never renumber them. The build joins by canonical file slug to the 28 media registry. An empty legacy ID list in that registry identifies a new exercise. Accept only the exact original or the reviewed test derivative. Existing plan and history identifiers stay intact. Build preparation also generates rules.generated.json for lightweight lookup without loading guide content into the planner.
+
+Equipment IDs 66–76 append to the previous list and are absent from gym presets. Required sets are conjunctive. Experience, temporary equipment exclusions, home availability, restrictions, readiness, preferred lifts and recent history affect selection. Forearms and traps retain explicit guide labels and use the existing arm and back recovery groups. Hold timers cover the dead hang, farmer carry and L-sit. Unilateral entries count time on both sides.
+
+The guillotine press stays out of automatic prescriptions. Push presses, the GHD sit-up, snatch, standing rollout and weighted bench dip require advanced experience, explicit favorites and at least 120 seconds of rest in the creator. They are excluded from routine automatic replacements and foundation slots. These are conservative product decisions. Favorites do not certify technical proficiency.
+
+The guides are editorial drafts for review. The [ACSM resistance training overview](https://pubmed.ncbi.nlm.nih.gov/41843416/) informs general programming and [ACE internal rotation instructions](https://www.acefitness.org/resources/everyone/exercise-library/351/rotator-cuff-internal-rotation/) inform shoulder setup. Neither source validates every variant or product threshold.
+
+Use the device test 28 import procedure. Run the full build, tests/release.mjs, the Node suite including promoted.test.mjs, the browser suites and the offline upgrade from build 28. Physical device and independent account verification remain separate.

@@ -1,27 +1,15 @@
-import {useState} from 'react'
-import clips from './extras.generated.json'
+import type {Exercise} from './catalog'
 import {english} from './locale'
 
-const base=import.meta.env.BASE_URL
-const label=(slug:string)=>slug.replaceAll('-',' ').replace(/\b\w/g,s=>s.toUpperCase()).replace(/\b(Rdl|Ez|Jm|Kas)\b/g,s=>s.toUpperCase())
-export function ExtraClips({query}:{query:string}){
-  const [open,toggle]=useState(false)
-  const [count,more]=useState(8)
-  const needle=query.trim().toLowerCase().replaceAll('-',' ')
-  const matches=clips.filter(c=>[c.file,...c.aliases,c.title].some(s=>s.replaceAll('-',' ').includes(needle)))
-  if(!matches.length)return null
-  return <section className="extra-clips">
-    <button aria-expanded={open} onClick={()=>{more(8);toggle(!open)}}>
-      {english?'Additional videos':'ویدیوهای تکمیلی'} · {matches.length.toLocaleString(english?'en':'fa-IR')} {open?'−':'+'}
-    </button>
-    {open&&<>
-      <p>{english?'For viewing only. These variations are excluded from workout plans.':'فقط برای مشاهده؛ این اجراها وارد برنامهٔ تمرینی نمی‌شوند.'}</p>
-      <div>{matches.slice(0,count).map(c=><figure key={c.id}>
-        <video muted playsInline loop controls preload="none" poster={base+'posters/'+c.id+'.webp'}
-          src={base+'hd/'+c.id+'.mp4'} aria-label={english?label(c.file):c.title}/>
-        <figcaption>{english?label(c.file):c.title}{!english&&<small dir="ltr">{label(c.file)}</small>}</figcaption>
-      </figure>)}</div>
-      {count<matches.length&&<button onClick={()=>more(count+8)}>نمایش بیشتر</button>}
-    </>}
-  </section>
+// Give the anatomical terms behind the grouped regions on the body map.
+const muscles:Record<string,string>={chest:'سینه',shoulders:'سرشانه',triceps:'پشت بازو',abdominals:'شکم',
+  'middle back':'پشت میانی',lats:'پشتی بزرگ','lower back':'پایین کمر',traps:'کول',biceps:'جلو بازو',
+  quadriceps:'چهارسر',hamstrings:'پشت‌ران',glutes:'باسن',calves:'ساق',forearms:'ساعد'}
+export function ClipMuscles({item}:{item:Exercise}){
+  const names=(keys:string[]=[])=>keys.map(k=>muscles[k]??k).join(english?', ':'، ')
+  return <div className="clip-muscles">
+    <p><strong>عضلات هدف</strong> · {names(item.primary)}</p>
+    <p><strong>عضلات کمکی</strong> · {names(item.secondary)}</p>
+  </div>
 }
+export const gearPosters=["m28-19044b6bc065a244","m28-b3ddc2a28e87b500","m28-55bcd994358f858c","m28-6071a17b3c22ed32","m28-bb2db23730432d67","m28-ff4dfc89892b7c16","m28-9e87e248454b32f8","m28-97f21bd77af68299","m28-75136db78e210123","m28-c9f297165975f368","m28-3762a84c8a751fbc"]

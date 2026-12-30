@@ -64,10 +64,4 @@ html[dir=ltr] .week-controls button{transform:scaleX(-1)}
 html[dir=ltr] :is(button,small,strong,h2,label){overflow-wrap:anywhere}
 .entry-field select[name=min]{width:100%;padding:12px;background:#201c1a;color:inherit;border:1px solid #ff914d75;border-radius:12px;font:inherit}
 @media(max-width:390px){header:has(.language) .brand{font-size:15px;gap:3px}header:has(.language) .brand svg{width:20px}header:has(.language) button{font-size:12px;padding:5px 8px}}
-.extra-clips>button{width:100%;color:#ffa264}
-.extra-clips>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(155px,100%),1fr));gap:12px}
-.extra-clips figure{margin:0;background:#202125;border-radius:14px;overflow:hidden}
-.extra-clips video{width:100%;aspect-ratio:4/3;display:block;background:#101010}
-.extra-clips figcaption{padding:9px;font-size:.88rem}
-.extra-clips small{display:block;color:#bbb}
 .library-row .motion-tile video{transform:none}

@@ -1,3 +1,4 @@
+import {holdSeconds} from './coaching'
 import {DayExtras} from './DayExtras'
 import {first,isMill,placeMill} from './extras'
 import {swap,type Policy} from './compatibility'
@@ -86,7 +87,7 @@ export function Builder({policy,libraryId,templates,change,remove,date,rows,init
             <button type="button" className="text-btn" aria-label={'افزودن به '+title} onClick={()=>show(key)}>＋ افزودن</button></div>
           {draft[key].map((id,i)=>{
             const item=lookup(rows,id)!
-            const timed=id===551||['cardio','sports'].includes(item.part)
+            const timed=!!holdSeconds(id)||id===551||['cardio','sports'].includes(item.part)
             const issue=policy.reason(id)
             const alternative=issue&&key==='ids'?policy.replacement(id,draft):undefined
             const target=draft.targetsById?.[id]
@@ -100,7 +101,7 @@ export function Builder({policy,libraryId,templates,change,remove,date,rows,init
               {alternative?<button type="button" onClick={()=>set(swap(draft,key,i,alternative.id))}>جایگزینی با {alternative.title}</button>:
               <small>جایگزین سازگار پیدا نشد. حرکت را حذف کن یا تجهیزات پروفایل را تغییر بده.</small>}</div>}
             {key==='ids'&&<div className="prescription custom-target">
-              {(['sets','reps'] as const).map(field=>timed&&field==='reps'?<small key={field}>۳۰ ثانیه</small>:
+              {(['sets','reps'] as const).map(field=>timed&&field==='reps'?<small key={field}>{(holdSeconds(id)??30).toLocaleString('fa-IR')} ثانیه</small>:
                 <label key={field}>{field==='sets'?'ست':'تکرار'}
                   <input type="number" min={1} max={field==='sets'?100:999} inputMode="numeric"
                     aria-label={(field==='sets'?'ست ':'تکرار ')+item.title} placeholder={String(draft[field])}

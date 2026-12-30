@@ -1,7 +1,6 @@
 import {Language} from './Language'
 import {english} from './locale'
 import {Profile} from './Profile'
-import {ExtraClips} from './ExtraClips'
 import {useState} from 'react'
 import {createRoot} from 'react-dom/client'
 import {filterCatalog, type Exercise} from './catalog'
@@ -40,7 +39,6 @@ function Library({rows,owner,exit}:{rows:Exercise[],owner:string,exit:()=>void})
         <select aria-label="تجهیزات" value={filters.equipment} onChange={e=>setFilters({...filters,equipment:e.target.value})}><option value="">همه تجهیزات</option>{options(gear)}</select>
       </div>
     </section>
-    {!filters.part&&!filters.equipment&&<ExtraClips query={query}/>}
     <p role="status">{results.length?fa.format(results.length)+' حرکت':'حرکتی پیدا نشد.'}</p>
     {!results.length&&<button onClick={()=>{setFilters(initial);setQuery('')}}>پاک کردن فیلترها</button>}
     {results.slice(0,limit).map(x=><div key={x.id} className="library-row"><button className="entry" onClick={()=>select(x)}>

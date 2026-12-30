@@ -44,7 +44,7 @@ async function run(ios){
   await tap('باسن')
   await tap(/وسایل مرتبط من/)
   const kit=modal.locator('.studio-kit')
-  assert.deepEqual(await kit.locator('button').allTextContents(),['هالتر','نیمکت صاف'])
+  assert.deepEqual(await kit.locator('button').allTextContents(),['دمبل','هالتر','نیمکت صاف'])
   await tap(/نیمکت صاف/)
   await next()
   assert.equal(await modal.getByText('هیپ تراست با هالتر').count(),0)

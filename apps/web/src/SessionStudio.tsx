@@ -6,6 +6,7 @@ import {Picture} from './Equipment'
 import {Guide} from './Guide'
 import {MotionTile} from './Media'
 import {Downloads} from './Downloads'
+import {holdSeconds,rule} from './coaching.ts'
 import {equipmentNames} from './questionnaire'
 import {dateKey,upcoming} from './week'
 import {Mill} from './DayExtras'
@@ -178,12 +179,12 @@ export function Studio({manual,mode,initial,policy,config,work,today,date,rows,a
   }
   function option(id:Key,phase:Phase,i:number,asChoice=false){
     const row=policy.byId.get(id)!
-    const timed=phase!=='ids'||id===551||['cardio','sports'].includes(row.part)
+    const timed=phase!=='ids'||!!holdSeconds(id)||id===551||['cardio','sports'].includes(row.part)
     const t=plan?.targetsById?.[id]
     const last=phase==='ids'&&!timed?lastSet(work,id,today)?.last:undefined
     const group=groupFor(id,policy)
     const kind=group===undefined?undefined:pattern(id,group,policy)
-    const range=kind&&dose(kind,settings.level,config.prefs.goal)
+    const range=kind&&!rule(id)?.optIn&&dose(kind,settings.level,config.prefs.goal)
     const hint=last&&plan?.creator&&loadHint(work,id,today,t?.sets??plan.sets,t?.reps??plan.reps)
     const alternatives=!asChoice&&plan&&replacements(plan,phase,i,settings,policy,context)
     return <div className="studio-row" key={phase+':'+id+':'+i}>
@@ -192,8 +193,8 @@ export function Studio({manual,mode,initial,policy,config,work,today,date,rows,a
         <div>{row.title}
           {asChoice?<small>{needs(id,policy).map(n=>equipmentNames[n]).join('، ')||'وزن بدن'}</small>:<>
             <small>{phase==='ids'?fa(t?.sets??plan!.sets)+' ست · ':''}
-            {timed?fa(isMill(id)?duration(plan!,id):id===551?plan?.foundation?.seconds??30:30)+' ثانیه':
-              fa(t?.reps??plan!.reps)+' تکرار'+((plan?.creator||plan?.foundation)&&perSide(id)?' هر سمت':'')}</small>
+            {timed?fa(isMill(id)?duration(plan!,id):id===551?plan?.foundation?.seconds??30:holdSeconds(id)??30)+' ثانیه':
+              fa(t?.reps??plan!.reps)+' تکرار'+((plan?.creator||plan?.foundation||rule(id)?.side)&&perSide(id)?' هر سمت':'')}</small>
             {phase==='ids'&&plan?.foundation&&!plan.uniformRest&&<small>استراحت · {fa(plan.foundation.rest[id]!)} ثانیه</small>}
           </>}
           {phase==='ids'&&kind&&<small>{families[kind]}{!asChoice&&plan?.creator&&!timed&&range?' · بازهٔ معمول '+fa(range.low)+' تا '+fa(range.high):''}</small>}

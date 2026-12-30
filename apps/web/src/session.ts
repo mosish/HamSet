@@ -6,6 +6,7 @@ import type {Work,Run,Step,Plan} from './migration'
 
 export const seconds=(r:Run,now:number)=>Math.floor((r.elapsed+(r.since?Math.max(0,now-r.since):0))/1000)
 export const remaining=(r:Run,now:number)=>Math.max(0,Math.ceil(Number(r.until)-seconds(r,now)))
+import {holdSeconds,rule} from './coaching.ts'
 export function begin(w:Work,p:Plan,timed:(id:ExerciseKey)=>boolean,now:number):Work{
   if(w.run)throw Error('Already running')
   const q:Step[]=[]
@@ -21,9 +22,9 @@ export function begin(w:Work,p:Plan,timed:(id:ExerciseKey)=>boolean,now:number):
       if(last){kg=last.kg!;break}
     }
     if(p.creator)kg=loadHint(w,id,date,target?.sets??p.sets,target?.reps??p.reps)??0
-    for(let j=1;j<=(target?.sets??p.sets);j++)q.push({id,j,kg,reps:target?.reps??p.reps,time:timed(id)?(id===551?p.foundation?.seconds??30:30):0,
+    for(let j=1;j<=(target?.sets??p.sets);j++)q.push({id,j,kg,reps:target?.reps??p.reps,time:holdSeconds(id)??(timed(id)?(id===551?p.foundation?.seconds??30:30):0),
       ...(p.creator?{coached:true}:{}),
-      ...(p.creator&&perSide(id)?{eachSide:true}:{}),
+      ...((p.creator||rule(id)?.side)&&perSide(id)?{eachSide:true}:{}),
       ...(p.foundation&&!p.uniformRest?{restAfter:p.foundation.rest[id]}:{}),
       ...(spec?.raise[id]&&j===1&&target?.sets===p.sets?{raiseFrom:spec.raise[id]}:{})})
   }

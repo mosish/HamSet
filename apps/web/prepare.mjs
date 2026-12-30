@@ -75,7 +75,13 @@ for(const key of Object.keys(steps))copyFileSync(legacy('media/thumbs/'+key+'.we
 for(const license of ['font-license','three-license'])copyFileSync(legacy('media/'+license),'public/licenses/'+license+'.txt')
 // Stable exercise IDs keep history and plan eligibility independent of the clip.
 const library=JSON.parse(readFileSync('src/maleMedia.json','utf8'))
-const maleFiles=new Set(), names=new Set(), assigned=new Set(), extras=[]
+const maleFiles=new Set(), names=new Set(), assigned=new Set()
+const coaching=JSON.parse(readFileSync('src/coaching.json','utf8'))
+const rules={}
+const reviewed=new Map(coaching.map(x=>[x.file,x]))
+assert.equal(reviewed.size,108)
+const partsByFocus=['chest','shoulder','triceps','core','back','biceps','leg','leg','leg','leg','forearm','back']
+const englishName=file=>file.replaceAll('-',' ').replace(/\b\w/g,c=>c.toUpperCase()).replace(/\b(Ez|Rdl|Jm|Kas)\b/g,c=>c.toUpperCase())
 const bundled=new Set(matches.offline)
 const byID=new Map(rows.map(row=>[row.id,row]))
 for(const {file,aliases,ids,sha256,title} of library){
@@ -88,13 +94,25 @@ for(const {file,aliases,ids,sha256,title} of library){
   maleFiles.add(id)
   const path='media/male28/'+id
   const available=existsSync(legacy(path+'.mp4'))&&existsSync(legacy(path+'.webp'))
-  if(!available){
-    if(process.env.REQUIRE_HD==='1')throw Error('Missing reviewed media: '+file)
+  if(!ids.length){
+    const spec=reviewed.get(file)
+    assert(spec&&title&&!byID.has(spec.id),file)
+    const {id:key,gear,focus,kind,level,side,compound,seconds,optIn,manual,primary,secondary,equipment,steps,englishSteps}=spec
+    if(available){
+      const digest=createHash('sha256').update(readFileSync(legacy(path+'.mp4'))).digest('hex')
+      assert([sha256,spec.previewHash].includes(digest),file)
+    }
+    const name=englishName(file)
+    const row={id:key,title,name,alias:aliases.map(englishName).join(' '),part:partsByFocus[focus],
+      equipment,primary,secondary,steps,englishSteps,hd:available?id:undefined}
+    rows.push(row)
+    byID.set(key,row)
+    rules[key]={gear,focus,kind,level,side,compound,seconds,optIn,manual}
+    if(!available&&process.env.REQUIRE_HD==='1')throw Error('Missing reviewed media: '+file)
     continue
   }
-  if(!ids.length){
-    assert(title,file)
-    extras.push({file,title,id,aliases})
+  if(!available){
+    if(process.env.REQUIRE_HD==='1')throw Error('Missing reviewed media: '+file)
     continue
   }
   assert.equal(createHash('sha256').update(readFileSync(legacy(path+'.mp4'))).digest('hex'),sha256,file)
@@ -109,9 +127,9 @@ for(const {file,aliases,ids,sha256,title} of library){
 }
 assert.equal(names.size,353)
 assert.equal(maleFiles.size,338)
-writeFileSync('src/extras.generated.json',JSON.stringify(extras))
+assert.equal(rows.length,1264)
+writeFileSync('src/rules.generated.json',JSON.stringify(rules))
 const streams=new Set(rows.filter(x=>x.hd).map(x=>x.hd))
-for(const extra of extras)streams.add(extra.id)
 const ready=new Map()
 for(const id of streams){
   const dir=maleFiles.has(id)?'media/male28/':extraFiles.has(id)?'media/extended27/':undefined
