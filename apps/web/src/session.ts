@@ -1,3 +1,4 @@
+import {perSide} from './foundation.ts'
 import {duration} from './extras.ts'
 import type {ExerciseKey} from './catalog'
 import type {Work,Run,Step,Plan} from './migration'
@@ -14,12 +15,13 @@ export function begin(w:Work,p:Plan,timed:(id:ExerciseKey)=>boolean,now:number):
   for(const id of p.ids){
     const target=p.targetsById?.[id]
     let kg=0
-    for(const h of spec?w.history.filter(h=>h.date<=date).sort((a,b)=>b.date.localeCompare(a.date)):w.history){
+    for(const h of spec||p.creator?w.history.filter(h=>h.date<=date).sort((a,b)=>b.date.localeCompare(a.date)):w.history){
       const last=[...h.log].reverse().find(x=>x.id===id&&x.kg!==undefined)
       if(last){kg=last.kg!;break}
     }
     for(let j=1;j<=(target?.sets??p.sets);j++)q.push({id,j,kg,reps:target?.reps??p.reps,time:timed(id)?(id===551?p.foundation?.seconds??30:30):0,
-      ...(p.foundation?{restAfter:p.foundation.rest[id]}:{}),
+      ...(p.creator&&perSide(id)?{eachSide:true}:{}),
+      ...(p.foundation&&!p.uniformRest?{restAfter:p.foundation.rest[id]}:{}),
       ...(spec?.raise[id]&&j===1&&target?.sets===p.sets?{raiseFrom:spec.raise[id]}:{})})
   }
   p.after.forEach(stretch)

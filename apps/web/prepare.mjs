@@ -9,6 +9,14 @@ const source=read('app.js'),native=json('db'),steps=json('instructions.fa')
 copyFileSync(legacy('hero.jpg'),'src/hero.generated.jpg')
 copyFileSync(legacy('media/vazirmatn-arabic-400-normal.woff2'),'src/vazir.generated.woff2')
 const titles=json('planfit.fa'),external=json('planfit'),guides=json('planfit.instructions.fa')
+titles['barbell-hip-thrust']='هیپ تراست با هالتر'
+guides['barbell-hip-thrust']=[
+  'پایین کتف‌ها را به لبهٔ نیمکت ثابت تکیه بده و زانوها را خم کن.',
+  'هالتر را با پد روی چین لگن بگذار و با هر دو دست ثابت نگه دار.',
+  'کف پاها را محکم روی زمین بگذار. نفس بگیر و میان‌تنه را سفت کن.',
+  'با فشار پاشنه‌ها لگن را آرام بالا بیاور. وقتی شانه، لگن و زانو در یک راستا قرار گرفتند، باسن را منقبض کن.',
+  'لگن را با کنترل پایین بیاور و برای تکرار بعدی دوباره وضعیت پاها را بررسی کن.'
+]
 const matches=json('hd.matches'),assets=json('hd.assets')
 const video={...json('planfit.videos'),...matches.extra}
 const aliases=JSON.parse(source.split('const nativePlanfit = ')[1].split(';')[0])

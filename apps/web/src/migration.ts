@@ -2,11 +2,11 @@ import type {ExerciseKey} from './catalog'
 import type {Answers} from './profileStore'
 import type {Field} from './questionnaire'
 import type {Prescription} from './foundation'
-export type Step={rir?:number,restAfter?:number,raiseFrom?:number,id:ExerciseKey,time:number|false,j?:number,kg?:number,reps?:number,actual?:number}
+export type Step={eachSide?:boolean,rir?:number,restAfter?:number,raiseFrom?:number,id:ExerciseKey,time:number|false,j?:number,kg?:number,reps?:number,actual?:number}
 export type Result={slot?:string,date:string,sec:number,done:boolean,total:number,log:Step[]}
 export type Run={slot?:string,date:string,q:Step[],log:Step[],i:number,rest:number,resting:boolean,elapsed:number,since:number,until:number|false}
 export type Target={sets?:number,reps?:number}
-export type Plan={foundation?:Prescription,treadmillMinutes?:number,targetsById?:Record<string,Target>,before:ExerciseKey[],ids:ExerciseKey[],after:ExerciseKey[],sets:number,reps:number,rest:number}
+export type Plan={creator?:import('./studio').Settings,uniformRest?:boolean,foundation?:Prescription,treadmillMinutes?:number,targetsById?:Record<string,Target>,before:ExerciseKey[],ids:ExerciseKey[],after:ExerciseKey[],sets:number,reps:number,rest:number}
 export type Template={id:string,version:number,name:string,plan:Plan,items:string[]}
 import {validateProgram,type Program,type PastCycle,cycleKey} from './program.ts'
 export type Work={program?:Program,pastCycles?:Record<string,PastCycle>,templates?:Template[],plans:Record<string,Plan>,history:Result[],run?:Run|null,source?:string,rest?:number}
@@ -28,11 +28,18 @@ export function validateWork(w:Work,ids:Set<ExerciseKey>){
   }
   check(obj(w)&&obj(w.plans)&&Array.isArray(w.history))
   const known=(id:ExerciseKey)=>ids.has(id)
-  const entry=(s:Step,old=false)=>obj(s)&&(s.rir===undefined||int(s.rir)&&s.rir<=10)&&(s.restAfter===undefined||s.restAfter===90||s.restAfter===120)&&(s.raiseFrom===undefined||num(s.raiseFrom))&&(known(s.id)||old&&(int(s.id)||typeof s.id==='string'&&/^planfit:[a-z0-9-]+$/.test(s.id)))&&
+  const entry=(s:Step,old=false)=>obj(s)&&(s.eachSide===undefined||typeof s.eachSide==='boolean')&&(s.rir===undefined||int(s.rir)&&s.rir<=10)&&(s.restAfter===undefined||s.restAfter===90||s.restAfter===120)&&(s.raiseFrom===undefined||num(s.raiseFrom))&&(known(s.id)||old&&(int(s.id)||typeof s.id==='string'&&/^planfit:[a-z0-9-]+$/.test(s.id)))&&
     (num(s.time)||s.time===false)&&(s.j==null?Number(s.time)>0:int(s.j)&&s.j>0&&num(s.kg)&&num(s.reps))
   function validatePlan(p:Plan){
     check(obj(p)&&[p.ids,p.before,p.after].every(a=>Array.isArray(a)&&a.every(known)))
     check(p.foundation===undefined)
+    if(p.creator!==undefined){
+      const c=p.creator
+      check(obj(c)&&['full','warm','cool','home'].every(k=>typeof c[k as keyof typeof c]==='boolean'))
+      check(Array.isArray(c.groups)&&c.groups.length>0&&c.groups.length<=13&&c.groups.every(g=>int(g)&&g<13))
+      check(Array.isArray(c.excluded)&&c.excluded.length<=66&&c.excluded.every(g=>int(g)&&g<66))
+      check(int(c.level)&&c.level<=2&&int(c.minutes)&&c.minutes>=10&&c.minutes<=180&&int(c.rest)&&c.rest<=3600)
+    }
     if(p.treadmillMinutes!==undefined)check([3,5,10,15,20].includes(p.treadmillMinutes))
     check(int(p.sets)&&p.sets>0&&p.sets<=100&&num(p.reps)&&num(p.rest)&&p.ids.length*p.sets<=10000)
     if(p.targetsById!==undefined){

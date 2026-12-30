@@ -15,7 +15,7 @@ type Props={policy:Policy,libraryId?:string,templates:Template[],change:(name:st
   close:()=>void,busy:boolean,error:string,save:(plan?:Plan)=>void}
 export function Builder({policy,libraryId,templates,change,remove,date,rows,initial,add,custom,close,busy,error,save}:Props){
   const [draft,set]=useState<Plan>(()=>{
-    const plan=initial??{before:[],ids:[],after:[],sets:3,reps:10,rest:60}
+    const {creator:_,...plan}=initial??{before:[],ids:[],after:[],sets:3,reps:10,rest:60}
     if(add&&isMill(add.id)&&!plan.ids.some(isMill))return placeMill(plan,add.id===first?'first':'last')
     return add&&!contains(plan.ids,add)?{...plan,ids:[...plan.ids,add.id]}:plan
   })

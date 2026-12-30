@@ -22,7 +22,7 @@ function involved(policy:Policy,id:ExerciseKey){
   if(group===1&&/press/.test(name))return [1,2]
   if(group===4&&/row|pulldown|pull.up|chin.up/.test(name))return [4,5]
   if(group===6&&/press|squat|lunge/.test(name))return [6,8]
-  if(group===8&&/bridge/.test(name))return [8,7]
+  if(group===8&&/bridge|hip thrust/.test(name))return [8,7]
   return [group]
 }
 

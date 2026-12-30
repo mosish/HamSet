@@ -199,6 +199,7 @@ async function run(ios=false){
   await click('ماه بعد')
   await click('بازگشت به امروز')
   await click('شروع تمرین')
+  await p.locator('.studio .studio-cta').click()
   await p.waitForFunction(()=>document.querySelector('.workout video')?.currentTime>0)
   await click('ذخیره و خروج')
   await click('امروز')

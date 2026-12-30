@@ -17,4 +17,10 @@ The user supplied 37 screenshots in `MuscleBooster .rar`. The table records the 
 | IMG_5321, IMG_5322 | Plan, workout cards and progress | Weekly schedule and goal, session card, custom workout, library and progress navigation. AI fitness checks, challenges and automatic steps are outside this update |
 | photo_1–photo_7 | Strength workout detail and phase lists | Session overview, required equipment, expandable warm-up and cooldown, editable exercise rows and a persistent start action |
 
+## Device build 23 reference review
+
+The owner supplied two sets of Today, creator, workout and substitution screenshots, two movement guide images and a recording of the scheduled workout editor. HamSet uses the interaction sequence with Persian navigation, the existing orange palette, the local anatomy atlas and its own exercise IDs. No reference screenshots, branding or clips are distributed.
+
+Only show equipment from the profile that enables an eligible movement for the selected areas. A session can narrow this list. The preview separately lists the exact equipment for the current exercise rows. Selecting an alternative is reversible until confirmation. Starting, saving one date and editing inventory are separate actions.
+
 Exercise videos belong to the relevant exercise. Reuse existing images and clips for design work, with no Hoosha credit spend.

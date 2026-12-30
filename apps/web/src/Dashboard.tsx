@@ -1,3 +1,5 @@
+import {names,groupFor} from './studio'
+import {Studio,Pencil} from './SessionStudio'
 import {eligibleSlot,perSide} from './foundation'
 import {feedback} from './feedback'
 import {replaceInSlot} from './program'
@@ -24,12 +26,14 @@ const fa=(n:number)=>n.toLocaleString('fa-IR')
 const date=(d:Date,month=true)=>d.toLocaleDateString('fa-IR-u-ca-persian',month?{day:'numeric',month:'long'}:{day:'numeric'})
 const short=['ش','ی','د','س','چ','پ','ج']
 const muscles=['سینه','سرشانه','پشت بازو','شکم','پشت','جلو بازو','چهارسر','پشت ران','باسن','ساق']
-type Props={saveProgram:(next:Work)=>void,remove:(position:number)=>void,saveDay:(key:string,plan:Plan)=>void,policy:Policy,rows:Exercise[],work:Work,config:ReturnType<typeof preparePlan>|undefined,saved?:Answers,
+type Props={error:string,saveStudio:(date:string,p:Plan)=>Promise<boolean>,saveProgram:(next:Work)=>void,remove:(position:number)=>void,saveDay:(key:string,plan:Plan)=>void,policy:Policy,rows:Exercise[],work:Work,config:ReturnType<typeof preparePlan>|undefined,saved?:Answers,
   select:(item:Exercise)=>void,start:(plan:Plan)=>void,resume:()=>void,busy:boolean,
   edit:(key:string,plan?:Plan)=>void,tab:Tab,go:(tab:Tab)=>void,signup:()=>void}
-export function Dashboard({saveProgram,remove,saveDay,policy,rows,work,config,saved,select,start,resume,busy,tab,go,signup,edit}:Props){
+export function Dashboard({error,saveStudio,saveProgram,remove,saveDay,policy,rows,work,config,saved,select,start,resume,busy,tab,go,signup,edit}:Props){
   const [now,setNow]=useState(()=>new Date())
+  const [studio,open]=useState<'create'|'edit'|'preview'>()
   const [picked,pick]=useState<Date>()
+  useEffect(()=>{open(undefined)},[tab,dateKey(now)])
   useEffect(()=>{if(tab!=='week')pick(undefined)},[tab])
   useEffect(()=>{
     const sync=()=>setNow(new Date())
@@ -77,7 +81,7 @@ export function Dashboard({saveProgram,remove,saveDay,policy,rows,work,config,sa
     if(!first||!used||!policy.reason(first[0]))return []
     return [used[1]+' به‌جای '+first[1]+' · '+policy.reason(first[0])]
   }):[]
-  const areas=[...new Set(ids.map(id=>muscles[lookup(rows,id)?.group??-1]).filter(Boolean))]
+  const areas=[...new Set(ids.map(id=>names[groupFor(id,policy)??-1]).filter(Boolean))]
   const title=areas.length>4?'تمرین کل بدن':areas.length?areas.slice(0,3).join('، '):'تمرین قدرتی'
   const action=(d?:Date)=>{pick(d);go('week')}
   const past=current.key<today
@@ -89,7 +93,7 @@ export function Dashboard({saveProgram,remove,saveDay,policy,rows,work,config,sa
     const x=lookup(rows,id)!
     return <button className="entry exercise-link" key={i} onClick={()=>select(x)}>
       <img src={imageUrl(x)} alt="" loading="lazy"/>
-      <div>{x.title}<small>{timed?(isMill(id)?fa(plan!.treadmillMinutes??5)+' دقیقه':'۳۰ ثانیه'):fa(plan!.targetsById?.[id]?.sets??plan!.sets)+' ست · '+(id===551||['cardio','sports'].includes(x.part)?fa(id===551?plan!.foundation?.seconds??30:30)+' ثانیه':fa(plan!.targetsById?.[id]?.reps??plan!.reps)+' تکرار'+(plan!.foundation&&perSide(id)?' برای هر سمت':''))}{!timed&&plan?.foundation?.rest[id]?' · استراحت '+fa(plan.foundation.rest[id]!)+' ثانیه':''}</small></div>
+      <div>{x.title}<small>{timed?(isMill(id)?fa(plan!.treadmillMinutes??5)+' دقیقه':'۳۰ ثانیه'):fa(plan!.targetsById?.[id]?.sets??plan!.sets)+' ست · '+(id===551||['cardio','sports'].includes(x.part)?fa(id===551?plan!.foundation?.seconds??30:30)+' ثانیه':fa(plan!.targetsById?.[id]?.reps??plan!.reps)+' تکرار'+((plan!.foundation||plan!.creator)&&perSide(id)?' برای هر سمت':''))}{!timed&&plan?.foundation?.rest[id]?' · استراحت '+fa(plan.foundation.rest[id]!)+' ثانیه':''}</small></div>
       <span aria-hidden="true">‹</span>
     </button>
   })
@@ -102,6 +106,8 @@ export function Dashboard({saveProgram,remove,saveDay,policy,rows,work,config,sa
     <div className="dash-heading"><h1>{progress?'پیشرفت من':calendar?'تقویم تمرین':saved?.name?.[0]?'سلام، '+saved.name[0]:'تمرین امروز'}</h1>
       {calendar?<button className="text-btn" onClick={()=>pick(undefined)}>بازگشت به امروز</button>:<small>{days[(now.getDay()+1)%7]}، {date(now)}</small>}
     </div>
+    {!calendar&&!progress&&saved&&stats.goal>0&&<div className="studio-goal"><div>هدف هفتگی <small>{fa(stats.days)} از {fa(stats.goal)} روز</small></div>
+      <progress aria-label="هدف هفتگی" max={stats.goal} value={Math.min(stats.days,stats.goal)}/></div>}
     {calendar&&saved&&<ProgramPanel catalog={rows} work={work} now={now} selected={current.key} level={config?.prefs.level} returning={config?.prefs.returning} schedule={config?.prefs.days} busy={busy} save={saveProgram}/>}
     {calendar?<Month selected={selected} pick={pick} work={work} limit={{...horizon,current:!!todaySlot?.plan?.ids.length}}/>:
     <div className="week-strip">{week.map((d,i)=><button key={d.key} aria-current={d.key===today?'date':undefined}
@@ -123,6 +129,13 @@ export function Dashboard({saveProgram,remove,saveDay,policy,rows,work,config,sa
         <History work={{...work,history:current.history}} rows={rows} remove={i=>remove(work.history.indexOf(current.history[i]!))}/>
       </div>}
       {calendar&&past&&!plan&&!current.history.length&&work.run?.date!==current.key&&<p>تمرینی برای این روز ثبت نشده است.</p>}
+      {saved&&!work.run&&!past&&!deferred&&config&&<div className="studio-launch">
+        <div><h2>تمرین دلخواه</h2><small>کل بدن یا عضلات منتخب</small></div>
+        <button type="button" aria-label="ساخت تمرین" disabled={busy} onClick={()=>open('create')}>ساخت تمرین</button>
+      </div>}
+      {studio&&config&&!work.run&&!past&&!deferred&&<Studio key={current.key} mode={studio} date={current.key} today={today}
+        scheduled={current.scheduled} initial={studio==='create'?undefined:plan} config={config} policy={policy} work={work} rows={rows}
+        busy={busy} error={error} start={start} save={saveStudio} tired={tired} onClose={()=>open(undefined)}/>}
       {deferred?<p>برنامهٔ این روز پس از به‌روزرسانی چهار جلسهٔ پیش رو نمایش داده می‌شود.</p>:past&&!plan?null:!saved?<div className="training-cover">
         <div className="eyebrow">شروع با هم‌ست</div><h2>برنامه‌ای برای تو</h2>
         <p>هدفت و روزهای تمرینت را انتخاب کن.</p>
@@ -149,7 +162,8 @@ export function Dashboard({saveProgram,remove,saveDay,policy,rows,work,config,sa
             <button type="button" className="text-btn" onClick={()=>setFatigue(undefined)}>لغو انتخاب خستگی</button>
           </div>}
         </details>}
-        {!work.run&&invalid?<button disabled={busy} onClick={()=>edit(current.key,plan)}>بررسی جایگزین‌ها</button>:!work.run&&<button disabled={busy} onClick={()=>start(nowPlan!)}>{past?'اجرای برنامه ذخیره‌شده برای امروز':!isToday?'اجرای برنامه '+days[index]+' برای امروز':current.complete?'اجرای دوباره تمرین':'شروع تمرین'}</button>}
+        {!work.run&&config&&!past&&<button className="studio-pencil" type="button" aria-label="ویرایش برنامهٔ این روز" disabled={busy} onClick={()=>open('edit')}><Pencil/></button>}
+        {!work.run&&invalid?<button disabled={busy} onClick={()=>edit(current.key,plan)}>بررسی جایگزین‌ها</button>:!work.run&&<button disabled={busy} onClick={()=>isToday&&config?open('preview'):start(nowPlan!)}>{past?'اجرای برنامه ذخیره‌شده برای امروز':!isToday?'اجرای برنامه '+days[index]+' برای امروز':current.complete?'اجرای دوباره تمرین':'شروع تمرین'}</button>}
       </div>:<div className="rest-card">
         <h2>{current.complete?'تمرین ثبت شد':current.scheduled&&current.trained?'تمرین ناتمام ثبت شده':current.scheduled&&config&&!plan?'حرکت سازگار پیدا نشد':!config?'بررسی محدودیت‌ها':plan?'حرکتی پیدا نشد':'روز استراحت'}</h2>
         <p>{current.scheduled&&!plan&&config&&!current.history.length?'تجهیزات و فهرست حرکت‌های حذف‌شده را در پروفایل بررسی کن.':!config?'پیشنهاد خودکار تا بررسی پروفایل متوقف است.':plan?'تجهیزات و ترجیحاتت را بازبینی کن.':'برای دیدن برنامه، یک روز تمرینی را انتخاب کن.'}</p>

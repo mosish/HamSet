@@ -103,6 +103,9 @@ register('deadlift romanian-deadlift overhead-press',5)
 register('treadmill-running warmup-treadmill-running',65)
 register('circles-elbow-arm-biceps')
 register('above-head-chest-stretch kneeling-lat-stretch standing-quadriceps-stretch single-leg-stretch seated-calf-stretch seated-bent-knee-shoulder-flexor-depresor-retractor-stretch')
+register('barbell-hip-thrust',5,6)
+register('back-extension',49)
+register('lying-back-extension')
 const alternatives=[
   ['knee-push-up','pec-deck-fly','cable-chest-press','incline-chest-press-machine','kettlebell-push-up'],
   ['standing-lateral-raise-machine','band-overhead-press','bodyweight-overhead-press','air-lateral-raise'],
@@ -119,6 +122,7 @@ const parts=['chest','shoulder','triceps','core','back','biceps']
 const extraGroups:Record<string,number>={
   'leg-extension':6,'one-leg-extension':6,'seated-leg-press':6,lunge:6,
   'single-lying-leg-curl':7,'single-leg-seated-leg-curl':7,'one-leg-deadlift':7,'dumbbell-romanian-deadlift':7,'step-box-leg-curl':7,
+  'barbell-hip-thrust':8,'dumbbell-reverse-curl':5,'barbell-reverse-curl':5,'dumbbell-shrug':4,'barbell-shrug':4,'back-extension':4,'lying-back-extension':4,'back-extension-machine':4,
   'hip-bridge':8,'calf-raise':9,'standing-calf-raise-machine':9,'seated-calf-raise-machine':9
 }
 export function equipmentPolicy(rows:Exercise[],groups:Groups,a:Answers){
@@ -175,7 +179,7 @@ export function equipmentPolicy(rows:Exercise[],groups:Groups,a:Answers){
     return (expanded[group]??[]).map(([k])=>byId.get(k)!).filter(x=>x&&!used.has(x.id)&&!reason(x.id))
       .sort((x,y)=>rank(y)-rank(x))[0]
   }
-  return {reason,blocked,replacement,expanded,byId,muscles,suggest:a.hold?.[0]==='0'&&!a.risk?.length}
+  return {needs,reason,blocked,replacement,expanded,byId,muscles,suggest:a.hold?.[0]==='0'&&!a.risk?.length}
 }
 export type Policy=ReturnType<typeof equipmentPolicy>
 export function swap(p:Plan,phase:'ids'|'before'|'after',index:number,to:ExerciseKey):Plan{

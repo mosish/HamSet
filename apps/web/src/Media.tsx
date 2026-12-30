@@ -119,3 +119,29 @@ export function Media({item}:{item:Exercise}){
         onError={()=>setFailed(true)} poster={base+'posters/'+item.hd+'.webp'} src={playable?base+'hd/'+item.hd+'.mp4':undefined}/>)}
   </>
 }
+
+// Offscreen rows release their decoder. Opening a full guide still uses the
+// existing verified download path. Previews never enqueue an entire list.
+export function MotionTile({item,play}:{item:Exercise,play:boolean}){
+  const ref=useRef<HTMLSpanElement>(null)
+  const [visible,show]=useState(false)
+  const [broken,fail]=useState(false)
+  const [active,wake]=useState(!document.hidden)
+  useEffect(()=>{
+    const update=()=>wake(!document.hidden)
+    const retry=()=>fail(false)
+    const observer=new IntersectionObserver(([entry])=>show(!!entry?.isIntersecting))
+    observer.observe(ref.current!)
+    document.addEventListener('visibilitychange',update)
+    window.addEventListener('online',retry)
+    return ()=>{observer.disconnect();document.removeEventListener('visibilitychange',update);window.removeEventListener('online',retry)}
+  },[])
+  const poster=imageUrl(item)
+  return <span className="motion-tile" ref={ref} aria-hidden="true">
+    {visible&&play&&active&&!broken&&item.hd?
+      <video muted playsInline loop autoPlay disablePictureInPicture poster={poster} onError={()=>fail(true)}
+        src={import.meta.env.BASE_URL+'hd/'+item.hd+'.mp4'}/>:
+      poster?<img src={poster} alt="" loading="lazy"/>:<small>راهنما</small>}
+    <i>i</i>
+  </span>
+}

@@ -68,3 +68,18 @@ function Atlas({states,groups,selected,choose}:{states?:States,groups?:ReturnTyp
     {!groups&&<div className="muscle-key">{status.map((s,i)=><small key={s}><i style={{background:colors[i]}}/>{s}</small>)}</div>}
   </>
 }
+
+const crops=['66 46 278 278','68 55 274 274','444 71 300 300','83 137 246 246','440 64 310 310','50 58 314 314',
+  '82 290 250 250','465 335 260 260','470 235 250 250','466 456 260 260','37 111 340 340','453 0 282 282','470 143 250 250']
+export function TargetArt({groups}:{groups:number[]}){
+  const sections=[front.concat(detail[0]!.slice(0,1)),back.concat([
+    [11,'M593 72L571 103L528 128Q563 137 575 186L594 207Z'],
+    [12,'M537 278Q575 256 594 224L594 315Q574 288 537 298Z']
+  ])]
+  return <svg viewBox={groups.length===1?crops[groups[0]!]:'0 0 800 780'} aria-hidden="true">
+    <image href={atlas} width="800" height="800"/>
+    {sections.map((parts,i)=>parts.map(([n,d])=>groups.includes(n)&&<g key={n} fill="#ff7628" opacity=".8">
+      <path d={d}/><path d={d} transform={'translate('+(i?1188:414)+' 0) scale(-1 1)'}/>
+    </g>))}
+  </svg>
+}

@@ -2,6 +2,56 @@
 
 **Current status** HamSet is pre-launch. The owner authorized final QA, integration into main and an update to the existing device test site. Read the [QA report and exercise review](PHASE-3-QA.md) for the current results and remaining acceptance gates. Earlier deployment and test notes below are historical.
 
+## Session creator — device test 23
+
+Today opens the scheduled preview or starts a separate custom draft. The
+pencil starts with the selected date, plan, rest and phase choices. A change
+to rest alone preserves the exercise list. A roster rebuild considers the
+profile, available time, priorities, style and recent performance. Each
+selected group gets a first pass before extra sets or additional movements.
+The whole-body preset uses ten training groups. Forearms, traps and lower
+back can also be chosen directly. The existing recovery model groups them
+with elbow flexors or back. Displayed recovery and duration are estimates.
+
+The equipment chooser uses the union of complete compatible kits for the
+requested groups. Session exclusions reduce available movements and their
+alternatives without changing the saved inventory. The preview lists the
+equipment actually required. The barbell hip thrust needs both a flat
+bench and a barbell. The floor glute bridge is a separate exercise. The
+[hip thrust technique reference](https://bretcontreras.com/how-to-hip-thrust/)
+informed the new five-step guide and form cues for clip 4014.
+
+- Main time includes estimated work at four seconds per rep, both sides
+  when applicable, timed steps and rests. Preparatory and finishing work
+  add time. Explicit rest changes can exceed the original time budget.
+- Visible rows loop muted clips when available. Reduced motion, background
+  tabs and a manual pause stop previews. Missing media falls back to the
+  exercise image or guide. Full guides keep the existing download path.
+- Starting commits the run queue. Saving a calendar date is a separate
+  action. A saved manual day overrides its generated suggestion and uses
+  one rest interval. Foundation still offers slot-specific replacements
+  from the dashboard. The four-session horizon is unchanged.
+- Optional creator settings and per-side step markers use the existing
+  validated workout payload. No new SQL, user data rewrite or video
+  regeneration is needed.
+
+### Checks for build 23
+
+The TypeScript and Vite build passed. All 64 Node tests passed, including
+1,008 combinations across 14 targeting modes, four inventories, two
+locations, three time budgets and three levels. All 420 legacy plans
+matched. Release verification checked 715 posters, 691 distinct HD streams
+and 803 offline files. The Studio browser test exercised equipment
+filtering, temporary changes, substitutions, guide navigation, playback,
+calendar confirmation and cancellation, reload and launch on Pixel 7 and
+iPhone 13 emulation. The site checkout passed both browser checks.
+
+The isolated v22 upgrade resumed offline after restart. Backup, recovery,
+mock sign-in and sync, two simulated devices and an in-memory PGlite batch
+test passed. Physical phones, two live accounts and independent movement
+review remain outstanding. See the [earlier QA report](PHASE-3-QA.md)
+for the scope of the database review.
+
 ## Phase 3 feature handoff — device test 21
 
 Implementation covers the program and progress scope of the roadmap.
