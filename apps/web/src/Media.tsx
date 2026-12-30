@@ -150,7 +150,7 @@ export function Media({item}:{item:Exercise}){
   },[item.hd,movie,failed,playable])
   const base=import.meta.env.BASE_URL
   return <>
-    {item.id==='hamset:floor-calf'&&<CalfRaise play/>}
+    {!item.hd&&item.id==='hamset:floor-calf'&&<CalfRaise play/>}
     {diagram(item)&&!display.models&&<Illustration key={item.id} item={item}/>}
     {(!movie || failed) && !diagram(item) && !(display.models && item.model!==undefined && !movie) && imageUrl(item) &&
       <img className="hamset-still" src={imageUrl(item)} alt={item.title}/>}
@@ -192,7 +192,7 @@ export function MotionTile({item,play}:{item:Exercise,play:boolean}){
   },[])
   const poster=imageUrl(item)
   return <span className="motion-tile" ref={ref} aria-hidden="true">
-    {diagram(item)&&visible?<Illustration item={item} preview={play&&active}/>:item.id==='hamset:floor-calf'?<CalfRaise play={visible&&play&&active}/>:visible&&play&&active&&!broken&&item.hd?
+    {diagram(item)&&visible?<Illustration item={item} preview={play&&active}/>:!item.hd&&item.id==='hamset:floor-calf'?<CalfRaise play={visible&&play&&active}/>:visible&&play&&active&&!broken&&item.hd?
       <video muted playsInline loop autoPlay disablePictureInPicture poster={poster} onError={()=>fail(true)}
         src={import.meta.env.BASE_URL+'hd/'+item.hd+'.mp4'}/>:
       poster?<img src={poster} alt="" loading="lazy"/>:<small>راهنما</small>}

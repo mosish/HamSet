@@ -10,6 +10,7 @@ public/library.webmanifest
 
 
 src/groups.generated.json
+src/extras.generated.json
 
 .env*
 !.env.example

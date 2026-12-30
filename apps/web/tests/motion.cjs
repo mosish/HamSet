@@ -32,7 +32,7 @@ async function run(){
             return [item.id,new Set(frames).size]
           })
         })
-        assert.equal(results.length,124)
+        assert.equal(results.length,122)
         console.log(engine.name(),results.length,'guides, static:',results.filter(([,n])=>n===1))
         assert(results.every(([,n])=>n>1))
       }finally{await browser.close()}

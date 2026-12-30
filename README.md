@@ -189,3 +189,7 @@ For a release check, prepare the required media before building with `REQUIRE_HD
 ## Device test 27
 
 One search now covers 1,156 entries. Of those, 1,031 use 1,020 distinct HD videos, 124 use motion diagrams and one uses an SVG. The floor barbell glute bridge and alternating dumbbell curl now use dedicated HamSet renders. Individual bilingual review and physical-device validation remain open. See [the media workflow](apps/web/PHASE-3.md#device-test-27).
+
+## Device test 28
+
+The male demonstration library now uses 230 distinct original clips across 247 existing entries. Another 108 variants appear in Additional videos, outside generated plans. Together these cover 353 supplied MP4 filenames after collapsing 15 byte-identical aliases. The catalog retains 1,156 stable IDs. [Import and verification](apps/web/PHASE-3.md#device-test-28) require the separate authorized media archive.

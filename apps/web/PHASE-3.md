@@ -335,3 +335,14 @@ Search covers both libraries without media filters. Eligibility for coaching rem
 4. After catalog generation, `node stronger.mjs --root PATH_TO_STRONGER` inventories only MP4 files directly inside male/. It never downloads, copies or publishes media. Confirm permission, male model, equipment, joint paths and exact exercise variant manually before assigning IDs. Never use a simultaneous curl for an alternating one.
 
 The remaining diagrams are visual aids. Activity icons are for logging only. External guide links are optional and require connectivity. Test physical devices and independent account sync before release.
+
+## Device test 28
+
+The reviewed male-only registry in src/maleMedia.json maps source hashes to stable exercise IDs. Filenames alone are insufficient. For example, leg-curl demonstrates the seated variant, lying-leg-curl demonstrates the prone variant, and the bilateral curl cannot replace the alternating curl. The bridge now uses the supplied floor demonstration. Preserve the original media caches for rollback. Do not commit videos, generated posters or deployment archives.
+
+From apps/web with the previous build inputs restored, use Python 3 and FFmpeg with H.264 and WebP support.
+
+1. Run `python importMale.py "PATH_TO_HAMSET_EXERCISES" --compact-extras` with a fresh ../../mobile/media/male28 directory. The importer checks all 353 SHA-256 values, including aliases. If a prior import exists, use --output with a fresh location for review. Never overwrite originals. Omit --compact-extras to retain source resolution for supplemental files too.
+2. Build with REQUIRE_HD=1, then run `node tests/release.mjs` and the browser suites. Use a clean build directory to avoid shipping unused old copies.
+3. Verify 338 distinct videos. The 230 matched binaries are byte-identical to their sources and cover 247 entries including three previous diagrams or illustrations. Core video bytes decreased from 232,102,077 to 224,878,233. These figures exclude supplemental media. The other 108 videos use 640 by 480 test derivatives and separate bilingual search results, with no program or history IDs. No schema change is required.
+4. Validate offline installation and upgrade with the prior build. Cache keys for new streams include a source hash prefix. The bundled offline set follows stable exercises across video replacements. Supplemental videos use on-demand playback and do not enter workout downloads.

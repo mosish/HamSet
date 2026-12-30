@@ -108,7 +108,7 @@ async function run(ios=false){
   assert.equal(await downloads.count(),0)
   if(!ios)await p.context().setOffline(true)
   assert.deepEqual(await p.evaluate(async()=>{
-    const r=await fetch('./hd/2002.mp4',{headers:{Range:'bytes=0-31'}})
+    const r=await fetch('./hd/m28-1b62dbb93b06fad6.mp4',{headers:{Range:'bytes=0-31'}})
     return [r.status,(await r.arrayBuffer()).byteLength]
   }),[206,32])
   if(!ios){
@@ -131,7 +131,7 @@ async function run(ios=false){
   assert(await p.locator('.muscle-legend').getByText(/اصلی · سینه/).count())
   await p.locator('.exercise-map svg').first().locator('g').first().locator('path').first().click()
   await p.locator('.exercise-map [role=status]').waitFor()
-  assert.deepEqual(await savedMovies(),['/hd/2002.mp4'])
+  assert.deepEqual(await savedMovies(),['/hd/m28-1b62dbb93b06fad6.mp4'])
   assert.equal(await p.locator('dialog .downloads').count(),0)
   await click('بستن')
   await p.evaluate(()=>window.scrollTo(0,0))
@@ -291,8 +291,8 @@ async function run(ios=false){
   await p.locator('.resume-card').click()
   await click('ادامه جلسه')
   await click('رد کردن')
-  await p.waitForFunction(()=>document.querySelector('.workout video[src$="2002.mp4"]')?.currentTime>0)
-  assert((await savedMovies()).includes('/hd/2002.mp4'))
+  await p.waitForFunction(()=>document.querySelector('.workout video[src$="m28-1b62dbb93b06fad6.mp4"]')?.currentTime>0)
+  assert((await savedMovies()).includes('/hd/m28-1b62dbb93b06fad6.mp4'))
   console.log(ios?'iPhone 13':'Pixel 7','Dashboard, direct day selection, weekly navigation, session resume and 320px layout passed')
  }finally{await b.close();await server.close()}
 }

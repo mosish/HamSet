@@ -1,7 +1,7 @@
 import {Language} from './Language'
 import {english} from './locale'
 import {Profile} from './Profile'
-import {imageUrl} from './Media'
+import {ExtraClips} from './ExtraClips'
 import {useState} from 'react'
 import {createRoot} from 'react-dom/client'
 import {filterCatalog, type Exercise} from './catalog'
@@ -17,7 +17,7 @@ const gear={body:'وزن بدن',barbell:'هالتر',dumbbell:'دمبل',machin
 const options=(labels:Record<string,string>)=>Object.entries(labels).map(([v,t])=><option key={v} value={v}>{t}</option>)
 const initial={part:'',equipment:''}
 import {MotionTile} from './Media'
-import {diagram} from './motion'
+
 function Library({rows,owner,exit}:{rows:Exercise[],owner:string,exit:()=>void}){
   const [setup,setSetup]=useState(owner!=='local')
   const [playing,setPlaying]=useState(false)
@@ -40,10 +40,11 @@ function Library({rows,owner,exit}:{rows:Exercise[],owner:string,exit:()=>void})
         <select aria-label="تجهیزات" value={filters.equipment} onChange={e=>setFilters({...filters,equipment:e.target.value})}><option value="">همه تجهیزات</option>{options(gear)}</select>
       </div>
     </section>
+    {!filters.part&&!filters.equipment&&<ExtraClips query={query}/>}
     <p role="status">{results.length?fa.format(results.length)+' حرکت':'حرکتی پیدا نشد.'}</p>
     {!results.length&&<button onClick={()=>{setFilters(initial);setQuery('')}}>پاک کردن فیلترها</button>}
     {results.slice(0,limit).map(x=><div key={x.id} className="library-row"><button className="entry" onClick={()=>select(x)}>
-      {diagram(x)?<MotionTile item={x} play/>:imageUrl(x)?<img alt="" loading="lazy" onError={e=>{e.currentTarget.hidden=true}} src={imageUrl(x)}/>:<b>راهنما</b>}
+      <MotionTile item={x} play={!item}/>
       <div>{x.title}{!english&&<small dir="ltr">{x.name}</small>}</div>
     </button>{add&&<button className="quick-add" onClick={()=>add(x)} aria-label={'افزودن به امروز · '+x.title}>＋ افزودن به امروز</button>}</div>)}
     {results.length>limit && <button onClick={()=>setLimit(limit+24)}>نمایش بیشتر</button>}

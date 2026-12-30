@@ -73,16 +73,54 @@ const manifest=JSON.parse(read('manifest.webmanifest'))
 writeFileSync('public/library.webmanifest',JSON.stringify({...manifest,id:'./library-preview',name:'کتابخانه هم‌ست',short_name:'هم‌ست · تمرین'}))
 for(const key of Object.keys(steps))copyFileSync(legacy('media/thumbs/'+key+'.webp'),'public/posters/native-'+key+'.webp')
 for(const license of ['font-license','three-license'])copyFileSync(legacy('media/'+license),'public/licenses/'+license+'.txt')
+// Stable exercise IDs keep history and plan eligibility independent of the clip.
+const library=JSON.parse(readFileSync('src/maleMedia.json','utf8'))
+const maleFiles=new Set(), names=new Set(), assigned=new Set(), extras=[]
+const bundled=new Set(matches.offline)
+const byID=new Map(rows.map(row=>[row.id,row]))
+for(const {file,aliases,ids,sha256,title} of library){
+  for(const key of [file,...aliases]){
+    assert(/^[a-z0-9-]+$/.test(key)&&!names.has(key),key)
+    names.add(key)
+  }
+  const id='m28-'+sha256.slice(0,16)
+  assert(!maleFiles.has(id))
+  maleFiles.add(id)
+  const path='media/male28/'+id
+  const available=existsSync(legacy(path+'.mp4'))&&existsSync(legacy(path+'.webp'))
+  if(!available){
+    if(process.env.REQUIRE_HD==='1')throw Error('Missing reviewed media: '+file)
+    continue
+  }
+  if(!ids.length){
+    assert(title,file)
+    extras.push({file,title,id,aliases})
+    continue
+  }
+  assert.equal(createHash('sha256').update(readFileSync(legacy(path+'.mp4'))).digest('hex'),sha256,file)
+  for(const key of ids){
+    const row=byID.get(key)
+    assert(row&&!assigned.has(key),file)
+    assigned.add(key)
+    if(matches.offline.includes(row.hd))bundled.add(id)
+    row.hd=id
+    row.alias=[row.alias,...[file,...aliases].map(s=>s.replaceAll('-',' '))].filter(Boolean).join(' ')
+  }
+}
+assert.equal(names.size,353)
+assert.equal(maleFiles.size,338)
+writeFileSync('src/extras.generated.json',JSON.stringify(extras))
 const streams=new Set(rows.filter(x=>x.hd).map(x=>x.hd))
+for(const extra of extras)streams.add(extra.id)
 const ready=new Map()
 for(const id of streams){
-  const dir=extraFiles.has(id)?'media/extended27/':undefined
+  const dir=maleFiles.has(id)?'media/male28/':extraFiles.has(id)?'media/extended27/':undefined
   const movie=legacy((dir??'media/hd/')+id+'.mp4'),poster=legacy((dir??'media/hamset-hd/')+id+'.webp')
   if(!existsSync(movie)||!existsSync(poster))continue
   copyFileSync(movie,'public/hd/'+id+'.mp4')
   copyFileSync(poster,'public/posters/'+id+'.webp')
   const bytes=readFileSync(movie)
-  ready.set(id,{bytes:bytes.length,hash:createHash('sha256').update(bytes).digest('hex'),included:matches.offline.includes(id)})
+  ready.set(id,{bytes:bytes.length,hash:createHash('sha256').update(bytes).digest('hex'),included:bundled.has(id)})
 }
 if(ready.size!==streams.size){
   if(process.env.REQUIRE_HD==='1')throw Error('Prepare the HamSet-HD bundle before release')
