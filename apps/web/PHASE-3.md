@@ -2,6 +2,57 @@
 
 **Current status** HamSet is pre-launch. The owner authorized final QA, integration into main and an update to the existing device test site. Read the [QA report and exercise review](PHASE-3-QA.md) for the current results and remaining acceptance gates. Earlier deployment and test notes below are historical.
 
+## Smart Coach — device test 24
+
+The custom session creator and roster rebuilds now classify movement patterns,
+give each requested area a first pass and rank substitutions using pattern,
+equipment, laterality, recent performance and fatigue. Input order no longer
+acts as a priority. The Foundation schedule and legacy weekly templates retain
+their prescriptions. A floor calf raise has a dedicated offline SVG. Standing
+dumbbell calf raises still require a step. Landmine squats require both the
+attachment and bar. The reverse dumbbell lunge uses per-side reps.
+
+The preview reflects actual main movements. It summarizes direct sets,
+rest suggestions, estimated time and energy. Recent history covers 28 days.
+A load hint requires completed comparable work at one weight, enough sets
+and reps and no recorded zero reserve. No automatic weight increase occurs.
+The rolling seven-day check counts partial work, with half credit for assists.
+At eight weighted sets the generator caps further direct sets per exercise
+at two. These thresholds, rep bands, and 60/90/120 second rest suggestions
+are product heuristics. Users can change rest in 15-second steps.
+
+### Leg-day comparison
+
+The test used five lower-body areas, a 60-minute ceiling, gym, intermediate
+difficulty, weight loss, no prior history and both optional phases. The
+reference screenshots did not give a numeric Long interval or the exact
+inventory. We used 90 seconds and separate inventories. Times are estimates.
+
+| Scenario | Minutes | Main exercises | Working sets | Areas |
+| --- | --- | --- | --- | --- |
+| Owner reference before substitution | 66 | 5 | 15 | 5 |
+| Build 23, four visible items | 63 | 8 | 24 | 4 |
+| Build 24, four visible items | 51 | 6 | 18 | 5 |
+| Build 24, 38 example items | 50 | 6 | 18 | 5 |
+
+The four-item run used dumbbells, an angled press and an extension bench.
+The inventory also contained a landmine without a separate bar. Six 30-second
+movements bookend each side of the main block. The six exercises were
+leg press, dumbbell Romanian deadlift, dumbbell reverse lunge, single-leg
+bridge, back extension and floor calf raise. Adding a step enabled dumbbell
+calf raises. Larger inventories also enabled machine curls and hip thrusts.
+Unverified variants and missing clips still use guide or poster fallbacks.
+
+The build passed 66 Node tests, 420 legacy comparisons, a media audit and
+emulated mobile checks. Physical devices, two live accounts and independent
+review of coaching content remain open. No schema migration was needed.
+
+References include the [ACSM overview](https://pubmed.ncbi.nlm.nih.gov/41843416/),
+[NHS calf raise guidance](https://www.nhs.uk/live-well/exercise/strength-exercises/)
+and [Compendium activity 02054](https://pacompendium.com/conditioning-exercise/).
+The energy approximation uses 3.5 MET for the main block at ages 19–59 with
+a recorded weight. It cannot measure individual expenditure.
+
 ## Session creator — device test 23
 
 Today opens the scheduled preview or starts a separate custom draft. The

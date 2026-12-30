@@ -17,6 +17,14 @@ guides['barbell-hip-thrust']=[
   'با فشار پاشنه‌ها لگن را آرام بالا بیاور. وقتی شانه، لگن و زانو در یک راستا قرار گرفتند، باسن را منقبض کن.',
   'لگن را با کنترل پایین بیاور و برای تکرار بعدی دوباره وضعیت پاها را بررسی کن.'
 ]
+Object.assign(titles,{'marching-on-spot':'راه رفتن درجا','standing-hip-abduction':'دور کردن ران در حالت ایستاده','dumbbell-backward-lunge':'لانج معکوس دمبل','lying-back-extension':'فیله کمر خوابیده','stepback-handraise':'گام عقب با بالا بردن دست‌ها','single-leg-stretch':'کشش تک‌پا','low-lunge':'کشش لانج کوتاه','dumbbell-stiff-leg-deadlift':'ددلیفت پا صاف دمبل'})
+Object.assign(guides,{
+  'hip-extension':['روی ساعدها و یک زانو تکیه کن و میان‌تنه را ثابت نگه دار.','پای دیگر را آرام از مفصل ران بالا ببر و به کمر قوس اضافه نده.','پا را آرام برگردان و برای سمت دیگر تکرار کن.'],
+  'back-extension':['پاها را روی میز فیله محکم کن. لبهٔ پد زیر چین لگن باشد.','دست‌ها را روی سینه بگذار و با پشت خنثی از لگن خم شو.','تا هم‌راستا شدن تنه با پاها برگرد. کمر را عقب نده.'],
+  'dumbbell-backward-lunge':['دمبل‌ها را کنار بدن نگه دار و صاف بایست.','یک قدم به عقب برو و زانوها را در دامنهٔ راحت خم کن. کف پای جلو روی زمین بماند.','با فشار از پای جلو برگرد و برای پای دیگر تکرار کن.'],
+  'dumbbell-stiff-leg-deadlift':['پاها را به عرض لگن بگذار و دمبل‌ها را جلوی ران نگه دار.','زانوها را قفل نکن. لگن را عقب بده و دمبل‌ها را نزدیک پاها پایین ببر.','پیش از گرد شدن کمر توقف کن و با باز کردن لگن بایست.'],
+  'calf-raise':['روی سکوی ثابت، پنجه‌ها را محکم بگذار. اگر تعادل نداری از تکیه‌گاه استفاده کن.','پاشنه‌ها را آرام بالا بیاور.','بدون جهش و در دامنهٔ راحت پایین برگرد.']
+})
 const matches=json('hd.matches'),assets=json('hd.assets')
 const video={...json('planfit.videos'),...matches.extra}
 const aliases=JSON.parse(source.split('const nativePlanfit = ')[1].split(';')[0])
@@ -45,6 +53,8 @@ for(const {slug,name,part,equipment} of external)if(!linked.has(slug)){
   rows.push({id:'planfit:'+slug,title:titles[slug],name,part:part??'other',equipment:slug==='staggered-deadlift'?'dumbbell':slug==='superman-row'?'unspecified':equipment??'unspecified',
     hd,model:modelByAsset.get(hd),steps:slug==='staggered-deadlift'?['دو دمبل را کنار ران نگه دار. یک پا کمی عقب‌تر باشد و برای تعادل پنجهٔ آن را روی زمین بگذار.','با زانوهای کمی خم، لگن را عقب ببر و دمبل‌ها را نزدیک پاها تا محدودهٔ کنترل‌شده پایین ببر. پشت را خنثی نگه دار.','با فشار از پای جلو بایست و حرکت را برای سمت دیگر هم انجام بده.']:guides[slug],extended:!hd})
 }
+rows.push({id:'hamset:floor-calf',name:'Standing Floor Calf Raise',title:'ساق ایستاده روی زمین',part:'leg',equipment:'body',extended:true,
+  steps:['روی سطح صاف بایست و پاها را به عرض لگن باز کن. برای حفظ تعادل در صورت نیاز از تکیه‌گاه ثابت کمک بگیر.','پنجه‌ها را روی زمین نگه دار و هر دو پاشنه را آرام بالا ببر.','کوتاه مکث کن و بدون جهش پاشنه‌ها را روی زمین برگردان.']})
 assert.equal(rows.filter(x=>!x.extended).length,715)
 assert.equal(rows.filter(x=>x.hd).length,702)
 assert.equal(new Set(rows.map(x=>x.id)).size,rows.length)

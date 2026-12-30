@@ -7,7 +7,7 @@ import catalog from '../src/catalog.generated.json' with {type:'json'}
 test('primary groups are unique, disjoint from assistants and drawable',()=>{
   const results=catalog.map(activation)
   assert.equal(results.filter(x=>!x.estimated).length,73)
-  assert.equal(results.filter(x=>x.primary.length).length,1149)
+  assert.equal(results.filter(x=>x.primary.length).length,1150)
   for(const {primary,secondary} of results){
     const groups=[...primary,...secondary]
     assert.equal(new Set(groups).size,groups.length)

@@ -1,4 +1,4 @@
-export type ExerciseKey = number | `planfit:${string}`
+export type ExerciseKey = number | `planfit:${string}` | 'hamset:floor-calf'
 export interface Exercise {
   id: ExerciseKey
   title: string

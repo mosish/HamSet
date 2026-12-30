@@ -134,7 +134,7 @@ export function Dashboard({error,saveStudio,saveProgram,remove,saveDay,policy,ro
         <button type="button" aria-label="ساخت تمرین" disabled={busy} onClick={()=>open('create')}>ساخت تمرین</button>
       </div>}
       {studio&&config&&!work.run&&!past&&!deferred&&<Studio key={current.key} mode={studio} date={current.key} today={today}
-        scheduled={current.scheduled} initial={studio==='create'?undefined:plan} config={config} policy={policy} work={work} rows={rows}
+        weight={Number(saved?.weight?.[0])} age={Number(saved?.age?.[0])} scheduled={current.scheduled} initial={studio==='create'?undefined:plan} config={config} policy={policy} work={work} rows={rows}
         busy={busy} error={error} start={start} save={saveStudio} tired={tired} onClose={()=>open(undefined)}/>}
       {deferred?<p>برنامهٔ این روز پس از به‌روزرسانی چهار جلسهٔ پیش رو نمایش داده می‌شود.</p>:past&&!plan?null:!saved?<div className="training-cover">
         <div className="eyebrow">شروع با هم‌ست</div><h2>برنامه‌ای برای تو</h2>

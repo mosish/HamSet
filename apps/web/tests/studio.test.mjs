@@ -67,9 +67,13 @@ test('Studio caps unfinished sets, ignores future loads and respects the session
   assert.equal(plan.ids[0],225)
   assert.deepEqual(plan.targetsById[225],{sets:1,reps:7})
   const active=begin(c.work,plan,()=>false,now)
-  assert.equal(active.run.q[0].kg,15)
-  assert.equal(transition(active,'complete',now,{kg:15,reps:7}).run.until,105)
+  assert.equal(active.run.q[0].kg,0) // incomplete session is visible but never a load recommendation
+  const complete={...c.work,history:[c.work.history[0],{...c.work.history[1],done:true,total:1,log:[{...log[0],rir:2}]}]}
+  assert.equal(begin(complete,plan,()=>false,now).run.q[0].kg,15)
+  assert.equal(transition(active,'complete',now,{kg:15,reps:7}).run,null) // no accessories after recent loading
   const rested=generateSession(s,{...c,work:empty()}).plan
+  const multi=begin(empty(),rested,()=>false,now)
+  assert.equal(transition(multi,'complete',now,{kg:15,reps:7}).run.until,105)
   assert.equal(generateSession(s,{...c,work:empty(),tired:[2]}).plan.targetsById[225].sets,rested.targetsById[225].sets-1)
 })
 test('Studio changes one date, validates settings on restore and swaps without duplicate or stale targets',()=>{
@@ -97,4 +101,36 @@ test('Studio changes one date, validates settings on restore and swaps without d
   assert.equal(first.plans[today],undefined)
   w.plans[today].creator.groups=[99]
   assert.throws(()=>validateWork(w,keys))
+})
+
+test('Smart Coach leg day is independent of tap order and retains calf coverage without a step',()=>{
+  const c=profile([0,26,32,49],{goal:['0']})
+  const s={...settings(c,6),minutes:60,rest:90,groups:[6,7,12,8,9]}
+  const {plan,missing}=generateSession(s,c)
+  assert.deepEqual(missing,[])
+  assert.deepEqual(plan.ids,generateSession({...s,groups:s.groups.toReversed()},c).plan.ids)
+  assert.deepEqual(plan.ids,[424,'planfit:dumbbell-romanian-deadlift','planfit:dumbbell-backward-lunge',702,'planfit:back-extension','hamset:floor-calf'])
+  assert.deepEqual([plan.before.length,plan.after.length],[6,6])
+  assert(!plan.before.some(id=>c.policy.byId.get(id).name.toLowerCase().includes('shoulder')))
+  assert.equal(estimate(plan,c.policy),51)
+  assert.deepEqual(equipmentFor(plan,c.policy),[32,0,49])
+  assert.equal(plan.targetsById['hamset:floor-calf'].reps,18)
+  assert.equal(replacements(plan,'ids',1,s,c.policy,c)[0],'planfit:dumbbell-stiff-leg-deadlift')
+  assert(!activeGear(s,c.policy).includes(26))
+  assert(activeGear(s,profile([26,5]).policy).includes(26))
+  assert(generateSession(s,profile([0,26,32,49,63])).plan.ids.includes(772))
+  const w=begin(updatePlan(empty(),today,plan),plan,()=>false,now)
+  validateWork(JSON.parse(JSON.stringify(w)),new Set(c.policy.byId.keys()))
+  assert(w.run.q.some(x=>x.id==='planfit:dumbbell-backward-lunge'&&x.eachSide))
+})
+test('Coach counts recent work including partial sets, limits additional volume and releases the cap after seven days',()=>{
+  const c=profile([0,32],{like:['424']})
+  const s=settings(c,6)
+  const log=Array.from({length:8},(_,i)=>({id:424,j:i+1,time:0,kg:35,reps:10}))
+  c.work.history=[{date:'2026-12-24',done:false,total:9,sec:600,log}]
+  const a=generateSession(s,c).plan
+  assert.deepEqual(a.ids,[424])
+  assert.equal(a.targetsById[424].sets,2)
+  c.work.history[0].date='2026-12-21'
+  assert.equal(generateSession(s,c).plan.targetsById[424].sets,3)
 })

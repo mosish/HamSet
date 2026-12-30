@@ -46,7 +46,7 @@ async function check(engine,device,url){
     assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
     await p.getByLabel('راهنماهای تکمیلی').check()
     await input.fill('')
-    await p.getByText('۱٬۱۵۵ حرکت').waitFor()
+    await p.getByText('۱٬۱۵۶ حرکت').waitFor()
     await input.fill('Kneeling Upper Back Rotation')
     await p.locator('.entry').first().click()
     await p.locator('dialog .hamset-still').evaluate(img=>img.decode())

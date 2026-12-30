@@ -1,4 +1,6 @@
 import {useEffect,useRef,useState} from 'react'
+import {pattern,families,loadHint,dose,lower} from './coach'
+import {readiness} from './readiness'
 import {TargetArt} from './BodyMap'
 import {Picture} from './Equipment'
 import {Guide} from './Guide'
@@ -13,7 +15,7 @@ import type {Exercise,ExerciseKey as Key} from './catalog'
 import type {Plan,Work} from './migration'
 import type {Policy} from './compatibility'
 import type {preparePlan} from './profileStore'
-import {activeGear,adapt,choicesFor,equipmentFor,estimate,generateSession,initialSettings,lastSet,names,needs,
+import {activeGear,adapt,groupFor,choicesFor,equipmentFor,estimate,generateSession,initialSettings,lastSet,names,needs,
   replacements,replaceExercise,whole,withPhase,type Phase,type Settings} from './studio'
 import './studio.css'
 
@@ -25,7 +27,7 @@ const same=(a:unknown,b:unknown)=>JSON.stringify(a)===JSON.stringify(b)
 type Config=NonNullable<ReturnType<typeof preparePlan>>
 type Page='create'|'edit'|'kit'|'preview'
 type Props={mode:Page,initial?:Plan,work:Work,config:Config,policy:Policy,date:string,today:string,rows:Exercise[],
-  scheduled:boolean,busy:boolean,error:string,tired:number[],onClose:()=>void,start:(plan:Plan)=>void,save:(date:string,p:Plan)=>Promise<boolean>}
+  weight:number,age:number,scheduled:boolean,busy:boolean,error:string,tired:number[],onClose:()=>void,start:(plan:Plan)=>void,save:(date:string,p:Plan)=>Promise<boolean>}
 
 export const Pencil=()=> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
   <path d="M4 16 17 3Q19 1 22 5L8 20 3 21Z M14 6 18 10"/></svg>
@@ -48,7 +50,7 @@ function Kit({ids,exclude,change}:{ids:number[],exclude?:number[],change?:(id:nu
   })}</div>
 }
 
-export function Studio({mode,initial,policy,config,work,today,date,rows,scheduled,tired,busy,error,onClose,start,save}:Props){
+export function Studio({mode,initial,policy,config,work,today,date,rows,age,weight,scheduled,tired,busy,error,onClose,start,save}:Props){
   const dialog=useRef<HTMLDialogElement>(null)
   const [page,show]=useState<Page>(mode)
   const [plan,setPlan]=useState(initial)
@@ -91,6 +93,7 @@ export function Studio({mode,initial,policy,config,work,today,date,rows,schedule
   const result=proposal()
   const targets=settings.full?whole:settings.groups
   const change=(patch:Partial<Settings>)=>setDraft({...draft,...patch})
+  const states=readiness(work,policy,date)
   const scene=swap?'swap':page
   useEffect(()=>{
     const d=dialog.current!
@@ -129,6 +132,12 @@ export function Studio({mode,initial,policy,config,work,today,date,rows,schedule
       {result?.plan&&<div className="studio-note">لازم برای اجرا · {equipmentFor(result.plan,policy).map(k=>equipmentNames[k]).join('، ')||'بدون وسیله'}</div>}
     </>:<small>{allowed.map(n=>equipmentNames[n]).join('، ')||'بدون وسیله'}</small>}
   </>
+  function restAdvice(level:number,areas:number[]){
+    const recovering=areas.some(g=>states[g===10?5:g>10?4:g]?.remaining)||tired.length
+    const suggested=level===2||recovering?120:level===0?60:90
+    return <button type="button" className="text-btn" onClick={()=>change({rest:suggested})}>
+      پیشنهاد هم‌ست · {fa(suggested)} ثانیه {recovering?'با توجه به خستگی یا تمرین اخیر':'براساس شدت انتخابی'}</button>
+  }
   function form(){
     return <>
       {kitOnly?<><h2>{settings.full?'کل بدن':targets.map(n=>names[n]).join('، ')}</h2>{gearPanel}</>:<>
@@ -145,6 +154,7 @@ export function Studio({mode,initial,policy,config,work,today,date,rows,schedule
         <h3>شدت تمرین</h3>
         <div className="studio-segment">{levels.map((name,i)=><button type="button" key={i} aria-pressed={draft.level===i} onClick={()=>change({level:i})}>{name}</button>)}</div>
         <Rest value={draft.rest} change={rest=>change({rest})}/>
+        {restAdvice(draft.level,groups)}
         <div className="studio-pair">گرم کردن<Switch label="گرم کردن" on={draft.warm} change={()=>change({warm:!draft.warm})}/></div>
         <div className="studio-pair">سرد کردن<Switch label="سرد کردن" on={draft.cool} change={()=>change({cool:!draft.cool})}/></div>
       </>}
@@ -160,7 +170,11 @@ export function Studio({mode,initial,policy,config,work,today,date,rows,schedule
     const timed=phase!=='ids'||id===551||['cardio','sports'].includes(row.part)
     const t=plan?.targetsById?.[id]
     const last=phase==='ids'&&!timed?lastSet(work,id,today)?.last:undefined
-    const alternatives=!asChoice&&plan&&replacements(plan,phase,i,settings,policy)
+    const group=groupFor(id,policy)
+    const kind=group===undefined?undefined:pattern(id,group,policy)
+    const range=kind&&dose(kind,settings.level,config.prefs.goal)
+    const hint=last&&plan?.creator&&loadHint(work,id,today,t?.sets??plan.sets,t?.reps??plan.reps)
+    const alternatives=!asChoice&&plan&&replacements(plan,phase,i,settings,policy,context)
     return <div className="studio-row" key={phase+':'+id+':'+i}>
       <button className="studio-item" onClick={()=>inspect(row)} aria-label={'راهنمای '+row.title}>
         <MotionTile item={row} play={playing&&!guide}/>
@@ -171,7 +185,8 @@ export function Studio({mode,initial,policy,config,work,today,date,rows,schedule
               fa(t?.reps??plan!.reps)+' تکرار'+((plan?.creator||plan?.foundation)&&perSide(id)?' هر سمت':'')}</small>
             {phase==='ids'&&plan?.foundation&&!plan.uniformRest&&<small>استراحت · {fa(plan.foundation.rest[id]!)} ثانیه</small>}
           </>}
-          {!!last?.kg&&<small>آخرین ثبت · {fa(last.kg)} کیلوگرم</small>}
+          {phase==='ids'&&kind&&<small>{families[kind]}{!asChoice&&plan?.creator&&!timed&&range?' · بازهٔ معمول '+fa(range.low)+' تا '+fa(range.high):''}</small>}
+          {hint?<small>پیشنهاد شروع · {fa(hint)} کیلوگرم، در صورت آمادگی</small>:!!last?.kg&&<small>آخرین ثبت · {fa(last.kg)} کیلوگرم</small>}
         </div>
       </button>
       {asChoice?<button aria-label={'انتخاب '+row.title} className="studio-icon" aria-pressed={swap?.id===id} onClick={()=>choose({...swap!,id})}>{swap?.id===id?'◉':'○'}</button>:
@@ -202,7 +217,7 @@ export function Studio({mode,initial,policy,config,work,today,date,rows,schedule
     const {phase,index,id}=swap!,current=plan![phase][index]!
     return <><h3>حرکت فعلی</h3>{option(current,phase,index,true)}
       <h3>جایگزین‌های سازگار</h3>
-      {replacements(plan!,phase,index,settings,policy).map(k=>option(k,phase,index,true))}
+      {replacements(plan!,phase,index,settings,policy,context).map(k=>option(k,phase,index,true))}
       <div className="studio-footer"><button className="studio-cta" disabled={id===current} onClick={confirmSwap}>تأیید جایگزین</button></div></>
   }
 
@@ -221,6 +236,7 @@ export function Studio({mode,initial,policy,config,work,today,date,rows,schedule
             remember(options);update(next.creator?{...next,creator:options}:next)
           }}/></>}
       </div>
+      {!main&&active&&<small>برای حرکات یک‌طرفه، زمان را بین دو سمت تقسیم کن.</small>}
       {(main||open?list:list.slice(0,1)).map((id,i)=>option(id,phase,i))}
       {!main&&list.length>1&&<button className="text-btn studio-expand" aria-expanded={open}
         onClick={()=>expand(open?expanded.filter(k=>k!==phase):[...expanded,phase])}>{open?'بستن فهرست ⌃':'همهٔ '+fa(list.length)+' حرکت ⌄'}</button>}
@@ -243,21 +259,32 @@ export function Studio({mode,initial,policy,config,work,today,date,rows,schedule
     const invalid=policy.blocked(p)
     const recent=p.ids.filter(id=>lastSet(work,id,today)).length
     const mainMinutes=estimate({...p,before:[],after:[]},policy)
+    const active=[...new Set(p.ids.flatMap(id=>{const g=groupFor(id,policy);return g===undefined?[]:[g]}))]
+    const uncovered=p.creator?targets.filter(g=>!active.includes(g)):missing
+    const kcal=age>=19&&age<=59&&weight>0&&Number.isFinite(weight)?Math.round(3.5*weight*mainMinutes/60):0
     const count=p.ids.reduce<number>((n,id)=>n+(p.targetsById?.[id]?.sets??p.sets),0)
     return <>
-      <div className="studio-hero"><TargetArt groups={targets}/>
-        <div><small>{label} · {settings.home?'خانه':'باشگاه'}</small><h2>{p.foundation?.title??(settings.full?'تمرین کل بدن':creating?'تمرین دلخواه':'تمرین روز')}</h2>
-          <small>{targets.map(g=>names[g]).join('، ')}</small></div>
+      <div className="studio-hero"><TargetArt groups={active}/>
+        <div><small>{label} · {settings.home?'خانه':'باشگاه'}</small><h2>{p.foundation?.title??(active.length&&active.every(lower)?'تمرین پایین‌تنه':settings.full?'تمرین کل بدن':creating?'تمرین دلخواه':'تمرین روز')}</h2>
+          <small>{active.map(g=>names[g]).join('، ')}</small></div>
       </div>
       <div className="metrics">{[[estimate(p,policy),'دقیقه، تقریبی'],[all.length,'حرکت'],[count,'ست اصلی']].map(([value,label])=>
         <div key={label}><strong>{fa(Number(value))}</strong><small>{label}</small></div>)}</div>
+      {uncovered.length>0&&<div className="studio-note">بدون حرکت مستقیم · {uncovered.map(g=>names[g]).join('، ')}</div>}
       {p.creator&&<div className="studio-note">{levels[settings.level]} · حدود {fa(mainMinutes)} دقیقه تمرین اصلی
-        <small>{recent?'برای '+fa(recent)+' حرکت، ثبت‌های ۲۸ روز اخیر در نظر گرفته شده‌اند.':'برای این حرکت‌ها در ۲۸ روز اخیر رکوردی ثبت نشده است.'} وزنهٔ ثبت‌شده فقط برای یادآوری است.</small></div>}
+        <small>{recent?'برای '+fa(recent)+' حرکت، ثبت‌های ۲۸ روز اخیر در نظر گرفته شده‌اند.':'برای این حرکت‌ها در ۲۸ روز اخیر رکوردی ثبت نشده است.'}</small>
+        <details><summary>چرا این چیدمان؟</summary>
+          <small>اولویت با پوشش عضلات انتخابی است. برای پر کردن زمان، الگوی تکراری اضافه نمی‌شود.</small>
+          {active.map(g=><small key={g}>{names[g]} · {fa(p.ids.filter(id=>groupFor(id,policy)===g).reduce<number>((n,id)=>n+(p.targetsById?.[id]?.sets??p.sets),0))} ست مستقیم
+            {states[g===10?5:g>10?4:g]?.remaining?' · تمرین اخیر در برآورد ریکاوری لحاظ شده':''}</small>)}
+          <small>{kcal?'حدود '+fa(kcal)+' کیلوکالری برای بخش اصلی با فرض میانگین ۳٫۵ مت؛ با تغییر شدت و استراحت متفاوت است.':'برای تخمین انرژی، سن و وزن لازم است. این برآورد مخصوص ۱۹ تا ۵۹ سال است.'}</small>
+          <small>وزنهٔ شروع فقط با ثبت کامل و قابل‌مقایسه پیشنهاد می‌شود. در صورت خستگی وزنه را سبک‌تر کن.</small>
+        </details></div>}
       <div className="studio-pair"><h3>وسایل لازم</h3><button className="text-btn" onClick={()=>edit(true)}>تغییر وسایل</button></div>
       {gear.length?<Kit ids={gear}/>:<p>وزن بدن</p>}
       <Rest value={p.rest} change={rest=>{remember({...settings,rest});update({...p,rest,uniformRest:true,...(p.creator?{creator:{...p.creator,rest}}:{})})}}/>
       {p.foundation&&!p.uniformRest&&<small>استراحت اختصاصی دوره زیر هر حرکت آمده است. تغییر زمان، استراحت همهٔ ست‌ها را یکسان می‌کند.</small>}
-      {missing.length>0&&<div className="studio-note">بدون حرکت سازگار در زمان فعلی · {missing.map(g=>names[g]).join('، ')}</div>}
+
       {dirty&&<small>تغییرات فقط برای همین اجراست. برای ثبت در تقویم، پایین فهرست ذخیره کن.</small>}
       {p.creator&&mainMinutes>settings.minutes&&<small>با این استراحت، تمرین اصلی از زمان انتخابی طولانی‌تر می‌شود.</small>}
       {section(p,'before','گرم کردن')}{section(p,'ids','تمرین اصلی')}{section(p,'after','سرد کردن')}

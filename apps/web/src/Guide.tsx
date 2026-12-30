@@ -29,6 +29,13 @@ export function Guide({item,rows,onClose,session=false}:{session?:boolean;item:E
     <h3>راهنمای اجرا</h3>
     <ol>{current.steps.map((step,i)=><li key={i}>{step}</li>)}</ol>
     {current.id==='planfit:barbell-hip-thrust'&&<div className="recovery-note"><strong>نکات فرم</strong><ul><li>در بالای حرکت ساق‌ها تقریباً عمودی باشند.</li><li>به کمر قوس اضافه نده و دو سمت لگن را هم‌سطح نگه دار.</li><li>کتف‌ها روی نیمکت نلغزند.</li></ul></div>}
+    {current.id!=='planfit:barbell-hip-thrust'&&<div className="recovery-note"><strong>نکتهٔ اجرا</strong>
+      <p>{/calf raise/i.test(current.name)?'پاشنه‌ها را با کنترل پایین بیاور و از جهش پرهیز کن.':
+        /squat|lunge|leg press/i.test(current.name)?'زانوها هم‌جهت پنجه‌ها حرکت کنند. دامنه را تا جایی ادامه بده که کنترل داری.':
+        /deadlift/i.test(current.name)?'لگن را عقب بده و وزنه را نزدیک پاها نگه دار.':
+        /stretch/i.test(current.name)?'در محدودهٔ کشش ملایم بمان و حرکت ضربه‌ای انجام نده.':
+        /back extension/i.test(current.name)?'هنگام بازگشت از قوس دادن بیش از حد کمر پرهیز کن.':
+        'حرکت را با کنترل انجام بده. اگر درد داری توقف کن.'}</p></div>}
     <ExerciseMap key={current.id} item={current}/>
     {choices.length>0&&<section aria-label="جایگزین‌ها">
       <h3>جایگزین‌ها</h3>

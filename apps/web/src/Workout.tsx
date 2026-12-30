@@ -61,6 +61,7 @@ export function Workout({work,run,rows,commit,close,busy,error}:{
     <progress max={run.q.length} value={run.i}/>
     <h2>{run.resting?'بعدی · ':''}{item.title}</h2>
     <Media key={run.i} item={item}/>
+    {!run.resting&&!x.j&&x.time===30&&<small>اگر حرکت یک‌طرفه است، ۱۵ ثانیه برای هر سمت انجام بده.</small>}
     {error&&<p role="alert">{error}</p>}
     <fieldset disabled={busy}>
       {x.j&&!run.resting&&<strong>ست {fa(x.j)}</strong>}
@@ -82,7 +83,7 @@ export function Workout({work,run,rows,commit,close,busy,error}:{
           <label className="answer">وزنه (کیلوگرم)<input type="number" name="kg" min="0" step="any" required defaultValue={x.kg}/></label>
         </div>}
         {inputs&&(x.eachSide||run.slot&&perSide(x.id))&&<small>هر دو سمت را اجرا کن و تعداد هر سمت را یک بار ثبت کن. حجم گزارش بر مبنای همین عدد است.</small>}
-        {inputs&&run.slot&&run.q[run.i+1]?.id!==x.id&&<label className="answer">با فرم درست چند تکرار دیگر می‌توانستی انجام بدهی؟
+        {inputs&&(run.slot||x.coached)&&run.q[run.i+1]?.id!==x.id&&<label className="answer">با فرم درست چند تکرار دیگر می‌توانستی انجام بدهی؟
           <select name="rir" defaultValue=""><option value="">اختیاری</option>
             {[0,1,2,3,4,5,6,7,8,9,10].map(n=><option key={n} value={n}>{fa(n)}</option>)}
           </select>

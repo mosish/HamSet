@@ -47,7 +47,7 @@ async function check(engine,device,url){
     assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
     await p.getByLabel('راهنماهای تکمیلی').check()
     await input.fill('')
-    await p.getByText('۱٬۱۵۵ حرکت').waitFor()
+    await p.getByText('۱٬۱۵۶ حرکت').waitFor()
     assert.deepEqual(await p.evaluate(async()=>{
       const resp=await fetch('./hd/2001.mp4',{headers:{Range:'bytes=0-31'}})
       return [resp.status,(await resp.arrayBuffer()).byteLength]

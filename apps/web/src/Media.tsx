@@ -3,6 +3,20 @@ import display from '../../../mobile/display.json'
 import {useEffect,useRef,useState} from 'react'
 import type {Exercise} from './catalog'
 
+// Side view. The forefoot stays planted while the ankle follows the heel.
+function CalfRaise({play}:{play:boolean}){
+  return <svg className="floor-calf" viewBox="0 0 160 160" aria-label="بالا و پایین بردن پاشنه روی زمین" role="img">
+    <path d="M22 143H138" stroke="#86868e" strokeWidth="2"/>
+    <g className={play?'calf-lift':''}>
+      <path d="M62 15Q59 39 68 55Q53 74 66 98L70 127H83L88 67Q88 58 86 53L92 15" fill="#d3d5d9"/>
+      <path d="M68 58Q51 76 72 106Q86 85 80 61Z" fill="#ff8845"/>
+      <path d="M87 61L81 117" stroke="#8f949e" strokeWidth="3"/>
+    </g>
+    <path className={play?'heel-rise':''} d="M70 118L65 134Q62 142 72 142H120Q124 136 116 134L101 131L82 118Z" fill="#d3d5d9"/>
+    <path d="M45 127V100M38 107L45 100L52 107" stroke="#ff914d" strokeWidth="3" fill="none"/>
+  </svg>
+}
+
 function Model({id}:{id:number}){
   const canvas=useRef<HTMLCanvasElement>(null)
   const angle=useRef(0),phase=useRef(0)
@@ -98,6 +112,7 @@ export function Media({item}:{item:Exercise}){
   },[item.hd,movie,failed,playable])
   const base=import.meta.env.BASE_URL
   return <>
+    {item.id==='hamset:floor-calf'&&<CalfRaise play/>}
     {(!movie || failed) && !(display.models && item.model!==undefined && !movie) && imageUrl(item) &&
       <img className="hamset-still" src={imageUrl(item)} alt={item.title}/>}
     {display.models && item.model!==undefined && item.hd && <div className="controls">
@@ -138,7 +153,7 @@ export function MotionTile({item,play}:{item:Exercise,play:boolean}){
   },[])
   const poster=imageUrl(item)
   return <span className="motion-tile" ref={ref} aria-hidden="true">
-    {visible&&play&&active&&!broken&&item.hd?
+    {item.id==='hamset:floor-calf'?<CalfRaise play={visible&&play&&active}/>:visible&&play&&active&&!broken&&item.hd?
       <video muted playsInline loop autoPlay disablePictureInPicture poster={poster} onError={()=>fail(true)}
         src={import.meta.env.BASE_URL+'hd/'+item.hd+'.mp4'}/>:
       poster?<img src={poster} alt="" loading="lazy"/>:<small>راهنما</small>}

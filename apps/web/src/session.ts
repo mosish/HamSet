@@ -1,3 +1,4 @@
+import {loadHint} from './coach.ts'
 import {perSide} from './foundation.ts'
 import {duration} from './extras.ts'
 import type {ExerciseKey} from './catalog'
@@ -19,7 +20,9 @@ export function begin(w:Work,p:Plan,timed:(id:ExerciseKey)=>boolean,now:number):
       const last=[...h.log].reverse().find(x=>x.id===id&&x.kg!==undefined)
       if(last){kg=last.kg!;break}
     }
+    if(p.creator)kg=loadHint(w,id,date,target?.sets??p.sets,target?.reps??p.reps)??0
     for(let j=1;j<=(target?.sets??p.sets);j++)q.push({id,j,kg,reps:target?.reps??p.reps,time:timed(id)?(id===551?p.foundation?.seconds??30:30):0,
+      ...(p.creator?{coached:true}:{}),
       ...(p.creator&&perSide(id)?{eachSide:true}:{}),
       ...(p.foundation&&!p.uniformRest?{restAfter:p.foundation.rest[id]}:{}),
       ...(spec?.raise[id]&&j===1&&target?.sets===p.sets?{raiseFrom:spec.raise[id]}:{})})

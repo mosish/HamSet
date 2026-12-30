@@ -2,7 +2,7 @@ import type {ExerciseKey} from './catalog'
 import type {Answers} from './profileStore'
 import type {Field} from './questionnaire'
 import type {Prescription} from './foundation'
-export type Step={eachSide?:boolean,rir?:number,restAfter?:number,raiseFrom?:number,id:ExerciseKey,time:number|false,j?:number,kg?:number,reps?:number,actual?:number}
+export type Step={coached?:boolean,eachSide?:boolean,rir?:number,restAfter?:number,raiseFrom?:number,id:ExerciseKey,time:number|false,j?:number,kg?:number,reps?:number,actual?:number}
 export type Result={slot?:string,date:string,sec:number,done:boolean,total:number,log:Step[]}
 export type Run={slot?:string,date:string,q:Step[],log:Step[],i:number,rest:number,resting:boolean,elapsed:number,since:number,until:number|false}
 export type Target={sets?:number,reps?:number}
@@ -28,7 +28,7 @@ export function validateWork(w:Work,ids:Set<ExerciseKey>){
   }
   check(obj(w)&&obj(w.plans)&&Array.isArray(w.history))
   const known=(id:ExerciseKey)=>ids.has(id)
-  const entry=(s:Step,old=false)=>obj(s)&&(s.eachSide===undefined||typeof s.eachSide==='boolean')&&(s.rir===undefined||int(s.rir)&&s.rir<=10)&&(s.restAfter===undefined||s.restAfter===90||s.restAfter===120)&&(s.raiseFrom===undefined||num(s.raiseFrom))&&(known(s.id)||old&&(int(s.id)||typeof s.id==='string'&&/^planfit:[a-z0-9-]+$/.test(s.id)))&&
+  const entry=(s:Step,old=false)=>obj(s)&&(s.coached===undefined||typeof s.coached==='boolean')&&(s.eachSide===undefined||typeof s.eachSide==='boolean')&&(s.rir===undefined||int(s.rir)&&s.rir<=10)&&(s.restAfter===undefined||s.restAfter===90||s.restAfter===120)&&(s.raiseFrom===undefined||num(s.raiseFrom))&&(known(s.id)||old&&(int(s.id)||typeof s.id==='string'&&/^planfit:[a-z0-9-]+$/.test(s.id)))&&
     (num(s.time)||s.time===false)&&(s.j==null?Number(s.time)>0:int(s.j)&&s.j>0&&num(s.kg)&&num(s.reps))
   function validatePlan(p:Plan){
     check(obj(p)&&[p.ids,p.before,p.after].every(a=>Array.isArray(a)&&a.every(known)))

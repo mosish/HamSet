@@ -2,6 +2,8 @@
 
 [Foundation design](PHASE-3.md) · [Test results and exercise review](PHASE-3-QA.md) · [Database](../../supabase/README.md)
 
+Device build 24 adds Smart Coach to custom sessions. Run the Studio tests for equipment, exercise order, recent load, fatigue and offline payload validation. The catalog has 1,156 entries including a new floor calf raise with an inline animation. Update older clients before sharing plans containing this new ID.
+
 Device build 23 adds a session creator and a preview for today’s scheduled plan. See [the workflow and QA matrix](PHASE-3.md). Run `node tests/studio.cjs` with Playwright available after the web build. The optional `CAPTURE` environment variable selects a directory for synthetic mobile screenshots.
 
 Foundation supports one to four days per week, per-movement targets and 90 or 120 seconds of rest. It keeps four weeks of intent and at most four future workout previews. The legacy weekly planner remains available outside a cycle.
