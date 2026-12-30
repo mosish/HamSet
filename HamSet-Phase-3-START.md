@@ -1,4 +1,8 @@
-# HamSet Phase 3 — start here
+# HamSet Phase 3 — current status
+
+The owner authorized the Phase 3 merge into main and the existing device test update. Start from the latest verified GitHub tip. Read [Phase 3 QA](apps/web/PHASE-3-QA.md) and [Foundation](apps/web/PHASE-3.md) first. Preserve divergent local worktrees. The notes below record the original transition from Phase 2.
+
+## Historical starting instructions
 
 Respond to the owner in Persian. Keep contributor documentation and commits in English. Phase 2 closed at public beta v19.
 

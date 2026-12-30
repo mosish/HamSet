@@ -9,7 +9,8 @@ const extra:Record<string,number[]>={}
 function register(keys:string, ...gear:number[]){
   for(const key of keys.split(' '))extra['planfit:'+key]=gear
 }
-register('lunge side-plank mountain-climber burpee jumping-jack bird-dog dead-bug hip-bridge lying-lat-pulldown pushup-plus bodyweight-overhead-press bodyweight-bent-over-lateral-raise one-leg-deadlift staggered-deadlift hands-release-pushup bear-pushup kneeling-cobra-push-up cobra-push-up rotating-pushup lunge-twist squat-burpee standing-hamstring-stretch')
+register('lunge side-plank mountain-climber burpee jumping-jack bird-dog dead-bug hip-bridge lying-lat-pulldown pushup-plus bodyweight-overhead-press bodyweight-bent-over-lateral-raise one-leg-deadlift hands-release-pushup bear-pushup kneeling-cobra-push-up cobra-push-up rotating-pushup lunge-twist squat-burpee standing-hamstring-stretch')
+register('staggered-deadlift',0)
 register('standing-dumbbell-shoulder-press standing-dumbbell-fly dumbbell-romanian-deadlift standing-dumbbell-side-kick',0)
 register('dumbbell-seated-good-morning dumbbell-leg-extension',0,6)
 register('pull-up chin-up wide-grip-pull-up close-grip-pull-up close-grip-chin-up toes-to-bar',13)
@@ -34,7 +35,7 @@ register('shoulder-tab-push-up knee-push-up pike-push-up arm-walking-push-up flo
 register('backward-lunge side-lunge hip-abduction side-kick-back cross-lunge jump-squat leg-raise bicycle-crunch')
 register('v-up cross-body-crunch oblique-crunch reverse-plank russian-twist hollow reverse-crunch criss-cross')
 register('side-leg-raise plank-push-up rotation-push-up full-plank heel-touch-crunch running wide-squat glute-kick-back-and-side-kick')
-register('glute-kick-back-and-cross leg-raise-hip-lift side-raise-and-kick superman-row sumo-squat-floor-touch starfish-crunch spiderman-push-up arm-and-leg-lift')
+register('glute-kick-back-and-cross leg-raise-hip-lift side-raise-and-kick sumo-squat-floor-touch starfish-crunch spiderman-push-up arm-and-leg-lift')
 register('front-kick plank-lateral-raise plank-jack high-knee-squat hindu-push-up jump-lunge flutter-kick side-knee-up')
 register('standing-bicycle crossover-toe-touch archer-push-up diamond-push-up wide-push-up twist-superman criss-cross-elbow-to-knee stepback-handraise')
 register('touchdown criss-cross-jack criss-cross-jump high-knee-skips jack-step low-lunge-twist side-kick-burpee slow-burpee')
@@ -107,7 +108,7 @@ const alternatives=[
   ['standing-lateral-raise-machine','band-overhead-press','bodyweight-overhead-press','air-lateral-raise'],
   ['seated-dips-machine','kneeling-triceps-extension'],
   ['abdominal-machine','reverse-crunch'],
-  ['band-bent-over-row','kettlebell-row','barbell-row','lying-lat-pulldown','superman-row'],
+  ['band-bent-over-row','kettlebell-row','barbell-row','lying-lat-pulldown'],
   ['barbell-bicep-curl','ez-bar-bicep-curl','band-bicep-curl','cable-bicep-curl'],
   ['seated-leg-press','leg-extension','kettlebell-goblet-squat','lunge'],
   ['step-box-leg-curl','dumbbell-romanian-deadlift','staggered-deadlift'],

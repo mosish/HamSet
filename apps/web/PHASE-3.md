@@ -1,12 +1,11 @@
 # Phase 3 — Foundation
 
-**Owner status** HamSet is pre-launch with no real users. The existing Sites URL is a device test environment with public link access. The owner authorized updating this environment only. Do not merge main. The owner is reserving full regression and device testing for a final phase.
+**Current status** HamSet is pre-launch. The owner authorized final QA, integration into main and an update to the existing device test site. Read the [QA report and exercise review](PHASE-3-QA.md) for the current results and remaining acceptance gates. Earlier deployment and test notes below are historical.
 
 ## Phase 3 feature handoff — device test 21
 
 Implementation covers the program and progress scope of the roadmap.
-Acceptance remains open until the separate final QA phase and qualified
-exercise review. No clinical inference or external coaching service is used.
+Physical device, live account and independent exercise review gates remain open. No clinical inference or external coaching service is used.
 
 - The calendar recommends a subset of profile weekdays. The target count is
   two for beginners or returners, three for intermediate and four for advanced,
@@ -40,7 +39,7 @@ exercise review. No clinical inference or external coaching service is used.
   past cycles in snapshot reconciliation. Conflicts require a choice.
   No shared schema migration or live data change was performed.
 
-### Final QA queue
+### Original QA queue for build 21
 
 Run program fixtures, planner parity and release inventory, dashboard,
 browser, auth, recovery, offline restart, consent, retry, sync and rollback
@@ -88,7 +87,7 @@ It does not measure maximal strength. Closed Foundation schedules and their link
 Final QA should cover held profiles, short time budgets, swaps, consent,
 per-set timing, offline edits, export, rollback, matched session attribution,
 device isolation, interrupted upgrades and both physical phone platforms.
-Specialist content review remains open. No schema migration was applied.
+The current content review and database hardening are documented in the QA report.
 
 ## Historical pilot notes
 

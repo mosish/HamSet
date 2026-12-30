@@ -8,6 +8,18 @@ import {dateKey,shift} from './week.ts'
 type Slot=ReturnType<typeof slots>[number]
 export type Prescription={slot:string,date:string,week:number,title:string,rir:string,missing:number[],
   positions:Record<string,number>,groups:Record<string,number>,reasons:Record<string,string[]>,rest:Record<string,number>,seconds:number,raise:Record<string,number>,held:ExerciseKey[]}
+// The same muscle group alone is insufficient for a compound slot.
+// Exclude ambiguous variants from automated selection, including switches.
+export function eligibleSlot(id:ExerciseKey,group:number,compound:boolean){
+  if(id===756||id===154||id==='planfit:superman-row')return false
+  if(!compound)return true
+  if(group===0)return ![230,349,'planfit:pec-deck-fly'].includes(id)
+  if(group===1)return ![682,667,'planfit:standing-lateral-raise-machine','planfit:air-lateral-raise'].includes(id)
+  if(group===6)return id!=='planfit:leg-extension'
+  if(group===8)return id!==305
+  return true
+}
+export const perSide=(id:ExerciseKey)=>[97,702,238,495,305,224,491,'planfit:lunge','planfit:staggered-deadlift','planfit:kettlebell-row'].includes(id)
 const routines={
   A:[[6,250],[0,225],[4,86],[8,702],[3,551]],
   B:[[8,50],[4,881],[6,97],[0,54],[3,192]],
@@ -37,7 +49,7 @@ export function foundation(work:Work,today:string,row:Slot,rows:Slot[],choices:G
   const spec:Prescription={slot:row.id,date:row.date,week,title:titles[kind],rir:['۳','۲ تا ۳','۲','۳ تا ۴'][week-1]!,
     positions:{},groups:{},reasons:{},rest:{},seconds:[20,25,30,20][week-1]!,raise:{},missing:[],held:[]}
   const ids:ExerciseKey[]=[],targets:Record<string,Target>={}
-  const from=dateKey(shift(new Date(today+'T12:00:00'),-28))
+  const from=dateKey(shift(new Date(today+'T12:00:00'),-27))
   const returning=p.returning&&week===1
   const sets=(p.level===0||returning?2:3)-(week===4?1:0)
   const reps=[8,9,10,8][week-1]!
@@ -55,7 +67,7 @@ export function foundation(work:Work,today:string,row:Slot,rows:Slot[],choices:G
     Number(p.goal===4&&!gear.length)*4+Number(p.goal===1&&gear.length>0)*2
   const swaps=work.program?.swaps?.[row.id]
   for(const {g,preferred,compound,position} of list){
-    const options=(choices[g]??[]).filter(([id,,...gear])=>!ids.includes(id)&&
+    const options=(choices[g]??[]).filter(([id,,...gear])=>eligibleSlot(id,g,compound)&&!ids.includes(id)&&
       gear.every(k=>p.gear.includes(k)&&(!p.home||k<6||k>=50)))
     const requested=swaps?.[position]
     const picked=options.find(([k])=>k===requested)
@@ -79,16 +91,16 @@ export function foundation(work:Work,today:string,row:Slot,rows:Slot[],choices:G
     const hold=last&&(!last.done||last.rir===0||last.min<base||comparable&&last.volume<prior.volume)
     const extra=p.level===2&&week===3&&ids.length<2&&compound&&last?.done&&
       last.min>=base+1&&(last.rir??0)>=2&&!hold
-    const cost=50+rest
+    const cost=(perSide(id)?90:50)+rest
     const remainingMain=list.filter(x=>x.compound).length-ids.length-1
     const reserve=compound?Math.min(Math.max(0,remainingMain)*170,Math.max(0,budget-cost)):0
     const count=Math.min(sets+Number(!!extra),Math.floor((budget-reserve)/cost))
     if(count<1)continue
     budget-=cost*count
     const goal=base+reps-8-Number(!!extra&&count>sets)
-    const target=week===4||!last?base:hold?Math.max(1,Math.min(goal,last.min||base)):Math.min(goal,last.min+1)
+    const target=!last?base:hold?Math.max(1,Math.min(goal,last.min||base)):week===4?base:Math.min(goal,last.min+1)
     if(hold)spec.held.push(id)
-    if(week>1&&week!==4&&!hold&&!extra&&comparable&&last.done&&prior.done&&last.kg&&
+    if(gear.length&&week>1&&week!==4&&!hold&&!extra&&comparable&&last.done&&prior.done&&last.kg&&
        last.min>=base+2&&prior.min>=base+2&&(last.rir??0)>=2&&(prior.rir??0)>=2&&count===last.count)
       spec.raise[id]=last.kg
     const reasons=[gear.length?'تجهیزات در دسترس':'بدون وسیله']

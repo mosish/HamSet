@@ -38,6 +38,7 @@ export function ProgramPanel({catalog,work,now,selected,level,returning,schedule
       {!p||renew&&result?<><h3>{p?'دورهٔ بعدی پایهٔ قدرت':'پایهٔ قدرت'}</h3>
         {p&&<button className="text-btn" onClick={()=>setRenew(false)}>بازگشت به نتیجهٔ دوره</button>}
         <p>سه هفته برای شناخت توان فعلی و افزایش تدریجی تکرارها و یک هفتهٔ سبک‌تر. سطح، مدت، تجهیزات و اولویت عضلات از پروفایل خوانده می‌شوند.</p>
+        <small>این دوره برای بزرگسالان سالم طراحی شده است. برآورد ریکاوری جای ارزیابی آسیب یا مجوز پزشکی را نمی‌گیرد.</small>
         <p>حداکثر چهار روز تمرین قدرتی انتخاب کن. سایر روزها برای استراحت یا فعالیت سبک آزادند. برنامه‌های دستی حفظ می‌شوند.</p>
         {suggested.length>0&&<div className="cycle-suggestion">
           <strong>پیشنهاد هم‌ست · {suggested.map(i=>days[i]).join('، ')}</strong>
@@ -48,7 +49,7 @@ export function ProgramPanel({catalog,work,now,selected,level,returning,schedule
           onChange={e=>setPicked(e.target.checked?[...chosen,i]:chosen.filter(d=>d!==i))}/>{days[i]}</label>)}
         {!!blockedCount&&<p role="status">{fa(blockedCount)} تاریخ از قبل برنامه یا سابقه دارد. این روزها جایگزین نمی‌شوند.</p>}
         {chosen.length>4&&<p>تعداد روزهای تمرین را به چهار روز یا کمتر برسان.</p>}
-        {chosen.length===1&&<p>جلسه‌های تمام‌بدن الف و ب هر هفته جابه‌جا می‌شوند.</p>}
+        {chosen.length===1&&<p>جلسه‌های تمام‌بدن الف و ب هر هفته جابه‌جا می‌شوند. اگر امکانش را داری، دو روز تمرین در هفته انتخاب کن.</p>}
         {schedule?.length?<button disabled={!chosen.length||chosen.length>4} onClick={()=>{apply(()=>enroll(p?closeCycle(work,today):work,today,chosen,'foundation'));setRenew(false)}}>شروع دوره · {chosen.map(i=>days[i]).join('، ')}</button>:<p>ابتدا روزهای تمرین و محدودیت‌ها را در پروفایل بررسی کن.</p>}</>:
         <>{p.id==='foundation'&&<><h3>پایهٔ قدرت</h3>
           <p>{p.days.length===4?'بالاتنه و پایین‌تنه':'تمام‌بدن الف و ب'} · {p.days.map(i=>days[i]).join('، ')}</p>

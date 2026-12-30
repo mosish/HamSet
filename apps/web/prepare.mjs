@@ -28,14 +28,14 @@ const modelByAsset=new Map(Object.entries(matches.native).map(([id,asset])=>[ass
 const rows=Object.keys(steps).map(key=>{
   const id=Number(key),slug=aliases[key],gear=native[key].equipment
   return {id,...labels.get(id),primary:native[key].primaryMuscles,secondary:native[key].secondaryMuscles,model:id,legacyId:slug?'planfit:'+slug:undefined,hd:matches.native[key]??video[slug],
-    equipment:equipment[gear]??gear??'unspecified',name:native[key].name,
+    equipment:id===872?'plate':id===306?'dumbbell':equipment[gear]??gear??'unspecified',name:native[key].name,
     alias:slug && (titles[slug]+' '+external.find(x=>x.slug===slug).name),steps:steps[key]}
 })
 assert.equal(rows.length,73)
 for(const {slug,name,part,equipment} of external)if(!linked.has(slug)){
   const hd=video[slug]
-  rows.push({id:'planfit:'+slug,title:titles[slug],name,part:part??'other',equipment:equipment??'unspecified',
-    hd,model:modelByAsset.get(hd),steps:guides[slug],extended:!hd})
+  rows.push({id:'planfit:'+slug,title:titles[slug],name,part:part??'other',equipment:slug==='staggered-deadlift'?'dumbbell':slug==='superman-row'?'unspecified':equipment??'unspecified',
+    hd,model:modelByAsset.get(hd),steps:slug==='staggered-deadlift'?['دو دمبل را کنار ران نگه دار. یک پا کمی عقب‌تر باشد و برای تعادل پنجهٔ آن را روی زمین بگذار.','با زانوهای کمی خم، لگن را عقب ببر و دمبل‌ها را نزدیک پاها تا محدودهٔ کنترل‌شده پایین ببر. پشت را خنثی نگه دار.','با فشار از پای جلو بایست و حرکت را برای سمت دیگر هم انجام بده.']:guides[slug],extended:!hd})
 }
 assert.equal(rows.filter(x=>!x.extended).length,715)
 assert.equal(rows.filter(x=>x.hd).length,702)

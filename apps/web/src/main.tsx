@@ -11,7 +11,7 @@ import {Brand,Gate} from './Access'
 
 const fa=new Intl.NumberFormat("fa-IR")
 const parts={core:'میان‌تنه',mobility:'کشش و آماده‌سازی',chest:'سینه',leg:'پا',shoulder:'سرشانه',back:'پشت',triceps:'پشت بازو',biceps:'جلو بازو',forearm:'ساعد',cardio:'هوازی',sports:'ورزشی',neck:'گردن',lower_back:'پایین کمر'}
-const gear={body:'وزن بدن',barbell:'هالتر',dumbbell:'دمبل',machine:'دستگاه',cable:'سیم‌کش',kettlebell:'کتل‌بل',other:'سایر',medicine_ball:'مدیسن بال',pull_up_bar:'بارفیکس',band:'کش',dips_bar:'پارالل',unspecified:'نامشخص',foamroller:'فوم رولر',normal:'عمومی',massageball:'توپ ماساژ'}
+const gear={body:'وزن بدن',barbell:'هالتر',dumbbell:'دمبل',machine:'دستگاه',cable:'سیم‌کش',kettlebell:'کتل‌بل',other:'سایر',plate:'صفحه وزنه',medicine_ball:'مدیسن بال',pull_up_bar:'بارفیکس',band:'کش',dips_bar:'پارالل',unspecified:'نامشخص',foamroller:'فوم رولر',normal:'عمومی',massageball:'توپ ماساژ'}
 const options=(labels:Record<string,string>)=>Object.entries(labels).map(([v,t])=><option key={v} value={v}>{t}</option>)
 const initial={part:'',equipment:'',hd:false,extended:false}
 function Library({rows,owner,exit}:{rows:Exercise[],owner:string,exit:()=>void}){

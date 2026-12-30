@@ -1,6 +1,7 @@
 import {useEffect,useMemo,useRef,useState} from 'react'
 import type {Exercise,ExerciseKey} from './catalog'
 import type {Work,Run} from './migration'
+import {perSide} from './foundation'
 import {Media} from './Media'
 import {remaining,seconds,transition,playerClock,checkpointTime,type Action} from './session'
 
@@ -77,9 +78,10 @@ export function Workout({work,run,rows,commit,close,busy,error}:{
         act('complete',false,inputs?{reps:Number(data.get('reps')),kg:Number(data.get('kg')),...(data.get('rir')?{rir:Number(data.get('rir'))}:{})}:undefined)
       }}>
         {inputs&&<div className="controls">
-          <label className="answer">تکرار<input type="number" name="reps" min="1" max="9007199254740991" step="1" required defaultValue={x.reps}/></label>
+          <label className="answer">{run.slot&&perSide(x.id)?'تکرار هر سمت':'تکرار'}<input type="number" name="reps" min="1" max="9007199254740991" step="1" required defaultValue={x.reps}/></label>
           <label className="answer">وزنه (کیلوگرم)<input type="number" name="kg" min="0" step="any" required defaultValue={x.kg}/></label>
         </div>}
+        {inputs&&run.slot&&perSide(x.id)&&<small>هر دو سمت را اجرا کن و تعداد هر سمت را یک بار ثبت کن. حجم گزارش بر مبنای همین عدد است.</small>}
         {inputs&&run.slot&&run.q[run.i+1]?.id!==x.id&&<label className="answer">با فرم درست چند تکرار دیگر می‌توانستی انجام بدهی؟
           <select name="rir" defaultValue=""><option value="">اختیاری</option>
             {[0,1,2,3,4,5,6,7,8,9,10].map(n=><option key={n} value={n}>{fa(n)}</option>)}

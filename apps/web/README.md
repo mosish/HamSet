@@ -1,8 +1,12 @@
-# Phase 1 · React library and planner foundation
+# HamSet web · Phase 3
+
+[Foundation design](PHASE-3.md) · [Test results and exercise review](PHASE-3-QA.md) · [Database](../../supabase/README.md)
+
+Foundation supports one to four days per week, per-movement targets and 90 or 120 seconds of rest. It keeps four weeks of intent and at most four future workout previews. The legacy weekly planner remains available outside a cycle.
 
 HD clips autoplay muted and loop. Tap the video to pause or resume. HamSet stills cover unavailable clips. The 360° viewer is disabled. Change models in mobile/display.json and rebuild to restore it.
 
-[Public test build](https://hamset-device-test-9e003e9.affableheather3.chatgpt.site/media/index.html) · [Phase 2 handoff](../../docs/PHASE-2-HANDOFF.md)
+[Device test build](https://hamset-device-test-9e003e9.shahii-mostafa.chatgpt.site/media/) · [Phase 2 handoff](../../docs/PHASE-2-HANDOFF.md)
 
 The Persian RTL preview has separate guest and signed-in profiles. Guest data stays local. Account users can opt into synchronizing questionnaire answers (including health information), plans, current work and history. Use synthetic data during testing. The Phase 0 store remains separate.
 
@@ -10,14 +14,14 @@ The Persian RTL preview has separate guest and signed-in profiles. Guest data st
 
 - Nine Persian sections cover profile, training history, current ability, goals, availability, restrictions, recovery, nutrition and preferences. Optional answers can be omitted. Completed steps of first-time intake can resume in the same tab before final confirmation.
 - IndexedDB database hamset-preview-profile stores separate versioned records for the guest and each signed-in user. Editing replaces it in one transaction. Validation failures on read block writes. Delete requires confirmation. Browser storage is shared by anyone using this browser profile. Clearing site data removes it.
-- Weekly drafts use the legacy Saturday-first engine with selected equipment, days, time, level, goal and muscle priorities. Preferences rank eligible exercises and exclusions remove candidates first. A selected restriction or review hold suspends all suggestions. Free text and medical data are not interpreted. The preview assumes 60 seconds between sets and excludes warm-up and cooldown. This is a draft, not medical clearance.
+- Weekly drafts use the legacy Saturday-first engine with selected equipment, days, time, level, goal and muscle priorities. Preferences rank eligible exercises and exclusions remove candidates first. A selected restriction or review hold suspends all suggestions. Free text and medical data are not interpreted. The legacy planner assumes 60 seconds between sets and excludes warm-up and cooldown. This is a draft, not medical clearance.
 - Browser tests cover create, reload, failed transaction rollback, retry, hold and deletion. Chrome runs this flow offline.
 
 ## Build
 
 Use Node 24 and npm. Prepare the media in mobile/ as described in [the HD guide](../../docs/hd-library.md), or extract the full Phase 0 deployment ZIP outside the repository and copy its media/hd and media/hamset-hd directories into mobile/. Keep original GIF masters outside Git.
 
-From apps/web run npm ci, npm test, npm run build and npm run preview. Set REQUIRE_HD=1 before the build to fail on missing media. Without these assets a developer can still run the guides and native illustrations. The build adapter reads the legacy labels and aliases, copies the selected streams and posters, and reuses the original motion equations and renderer. Do not edit generated modules directly.
+From apps/web run npm ci, npm run build, npm test and npm run preview. Build first to generate the catalog fixtures. Set REQUIRE_HD=1 before the build to fail on missing media. Without these assets a developer can still run the guides and native illustrations. The build adapter reads the legacy labels and aliases, copies the selected streams and posters, and reuses the original motion equations and renderer. Do not edit generated modules directly.
 
 ## Scope and checks
 
@@ -33,7 +37,7 @@ On the original device use پشتیبان و بازیابی → دریافت ف�
 
 The import validates profile options, dates, plans, known active IDs, log entries and cursor bounds. It preserves the original JSON for download alongside the imported record. Retired IDs remain readable in history. An active session opens paused at the last persisted elapsed time. The old running interval is excluded. Without a hold answer, automatic proposals wait for profile review. Unknown settings stay in the original file. Deleting the local profile also deletes its imported copy and session history.
 
-Writes compare the current record with the last observed record in the same IndexedDB transaction. A mismatch aborts the write. Reload a stale tab before continuing. Read-back verification runs before commit. No profile data is sent to a server.
+Writes compare the current record with the last observed record in the same IndexedDB transaction. A mismatch aborts the write. Reload a stale tab before continuing. Read-back verification runs before commit. An import stays local unless the owner explicitly opts into account sync.
 
 ## Workout player
 
