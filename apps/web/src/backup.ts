@@ -1,4 +1,5 @@
 import type {RecordV1} from './profileStore'
+import {cycleKey} from './program.ts'
 import {empty,validateWork,type Work} from './migration.ts'
 import type {ExerciseKey} from './catalog'
 
@@ -144,11 +145,18 @@ export function combine(current:RecordV1|undefined,incoming:RecordV1,created:num
     }
     work.plans={...old.plans,...work.plans}
     meta.templates={...prior.templates,...meta.templates}
+    if(old.pastCycles){
+      for(const [key,cycle] of Object.entries(old.pastCycles)){
+        if(work.pastCycles?.[key]&&!same(cycle,work.pastCycles[key]))throw Error('Archived cycle conflict')
+      }
+      work.pastCycles={...old.pastCycles,...work.pastCycles}
+    }
     if(old.program&&work.program&&!same(old.program,work.program))throw Error('Program conflict')
     if(old.program)work.program??=structuredClone(old.program)
     work.source??=old.source
     work.rest??=old.rest
   }
+  if(work.program?.id==='foundation'&&work.pastCycles?.[cycleKey(work.program)])throw Error('Closed cycle conflicts with active cycle')
   if(work.run&&!old?.run&&work.run.since){
     work.run.elapsed+=Math.max(0,created-work.run.since)
     work.run.since=0

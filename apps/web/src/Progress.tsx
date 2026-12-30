@@ -143,11 +143,11 @@ export function Progress({work,rows,now,open,goal,policy}:{policy:Policy,work:Wo
         {moves.map(x=><option key={x.id} value={String(x.id)}>{x.title}</option>)}
       </select>
       {latest&&prior?<p className="matched-lift">
-        {fa(latest.kg!)} کیلوگرم · {fa(latest.sets)} ست در هر دو جلسه
-        <br/>{date(local(prior.date))} · {fa(prior.reps)} تکرار تا {date(local(latest.date))} · {fa(latest.reps)} تکرار
-        <br/>{trend(latest.reps,prior.reps)} در تکرارهای ثبت‌شده
+        {latest.seconds?fa(latest.seconds)+' ثانیه هدف هر ست':latest.kg?fa(latest.kg)+' کیلوگرم':'وزن بدن'} · {fa(latest.sets)} ست در هر دو جلسه
+        <br/>{date(local(prior.date))} · {fa(prior.value)} {latest.seconds?'ثانیه':'تکرار'} تا {date(local(latest.date))} · {fa(latest.value)} {latest.seconds?'ثانیه':'تکرار'}
+        <br/>{trend(latest.value,prior.value)} در {latest.seconds?'زمان واقعی ثبت‌شده':'تکرارهای ثبت‌شده'}
         {latest.rir!==undefined&&<small>تکرار ذخیره در ست آخر · {fa(latest.rir)}</small>}
-      </p>:!!comparison?.samples.length&&<small>برای مقایسه، دو جلسهٔ کامل در روزهای متفاوت با وزنه و تعداد ست برابر لازم است.</small>}
+      </p>:!!comparison?.samples.length&&<small>برای مقایسه، دو جلسهٔ کامل در روزهای متفاوت با تعداد ست و وزنه یا زمان هدف برابر لازم است.</small>}
       <Movement key={String(move.id)+'-'+length+'-'+offset} move={move} previous={previousMoves.find(x=>x.id===move.id)} open={open}/>
     </section>}
     {!!entries.length&&<>

@@ -16,6 +16,14 @@ export function Workout({work,run,rows,commit,close,busy,error}:{
   const lastTap=useRef(-Infinity)
   const [confirm,ask]=useState(false)
   const x=run.q[run.i]!,item=lookup(rows,x.id)!
+  const previous=useMemo(()=>{
+    if(!run.slot||!x.j)return
+    const recent=work.history.filter(h=>h.date<run.date).sort((a,b)=>b.date.localeCompare(a.date))
+    for(const h of recent){
+      const step=h.log.find(s=>s.id===x.id&&s.j===x.j&&!!s.time===!!x.time)
+      if(step)return {date:h.date,done:h.done,step}
+    }
+  },[run.slot,run.date,work.history,x])
   const left=remaining(run,now),paused=!run.since
   function act(action:Action,exit=false,values?:{kg:number,reps:number,rir?:number}){
     if(busy||clockSource.review)return
@@ -56,6 +64,12 @@ export function Workout({work,run,rows,commit,close,busy,error}:{
     <fieldset disabled={busy}>
       {x.j&&!run.resting&&<strong>ست {fa(x.j)}</strong>}
       {(run.resting||!!x.time)&&<h2>{run.resting?'استراحت':'زمان حرکت'} · <bdi dir="ltr">{clock(left)}</bdi></h2>}
+      {previous&&!run.resting&&<div className="last-set">
+        <small>همین ست در {new Date(previous.date+'T12:00:00').toLocaleDateString('fa-IR')}{previous.done?'':' · جلسهٔ ناقص'}</small>
+        <strong>{previous.step.time?previous.step.actual===undefined?'زمان ثبت نشده':fa(previous.step.actual)+' ثانیه':
+          fa(previous.step.reps!)+' تکرار'+(previous.step.kg?' با '+fa(previous.step.kg)+' کیلوگرم':'')}</strong>
+        {previous.step.rir!==undefined&&<small>تکرار ذخیره · {fa(previous.step.rir)}</small>}
+      </div>}
       <form key={run.i} onSubmit={e=>{
         e.preventDefault()
         if(paused||confirm||busy||run.resting)return

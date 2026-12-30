@@ -21,10 +21,10 @@ export function monthDays(date:Date){
   return days
 }
 import {foundation} from './foundation.ts'
-import {slots as intent,endOf,locked} from './program.ts'
+import {effectiveSlots,endOf,locked} from './program.ts'
 function pilot(now:Date,work:Work,config?:Config|null){
   const p=work.program!,today=dateKey(now),plans=new Map<string,Plan>()
-  const rows=intent(p)
+  const rows=effectiveSlots(work,p)
   const generate=(key:string)=>{
     const row=rows.find(s=>s.date===key)
     if(!row||!config||locked(work,key))return
@@ -66,17 +66,18 @@ export function upcoming(now:Date,work:Work,config?:Config|null){
 }
 export function weekOf(date:Date,work:Work,config?:Config|null,limit=upcoming(date,work,config)){
   const first=shift(date,-((date.getDay()+1)%7))
+  const scheduled=new Set(work.program?effectiveSlots(work,work.program).map(s=>s.date):[])
   return Array.from({length:7},(_,i)=>{
     const day=shift(first,i),key=dateKey(day)
     const saved=work.plans[key] as (Plan&{off?:boolean})|undefined
     const draft='currentPilot' in limit?(key===limit.today?limit.currentPilot:undefined):config&&key===limit.today?planDay(config.choices,config.prefs,i):undefined
     const plan=key>limit.today?limit.plans.get(key):saved?saved.off?undefined:saved:draft&&!('off' in draft&&draft.off)?{...draft,rest:'rest' in draft?draft.rest:config!.prefs.rest}:undefined
     const history=work.history.filter(h=>h.date===key)
-    return {day,key,plan,custom:!!saved,history,complete:history.some(h=>h.done),trained:history.some(h=>h.log.length>0)}
+    return {day,key,plan,scheduled:scheduled.has(key),custom:!!saved,history,complete:history.some(h=>h.done),trained:history.some(h=>h.log.length>0)}
   })
 }
 export function totals(week:ReturnType<typeof weekOf>){
   const sessions=week.flatMap(d=>d.history)
-  return {goal:week.filter(d=>d.complete||d.plan?.ids.length).length,days:week.filter(d=>d.complete).length,
+  return {goal:week.filter(d=>d.complete||d.scheduled||d.plan?.ids.length).length,days:week.filter(d=>d.complete).length,
     sets:sessions.flatMap(h=>h.log).filter(x=>x.j).length,minutes:Math.floor(sessions.reduce((sum,h)=>sum+h.sec,0)/60)}
 }

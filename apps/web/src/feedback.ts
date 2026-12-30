@@ -23,7 +23,7 @@ export function feedback(w:Work,today:string,key:string,plan:Plan){
     const target=plan.targetsById?.[id]
     const comparable=prior&&prior.done&&prior.date!==last.date&&last.kg!==undefined&&last.kg>0&&
       prior.kg===last.kg&&prior.sets===last.sets&&records[2]?.date!==prior.date
-    const reason=(target?.sets??plan.sets)<plan.sets?'recovery':!last.done?'partial':
+    const reason=(target?.sets??plan.sets)<plan.sets?'recovery':!last.done?'partial':plan.foundation?.held.includes(id)?'hold':
       !comparable?'review':last.reps<prior.reps||last.minReps<(target?.reps??plan.reps)?'repeat':'steady'
     return [{id,...last,reason} as const]
   })

@@ -95,16 +95,25 @@ export function csv(entries:Result[],catalog:Exercise[]=[]){
 }
 
 // Compare complete sessions only. Never infer effort from an unfilled field.
-export function matchedPerformance(entries:Result[],item:Exercise){
+export function matchedPerformance(entries:Result[],item:Exercise,wholeCycle=false){
   const samples=entries.flatMap(h=>{
-    const log=h.log.filter(s=>s.j&&!s.time&&(s.id===item.id||s.id===item.legacyId))
+    const log=h.log.filter(s=>s.j&&(s.id===item.id||s.id===item.legacyId))
     if(!log.length)return []
-    const kg=log[0]!.kg
-    return [{date:h.date,done:h.done,sets:log.length,kg:log.every(s=>s.kg===kg)?kg:undefined,
-      reps:log.reduce((n,s)=>n+(s.reps??0),0),rir:log.at(-1)?.rir}]
+    const {kg,time}=log[0]!
+    const timed=!!time
+    const usable=timed?log.every(s=>s.time===time&&typeof s.actual==='number'&&s.actual>=0):
+      kg!==undefined&&(kg>0||item.equipment==='body')&&log.every(s=>!s.time&&s.kg===kg&&s.reps)
+    const value=log.reduce((n,s)=>n+((timed?s.actual:s.reps)??0),0)
+    return [{date:h.date,done:h.done,sets:log.length,kg:timed?undefined:kg,
+      seconds:timed?Number(time):0,value,usable,rir:log.at(-1)?.rir}]
   }).sort((a,b)=>b.date.localeCompare(a.date))
-  const complete=samples.filter(s=>s.done&&s.kg&&s.reps)
-  const latest=complete[0]
-  const prior=latest&&complete.find(s=>s.date<latest.date&&s.kg===latest.kg&&s.sets===latest.sets)
-  return {latest,prior,samples}
+  const complete=samples.filter(s=>s.done&&s.usable)
+  // A lighter final week may have no match. Find the latest comparable pair.
+  for(const latest of complete){
+    const peers=complete.filter(s=>s.date<latest.date&&s.kg===latest.kg&&
+      s.seconds===latest.seconds&&s.sets===latest.sets)
+    const prior=wholeCycle?peers.at(-1):peers[0]
+    if(prior)return {latest,prior,samples}
+  }
+  return {latest:undefined,prior:undefined,samples}
 }

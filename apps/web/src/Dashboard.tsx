@@ -1,5 +1,6 @@
 import {feedback} from './feedback'
-import {ProgramPanel} from './ProgramPanel'
+import {replaceInSlot} from './program'
+import {ProgramPanel,CycleHistory} from './ProgramPanel'
 import {Month} from './Month'
 import {Muscles} from './Muscles'
 import {moderate,readiness,movementGroups,easeToday} from './readiness'
@@ -59,17 +60,18 @@ export function Dashboard({saveProgram,remove,saveDay,policy,rows,work,config,sa
   const isToday=current.key===today
   const ids=plan?.ids??[]
   const nowPlan=!isToday&&!current.custom&&plan&&current.plan?{...plan,
-    targetsById:moderate(current.plan,states,policy).plan.targetsById}:plan
+    ...moderate(current.plan,states,policy).plan,before:plan.before,after:plan.after}:plan
   const invalid=plan&&policy.blocked(plan)
   const notes=plan&&!invalid&&!modified&&policy.suggest?feedback(work,today,current.key,plan):[]
   const advice={
+    hold:'فشار پیشنهادی با توجه به عملکرد قبلی افزایش نیافت.',
     recovery:'برای ریکاوری، ست‌های کمتر را نگه دار.',
     partial:'جلسهٔ قبل ناقص بود. پیش از تغییر فشار، علت توقف را بررسی کن.',
     review:'برای مقایسه، وزنه و تکرار هر ست را ثبت کن.',
     repeat:'تکرارها کمتر از هدف یا نوبت قبل بود. فعلاً فشار را بیشتر نکن.',
     steady:'در وزنهٔ یکسان به هدف رسیدی. همین عملکرد را با فرم مناسب تکرار کن.'
   }
-  const substitutions=!current.custom&&config?config.choices.flatMap(list=>{
+  const substitutions=!current.custom&&!plan?.foundation&&config?config.choices.flatMap(list=>{
     const first=list[0],used=list.find(([id])=>ids.some(k=>k===id))
     if(!first||!used||!policy.reason(first[0]))return []
     return [used[1]+' به‌جای '+first[1]+' · '+policy.reason(first[0])]
@@ -99,7 +101,7 @@ export function Dashboard({saveProgram,remove,saveDay,policy,rows,work,config,sa
     <div className="dash-heading"><h1>{progress?'پیشرفت من':calendar?'تقویم تمرین':saved?.name?.[0]?'سلام، '+saved.name[0]:'تمرین امروز'}</h1>
       {calendar?<button className="text-btn" onClick={()=>pick(undefined)}>بازگشت به امروز</button>:<small>{days[(now.getDay()+1)%7]}، {date(now)}</small>}
     </div>
-    {calendar&&saved&&<ProgramPanel work={work} now={now} selected={current.key} schedule={config?.prefs.days} busy={busy} save={saveProgram}/>}
+    {calendar&&saved&&<ProgramPanel catalog={rows} work={work} now={now} selected={current.key} level={config?.prefs.level} returning={config?.prefs.returning} schedule={config?.prefs.days} busy={busy} save={saveProgram}/>}
     {calendar?<Month selected={selected} pick={pick} work={work} limit={{...horizon,current:!!todaySlot?.plan?.ids.length}}/>:
     <div className="week-strip">{week.map((d,i)=><button key={d.key} aria-current={d.key===today?'date':undefined}
       aria-label={days[i]+' '+date(d.day)+(d.complete?'، تکمیل شده':d.trained?'، ناتمام':d.plan?.ids.length?'، تمرین':'')}
@@ -107,6 +109,7 @@ export function Dashboard({saveProgram,remove,saveDay,policy,rows,work,config,sa
       <small>{short[i]}</small><strong>{date(d.day,false)}</strong>
       <i className={d.complete?'checked':d.trained?'partial':d.plan?.ids.length?'scheduled':''} aria-hidden="true">{d.complete?'✓':''}</i>
     </button>)}</div>}
+    {saved&&progress&&<CycleHistory catalog={rows} work={work}/>}
     {saved&&progress&&<Muscles states={states}/>}
     {progress?<><Progress policy={policy} now={now} work={work} rows={rows} open={action} goal={stats.goal}/>
       <h2>همه تمرین‌ها</h2>
@@ -146,10 +149,33 @@ export function Dashboard({saveProgram,remove,saveDay,policy,rows,work,config,sa
         </details>}
         {!work.run&&invalid?<button disabled={busy} onClick={()=>edit(current.key,plan)}>بررسی جایگزین‌ها</button>:!work.run&&<button disabled={busy} onClick={()=>start(nowPlan!)}>{past?'اجرای برنامه ذخیره‌شده برای امروز':!isToday?'اجرای برنامه '+days[index]+' برای امروز':current.complete?'اجرای دوباره تمرین':'شروع تمرین'}</button>}
       </div>:<div className="rest-card">
-        <h2>{current.complete?'تمرین ثبت شد':!config?'بررسی محدودیت‌ها':plan?'حرکتی پیدا نشد':'روز استراحت'}</h2>
-        <p>{!config?'پیشنهاد خودکار تا بررسی پروفایل متوقف است.':plan?'تجهیزات و ترجیحاتت را بازبینی کن.':'برای دیدن برنامه، یک روز تمرینی را انتخاب کن.'}</p>
-        <button className="text-btn" onClick={()=>go(!config||plan?'profile':'library')}>{!config||plan?'بررسی پروفایل':'مرور حرکات'} ←</button>
+        <h2>{current.complete?'تمرین ثبت شد':current.scheduled&&current.trained?'تمرین ناتمام ثبت شده':current.scheduled&&config&&!plan?'حرکت سازگار پیدا نشد':!config?'بررسی محدودیت‌ها':plan?'حرکتی پیدا نشد':'روز استراحت'}</h2>
+        <p>{current.scheduled&&!plan&&config&&!current.history.length?'تجهیزات و فهرست حرکت‌های حذف‌شده را در پروفایل بررسی کن.':!config?'پیشنهاد خودکار تا بررسی پروفایل متوقف است.':plan?'تجهیزات و ترجیحاتت را بازبینی کن.':'برای دیدن برنامه، یک روز تمرینی را انتخاب کن.'}</p>
+        <button className="text-btn" onClick={()=>go(!config||plan||current.scheduled?'profile':'library')}>{!config||plan||current.scheduled?'بررسی پروفایل':'مرور حرکات'} ←</button>
       </div>}
+      {plan?.foundation&&policy.suggest&&config&&!work.run&&!current.custom&&<details className="session-list cycle-swaps">
+        <summary>تعویض حرکت در همین جلسه</summary>
+        <small>انتخابت با جابه‌جایی جلسه حفظ می‌شود. تعداد ست، تکرار و وزنه با سابقهٔ حرکت جدید تنظیم می‌شود.</small>
+        {modified&&<p>ابتدا تغییرات موقت گرم کردن یا سرد کردن را لغو کن.</p>}
+        {plan.ids.map(id=>{
+          const spec=plan.foundation!,position=spec.positions[id]!,group=spec.groups[id]!
+          const requested=work.program?.swaps?.[spec.slot]?.[position]
+          const options=(config.choices[group]??[]).filter(([k])=>!policy.reason(k)&&
+            !plan.ids.includes(k)&&![...plan.before,...plan.after].includes(k))
+          return <div key={id}><label>{lookup(rows,id)?.title}
+            <select value="" disabled={busy||modified||!options.length} onChange={event=>{
+              const next=options[Number(event.target.value)]
+              if(next&&event.target.value!==''&&dateKey(new Date())===today)
+                saveProgram(replaceInSlot(work,spec.slot,position,next[0],today))
+            }}>
+              <option value="">{options.length?'انتخاب جایگزین':'جایگزین سازگار پیدا نشد'}</option>
+              {options.map(([k,title],i)=><option value={i} key={k}>{title}</option>)}
+            </select></label>
+            {requested!==undefined&&<button type="button" className="text-btn" disabled={busy||modified}
+              onClick={()=>saveProgram(replaceInSlot(work,spec.slot,position,undefined,dateKey(new Date())))}>بازگشت به انتخاب خودکار</button>}
+          </div>
+        })}
+      </details>}
       {plan?.foundation&&<details className="session-list"><summary>چرا این حرکت‌ها انتخاب شدند؟</summary>
         {plan.ids.map(id=><p key={id}><strong>{lookup(rows,id)?.title}</strong><br/>{plan.foundation?.reasons[id]?.join(' · ')}</p>)}
         <small>برای تغییر اولویت عضلات، تجهیزات یا حرکات دلخواه، پروفایل را ویرایش کن.</small>
@@ -157,7 +183,7 @@ export function Dashboard({saveProgram,remove,saveDay,policy,rows,work,config,sa
       {adjustment&&adjustment.affected.length>0&&current.key>=today&&!modified&&!work.run&&<div className="recovery-note">
         <strong>ریکاوری · {adjustment.affected.join('، ')}</strong>
         {current.custom?<button disabled={busy} onClick={()=>stage({key,plan:adjustment.plan})}>پیش‌نمایش با ست‌های کمتر</button>:
-        <small>برای این گروه‌ها تعداد ست‌ها کمتر شده است.</small>}
+        <small>برای این گروه‌ها فشار تمرین محدود شده است.</small>}
       </div>}
       {!eased&&notes.length>0&&<details className="session-list">
         <summary>پیشنهاد بر اساس تمرین‌های قبلی</summary>
@@ -186,7 +212,7 @@ export function Dashboard({saveProgram,remove,saveDay,policy,rows,work,config,sa
       {!!substitutions.length&&<details className="gear-issue"><summary>جایگزین‌های متناسب با تجهیزات من · {fa(substitutions.length)}</summary>
         {substitutions.map(s=><p key={s}>{s}</p>)}</details>}
       {plan&&ids.length>0?<><details className="session-list" key={current.key}><summary>حرکت‌های جلسه · {fa(ids.length)} حرکت</summary>
-        <small>استراحت {fa(plan.rest)} ثانیه</small>
+        <small>{plan.foundation?'استراحت هر حرکت زیر نام آن آمده است.':'استراحت '+fa(plan.rest)+' ثانیه'}</small>
         {!!plan.before.length&&<details><summary>گرم کردن</summary>{movements(plan.before,true)}</details>}
         {movements(ids)}
         {!!plan.after.length&&<details><summary>سرد کردن</summary>{movements(plan.after,true)}</details>}

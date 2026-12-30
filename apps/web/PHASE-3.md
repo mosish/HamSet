@@ -1,11 +1,58 @@
 # Phase 3 — Foundation
 
-**Owner status** HamSet is pre-launch with no real users. Version 19 is an
-earlier test environment, not a public product release. This supersedes older
-beta wording. Keep that environment unchanged. No main merge or deployment.
-The owner is reserving full regression and device testing for a final phase.
+**Owner status** HamSet is pre-launch with no real users. The existing Sites URL is a device test environment with public link access. The owner authorized updating this environment only. Do not merge main. The owner is reserving full regression and device testing for a final phase.
 
-## Current implementation
+## Phase 3 feature handoff — device test 21
+
+Implementation covers the program and progress scope of the roadmap.
+Acceptance remains open until the separate final QA phase and qualified
+exercise review. No clinical inference or external coaching service is used.
+
+- The calendar recommends a subset of profile weekdays. The target count is
+  two for beginners or returners, three for intermediate and four for advanced,
+  limited by availability. Below 60% prior attendance, renewal suggests one
+  fewer day. Occupied dates and uneven gaps increase the selection cost.
+  These are scheduling heuristics. The person confirms the final weekdays.
+- Replacements belong to the stable slot and original exercise position,
+  even when the focus order or date changes. Every generation rechecks current
+  eligibility. A missing replacement falls back to an eligible movement and
+  explains why. The movement keeps its role and rest interval, while recent
+  performance, timed targets and load history come from the selected exercise.
+- The player shows the previous matching set ordinal and marks incomplete
+  sessions. The recovery adjustment also suppresses load prompts. The timed
+  plank target advances at most five seconds from a completed target.
+- Weekly goals include scheduled intent hidden beyond the rolling preview
+  and unfinished dates. Real calendar totals use local session start dates.
+  Cycle reports group by original week, using linked results even after
+  offline rescheduling. Manual sessions remain outside cycle adherence.
+- Exercise comparisons include catalog bodyweight movements at zero load
+  and timed working sets with actual durations and equal target times.
+  Match complete sessions on separate dates with equal set counts. The
+  report uses the latest eligible pair. Cycle comparisons use the earliest
+  match for the latest comparable performance, including before a taper.
+- New slot IDs append an enrollment UUID without rewriting existing records.
+  Ending or renewing Foundation retains the schedule in optional Work.pastCycles.
+  The progress tab derives reports from existing logs without copying them.
+  New clients accept v20 data. Export before client rollback. Old builds may
+  reject new session IDs. Use the new client and a verified pre-upgrade backup
+  for recovery. Never overwrite newer unsynced work with an older snapshot.
+- Backup combination refuses incompatible cycles. Opt-in sync includes
+  past cycles in snapshot reconciliation. Conflicts require a choice.
+  No shared schema migration or live data change was performed.
+
+### Final QA queue
+
+Run program fixtures, planner parity and release inventory, dashboard,
+browser, auth, recovery, offline restart, consent, retry, sync and rollback
+checks in isolation. Add same-day restart, slot swaps after profile changes,
+moved and skipped slots, conflicting closure, archive restore, clock rollover,
+timed versus rep-based replacements, partial and unweighted sessions, and
+screen-reader table navigation. Test physical Android and iPhone and two
+independent staging accounts. Validate exercise mappings with a qualified
+reviewer. No tests were run for this update by owner request. The build
+includes TypeScript compilation, Vite and service worker generation.
+
+## Foundation baseline
 
 The owner approved the Foundation name, split, optional reps in reserve (RIR)
 and user-confirmed load progression. New enrollments use foundation version 1.
@@ -36,8 +83,7 @@ repetition set. Rest and timed targets are frozen in the active queue.
 After day 28 the panel summarizes linked work and suggests a next step.
 The 60% and 85% attendance cutoffs are product heuristics. The report
 compares first and last eligible sessions at matched load and set count.
-It does not measure maximal strength. Leaving the cycle removes the schedule
-and its report, while retaining session history.
+It does not measure maximal strength. Closed Foundation schedules and their linked reports are retained.
 
 Final QA should cover held profiles, short time budgets, swaps, consent,
 per-set timing, offline edits, export, rollback, matched session attribution,

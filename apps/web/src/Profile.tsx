@@ -136,7 +136,7 @@ export function Profile({rows,select,playing,setPlaying,owner,setSetup,tab,go:na
     return ()=>clearTimeout(id)
   },[enabled,record?.revision,retry,writing,busy,step,editor,conflict,playing])
   function showPlayer(on:boolean){setPlaying(on);window.scrollTo(0,0)}
-  async function commit(next:Work,exit=false,editing=false){
+  async function commit(next:Work,exit=false,editing=false,keepPosition=false){
     if(!record||writing)return
     lock(true);warn('')
     try{
@@ -146,7 +146,7 @@ export function Profile({rows,select,playing,setPlaying,owner,setSetup,tab,go:na
       if(editing){
         notify('برنامه این روز ذخیره شد.')
         edit(undefined)
-      }else showPlayer(Boolean(next.run)&&!exit)
+      }else if(!keepPosition)showPlayer(Boolean(next.run)&&!exit)
     }catch{warn('ثبت نشد. فضای ذخیره‌سازی را بررسی کنید. اگر در تب دیگری تغییری داده‌اید، صفحه را تازه کنید.')}
     finally{lock(false)}
   }
@@ -267,7 +267,7 @@ export function Profile({rows,select,playing,setPlaying,owner,setSetup,tab,go:na
     {notice&&<p role="status">{notice}</p>}
     {library(saved&&!work.run?quickAdd:undefined)}{builder}
   </>
-  if(tab!=='profile')return <>{!editor&&alert}{(conflict||record?.cloud&&!enabled)&&<button onClick={()=>navigate('profile')}>بررسی همگام‌سازی در پروفایل</button>}{builder}<Dashboard saveProgram={next=>void commit(next,true)} remove={eraseSession} saveDay={(key,p)=>void commit(updatePlan(work,key,p),false,true)} policy={policy} edit={openEditor} rows={rows} tab={tab} go={navigate} work={work} config={plan} saved={saved}
+  if(tab!=='profile')return <>{!editor&&alert}{(conflict||record?.cloud&&!enabled)&&<button onClick={()=>navigate('profile')}>بررسی همگام‌سازی در پروفایل</button>}{builder}<Dashboard saveProgram={next=>void commit(next,true,false,true)} remove={eraseSession} saveDay={(key,p)=>void commit(updatePlan(work,key,p),false,true)} policy={policy} edit={openEditor} rows={rows} tab={tab} go={navigate} work={work} config={plan} saved={saved}
     busy={writing} start={start} select={select} resume={()=>showPlayer(true)} signup={()=>{setDraft({});move(0)}}/></>
   return <section className="intake">
     {builder}

@@ -61,19 +61,22 @@ export function readiness(work:Work,policy:Policy,key:string){
 }
 export function moderate(p:Plan,states:State[],policy:Policy){
   const affected=new Set<string>(),targetsById={...p.targetsById}
+  const raise={...p.foundation?.raise}
+  let seconds=p.foundation?.seconds??30
   if(policy.suggest)for(const id of p.ids){
     const row=policy.byId.get(id)
     if(!row||['cardio','sports','mobility'].includes(row.part))continue
     const active=involved(policy,id).map(g=>states[g]!).filter(m=>m.remaining>0)
     if(!active.length)continue
     const target=targetsById[id],sets=target?.sets??p.sets
-    if(sets<=1)continue
+    if(p.foundation){delete raise[id];if(id===551)seconds=20}
+    if(sets<=1&&!p.foundation)continue
     const lower=active.some(m=>m.lift?.id===row.id&&m.lift.date===m.date&&m.lift.previous&&m.lift.kg<m.lift.previous)
-    const count=lower||active.some(m=>m.remaining>=2)?Math.max(1,Math.floor(sets/2)):sets-1
+    const count=lower||active.some(m=>m.remaining>=2)?Math.max(1,Math.floor(sets/2)):Math.max(1,sets-1)
     targetsById[id]={...target,sets:count,...(p.foundation&&target?.reps?{reps:Math.min(target.reps,p.foundation.rest[id]===120?8:10)}:{})}
     for(const m of active)affected.add(m.label)
   }
-  return {plan:affected.size?{...p,targetsById}:p,affected:[...affected]}
+  return {plan:affected.size?{...p,targetsById,...(p.foundation?{foundation:{...p.foundation,raise,seconds}}:{})}:p,affected:[...affected]}
 }
 
 // This edit is local to the selected workout. Never stack reductions for
@@ -90,7 +93,7 @@ export function easeToday(original:Plan,adjusted:Plan,policy:Policy,groups:numbe
     delete raise[id]
     changed.push(id)
   }
-  return {...adjusted,targetsById:targets,...(adjusted.foundation?{foundation:{...adjusted.foundation,raise}}:{}),changed}
+  return {...adjusted,targetsById:targets,...(adjusted.foundation?{foundation:{...adjusted.foundation,raise,seconds:changed.includes(551)?20:adjusted.foundation.seconds}}:{}),changed}
 }
 
 export function workload(entries:Work['history'],policy:Policy){

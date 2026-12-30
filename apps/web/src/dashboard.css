@@ -135,3 +135,19 @@ fieldset.day-extras,.extras-actions{display:grid;gap:10px;background:#211c19;bor
 .training-cover .daily-effort button{font-size:.875rem;min-width:0}
 .training-cover .daily-effort .text-btn{background:transparent;color:#ffb482;padding:4px}
 .reports .matched-lift{background:#ff904512;border-inline-start:3px solid #ff9045;padding:12px;line-height:1.9;border-radius:12px}
+
+.cycle-swaps label,.cycle-result{display:block;margin-block:12px;border-top:1px solid #ffffff24;padding-top:10px}
+.cycle-swaps select{width:100%;max-width:100%;margin-top:8px;min-height:44px;font:inherit;color:#fff;background:#302d2d;border:1px solid #80634e;border-radius:12px;padding:8px}
+.cycle-history h2{font-size:1.125rem}
+.cycle-result progress{width:100%;accent-color:var(--accent);height:12px}
+.cycle-result summary,.cycle-result p,.cycle-result small{font-size:.875rem;line-height:1.9}
+.cycle-result small{color:#d5c9c2}
+.cycle-table{max-width:100%;overflow:auto}
+.cycle-table table{font-variant-numeric:tabular-nums;width:100%;border-collapse:collapse;font-size:.875rem}
+.cycle-table th,.cycle-table td{padding:9px 3px;text-align:center;border-bottom:1px solid #ffffff1a}
+.cycle-table th{color:#ffb482}
+.cycle-table caption{text-align:start;padding-top:10px}
+
+.cycle-suggestion,.last-set{display:grid;gap:6px;border-inline-start:3px solid #ff9858;border-radius:12px;padding:12px;margin:12px 0;background:#ff985810;line-height:1.75}
+.cycle-suggestion small,.last-set small{font-size:.875rem;color:#ded6cf}
+.last-set strong{color:#ffb482}

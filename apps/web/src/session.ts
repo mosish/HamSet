@@ -14,7 +14,7 @@ export function begin(w:Work,p:Plan,timed:(id:ExerciseKey)=>boolean,now:number):
   for(const id of p.ids){
     const target=p.targetsById?.[id]
     let kg=0
-    for(const h of w.history){
+    for(const h of spec?w.history.filter(h=>h.date<=date).sort((a,b)=>b.date.localeCompare(a.date)):w.history){
       const last=[...h.log].reverse().find(x=>x.id===id&&x.kg!==undefined)
       if(last){kg=last.kg!;break}
     }

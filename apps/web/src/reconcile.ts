@@ -1,12 +1,13 @@
 import {indexed,verifyIndex,type Index} from './backup.ts'
 import type {RecordV1} from './profileStore'
+import {cycleKey} from './program.ts'
 import {empty,type Work,type Result,type Run} from './migration.ts'
 
 export type Choice='device'|'cloud'
 export type Operation={id:string,parent?:string,session?:string,set?:string,cursor?:number,entry?:Run['log'][number],finished?:boolean}
 export function anchor(v:RecordV1){
   const {answers,work}=v
-  return {answers,program:work?.program,plans:work?.plans??{},templates:work?.templates??[],rest:work?.rest,run:work?.run??null,active:v.index?.active}
+  return {answers,pastCycles:work?.pastCycles,program:work?.program,plans:work?.plans??{},templates:work?.templates??[],rest:work?.rest,run:work?.run??null,active:v.index?.active}
 }
 export type Anchor=ReturnType<typeof anchor>
 export function operation(v:RecordV1,old?:RecordV1):Operation{
@@ -92,6 +93,15 @@ export function reconcile(local:RecordV1,remote:RecordV1,choice?:Choice){
   const work:Work={...local.work,plans:fields(a.plans,b.plans,base?.plans,'برنامه روز'),
     templates:Object.values(fields(templates(a),templates(b),base&&templates(base),'برنامه ذخیره‌شده')),
     history:[],program:pick(a.program,b.program,base?.program,'برنامهٔ چهارهفته‌ای'),rest:pick(a.rest,b.rest,base?.rest,'استراحت')}
+  if(a.pastCycles||b.pastCycles){
+    work.pastCycles=fields(a.pastCycles??{},b.pastCycles??{},base?.pastCycles,'گزارش دوره')
+  }
+  if(work.program?.id==='foundation'&&work.pastCycles?.[cycleKey(work.program)]){
+    conflicts.add('پایان دوره روی دستگاه دیگر')
+    const selected=choice==='cloud'?b:a
+    work.program=selected.program
+    if(work.program&&work.pastCycles)delete work.pastCycles[cycleKey(work.program)]
+  }
   const answers=fields(a.answers,b.answers,base?.answers,'پاسخ‌های پروفایل')
   const removed=new Map<string,{id:string,version:number}>()
   for(const marker of [...(local.index?.removed??[]),...(remote.index?.removed??[])]){
