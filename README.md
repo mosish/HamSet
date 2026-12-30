@@ -185,3 +185,7 @@ For a release check, prepare the required media before building with `REQUIRE_HD
 [برنامهٔ پیشنهادی ده حرکت سری دوم و معیار بررسی هر حرکت](docs/motion/batch02/plan.md)
 
 </details>
+
+## Device test 27
+
+One search now covers 1,156 entries. Of those, 1,031 use 1,020 distinct HD videos, 124 use motion diagrams and one uses an SVG. The floor barbell glute bridge and alternating dumbbell curl now use dedicated HamSet renders. Individual bilingual review and physical-device validation remain open. See [the media workflow](apps/web/PHASE-3.md#device-test-27).

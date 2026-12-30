@@ -34,7 +34,7 @@ export function Builder({policy,libraryId,templates,change,remove,date,rows,init
   },[])
   const label=new Date(date+'T12:00:00').toLocaleDateString('fa-IR-u-ca-persian',{weekday:'long',month:'long',day:'numeric'})
   const invalid=policy.blocked(draft)
-  const matches=phase?filterCatalog(rows,query,{hd:false,extended:false,part:'',equipment:''}).filter(x=>!isMill(x.id)&&!policy.reason(x.id)):[]
+  const matches=phase?filterCatalog(rows,query,{part:'',equipment:''}).filter(x=>!isMill(x.id)&&!policy.reason(x.id)):[]
   const duplicate=add&&initial&&contains(initial.ids,add)
   function show(next?:Phase){search('');more(12);pick(next);dialog.current!.scrollTo(0,0)}
   return <dialog className="builder" ref={dialog} aria-labelledby="builder-title" onCancel={e=>{

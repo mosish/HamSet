@@ -14,3 +14,7 @@ Open release work includes bilingual validation of each exercise, typed message 
 4. Format numbers, weekdays, reports, dates and durations with Intl. Offer independent calendar and unit choices. Preserve local ISO day keys, week boundaries, kilograms and seconds in storage. Avoid rounding drift on display conversions. Never translate user notes or rewrite prior logs.
 5. Test language switching during active sets, offline restarts, restore and account conflicts. Compare identical inputs across languages for IDs, sets, equipment and dates. Verify RTL and LTR layouts at 320px and on real iOS and Android devices, screen readers, large text, PWA shortcuts, error states and exports.
 6. Enable English on the test site after content sign-off, complete coverage and storage parity. Keep Persian available immediately and roll back the language selector independently of data.
+
+## Device test 27
+
+The library now has one search scope. English guides use explicit technique exceptions, native instructions or pattern summaries with equipment, stance and grip cues. Preserve source steps for comparison. Review cue accuracy and left/right semantics individually before marking translation complete.

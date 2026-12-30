@@ -324,3 +324,14 @@ scope, legacy entry point, auth project and older hashed assets.
   Functional, device, restore, sync and upgrade tests are deferred by owner
   request to final QA. Include narrow screens, same-day check-in reversal,
   assisted muscle overlap, partial logs and missing effort fields in that phase.
+
+## Device test 27
+
+Search covers both libraries without media filters. Eligibility for coaching remains separate from visibility in search. The 329 additional streams are keyed by stable ID in src/extraMedia.json. Keep media outside Git and preserve the original cache.
+
+1. From apps/web run `python encodeExtra.py --renders PATH_TO_GIF_CACHE --ffmpeg PATH_TO_FFMPEG` with Pillow installed. This restores missing numeric files in ../../mobile/media/extended27.
+2. To author the two original renders in an empty destination, provide Chrome, Playwright, esbuild and FFMPEG and run `node renderPairs.cjs`. The bridge keeps the shoulders on the floor and the load at the hip crease. The curl alternates arm cycles with forearm rotation.
+3. Run the full HD build, then `node tests/release.mjs`. Check both clips in the guide and exercise list. Use the previous test build for upgrade testing.
+4. After catalog generation, `node stronger.mjs --root PATH_TO_STRONGER` inventories only MP4 files directly inside male/. It never downloads, copies or publishes media. Confirm permission, male model, equipment, joint paths and exact exercise variant manually before assigning IDs. Never use a simultaneous curl for an alternating one.
+
+The remaining diagrams are visual aids. Activity icons are for logging only. External guide links are optional and require connectivity. Test physical devices and independent account sync before release.

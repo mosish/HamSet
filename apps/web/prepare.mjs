@@ -26,6 +26,9 @@ Object.assign(guides,{
   'calf-raise':['روی سکوی ثابت، پنجه‌ها را محکم بگذار. اگر تعادل نداری از تکیه‌گاه استفاده کن.','پاشنه‌ها را آرام بالا بیاور.','بدون جهش و در دامنهٔ راحت پایین برگرد.']
 })
 const matches=json('hd.matches'),assets=json('hd.assets')
+const additions=JSON.parse(readFileSync('src/extraMedia.json','utf8'))
+const extraFiles=new Set(Object.values(additions))
+assert.equal(extraFiles.size,329)
 const video={...json('planfit.videos'),...matches.extra}
 const aliases=JSON.parse(source.split('const nativePlanfit = ')[1].split(';')[0])
 const linked=new Set(Object.values(aliases))
@@ -59,6 +62,11 @@ assert.equal(rows.filter(x=>!x.extended).length,715)
 assert.equal(rows.filter(x=>x.hd).length,702)
 assert.equal(new Set(rows.map(x=>x.id)).size,rows.length)
 for(const x of rows)assert(x.title && x.steps?.length && (!x.hd || assets[x.hd]),'Missing metadata for '+x.id)
+for(const row of rows)if(additions[row.id]){
+  assert(!row.hd,'Never override an existing video')
+  row.hd=additions[row.id]
+}
+assert.equal(rows.filter(x=>x.hd).length,1031)
 for(const folder of ['hd','posters','licenses'])mkdirSync('public/'+folder,{recursive:true})
 for(const size of [180,192,512])copyFileSync(legacy('icon'+size+'.png'),'public/icon'+size+'.png')
 const manifest=JSON.parse(read('manifest.webmanifest'))
@@ -68,7 +76,8 @@ for(const license of ['font-license','three-license'])copyFileSync(legacy('media
 const streams=new Set(rows.filter(x=>x.hd).map(x=>x.hd))
 const ready=new Map()
 for(const id of streams){
-  const movie=legacy('media/hd/'+id+'.mp4'),poster=legacy('media/hamset-hd/'+id+'.webp')
+  const dir=extraFiles.has(id)?'media/extended27/':undefined
+  const movie=legacy((dir??'media/hd/')+id+'.mp4'),poster=legacy((dir??'media/hamset-hd/')+id+'.webp')
   if(!existsSync(movie)||!existsSync(poster))continue
   copyFileSync(movie,'public/hd/'+id+'.mp4')
   copyFileSync(poster,'public/posters/'+id+'.webp')

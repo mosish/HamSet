@@ -34,7 +34,6 @@ async function run(ios){
   }
   await click('Exercises')
   await check()
-  await p.getByLabel('Extended guides').check()
   await p.locator('input[type=search]').fill('Seated Good Morning')
   await p.locator('.entry').first().click()
   await p.locator('dialog canvas').waitFor()

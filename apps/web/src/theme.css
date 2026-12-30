@@ -1,3 +1,4 @@
+.demo-source{color:#ffab76;display:block;padding:12px 0;text-align:start}
 @font-face{font-family:Vazir;src:url('./vazir.generated.woff2');font-display:swap}
 :root{color-scheme:dark;background:#100909;color:#fffafa;font:16px/1.8 Vazir,sans-serif}
 main{max-width:38rem;margin:auto;padding:1.25rem}

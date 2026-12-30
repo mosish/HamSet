@@ -20,12 +20,10 @@ export interface Exercise {
 export interface Filters {
   part: string
   equipment: string
-  hd: boolean
-  extended: boolean
+
 }
 export function filterCatalog(rows: Exercise[], query:string, f:Filters) {
-  return search(rows.filter(x=>(f.extended || !x.extended) && (!f.hd || x.hd)
-    && (!f.part || f.part===x.part) && (!f.equipment || f.equipment===x.equipment)),query)
+  return search(rows.filter(x=>(!f.part || f.part===x.part) && (!f.equipment || f.equipment===x.equipment)),query)
 }
 function family(x:Exercise){
   return [/stretch|foam roll|massage|mobility/, /calf|heel raise/, /leg curl|hamstring|romanian|stiff.leg/,

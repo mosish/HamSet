@@ -15,7 +15,7 @@ const fa=new Intl.NumberFormat("fa-IR")
 const parts={core:'میان‌تنه',mobility:'کشش و آماده‌سازی',chest:'سینه',leg:'پا',shoulder:'سرشانه',back:'پشت',triceps:'پشت بازو',biceps:'جلو بازو',forearm:'ساعد',cardio:'هوازی',sports:'ورزشی',neck:'گردن',lower_back:'پایین کمر'}
 const gear={body:'وزن بدن',barbell:'هالتر',dumbbell:'دمبل',machine:'دستگاه',cable:'سیم‌کش',kettlebell:'کتل‌بل',other:'سایر',plate:'صفحه وزنه',medicine_ball:'مدیسن بال',pull_up_bar:'بارفیکس',band:'کش',dips_bar:'پارالل',unspecified:'نامشخص',foamroller:'فوم رولر',normal:'عمومی',massageball:'توپ ماساژ'}
 const options=(labels:Record<string,string>)=>Object.entries(labels).map(([v,t])=><option key={v} value={v}>{t}</option>)
-const initial={part:'',equipment:'',hd:false,extended:false}
+const initial={part:'',equipment:''}
 import {MotionTile} from './Media'
 import {diagram} from './motion'
 function Library({rows,owner,exit}:{rows:Exercise[],owner:string,exit:()=>void}){
@@ -39,8 +39,6 @@ function Library({rows,owner,exit}:{rows:Exercise[],owner:string,exit:()=>void})
         <select aria-label="دسته" value={filters.part} onChange={e=>setFilters({...filters,part:e.target.value})}><option value="">همه دسته‌ها</option>{options(parts)}</select>
         <select aria-label="تجهیزات" value={filters.equipment} onChange={e=>setFilters({...filters,equipment:e.target.value})}><option value="">همه تجهیزات</option>{options(gear)}</select>
       </div>
-      <label><input type="checkbox" checked={filters.hd} onChange={e=>setFilters({...filters,hd:e.target.checked})}/>فقط انیمیشن HD</label>
-      <label><input type="checkbox" checked={filters.extended} onChange={e=>setFilters({...filters,extended:e.target.checked})}/>راهنماهای تکمیلی</label>
     </section>
     <p role="status">{results.length?fa.format(results.length)+' حرکت':'حرکتی پیدا نشد.'}</p>
     {!results.length&&<button onClick={()=>{setFilters(initial);setQuery('')}}>پاک کردن فیلترها</button>}

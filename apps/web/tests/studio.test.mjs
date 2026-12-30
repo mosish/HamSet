@@ -171,7 +171,7 @@ import {first,last,placeMill} from '../src/extras.ts'
 test('Extended motion keys and English guides resolve against the catalog',()=>{
   const keys=Object.keys(patterns)
   assert.equal(keys.length,432)
-  assert(keys.every(slug=>catalog.some(x=>x.id==='planfit:'+slug&&diagram(x))))
+  assert(keys.every(slug=>catalog.some(x=>x.id==='planfit:'+slug&&(diagram(x)||x.hd))))
   for(const x of catalog){
     assert(x.hd||diagram(x)||x.id==='hamset:floor-calf')
     const guide=englishGuide(x)

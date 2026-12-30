@@ -1,3 +1,4 @@
+import {technique} from './technique.ts'
 import type {Exercise} from './catalog'
 import {patterns} from './patterns.ts'
 
@@ -62,6 +63,8 @@ const cues:Record<string,string>={
   stability:'Keep your trunk steady as the limbs move. Return to the starting position between sides.'
 }
 const matches:[RegExp,string][]=[
+  [/triceps?-pushdown|tricep-extension|triceps-extension/,'triceps'],
+  [/leg-press/,'legPress'],[/lateral-raise/,'raise'],[/leg-curl/,'legCurl'],
   [/treadmill/,'treadmill'],[/floor-calf/,'calf'],[/wrist|grip-machine/,'wrist'],[/hip-adduction/,'adduct'],
   [/foam-roll/,'massage'],[/shrug/,'shrug'],[/dips?$|dips-machine/,'dip'],[/back-extension|superman/,'back'],
   [/hyperextension|hip-extension|kick-back|donkey-kick|glute-machine/,'kick'],[/hip-abduction|side-kick|hydrant/,'side'],
@@ -84,6 +87,8 @@ const matches:[RegExp,string][]=[
   [/crunch/,'crunch'],[/plank/,'plank'],[/leg-raise/,'legs'],[/walking|marching/,'step'],[/fly/,'fly'],[/curl/,'curl']
 ]
 export function englishGuide(x:Exercise){
+  const custom=technique[String(x.id).replace(/^planfit:/,'')]
+  if(custom)return custom.split('|')
   if(x.englishSteps?.length)return x.englishSteps
   const id=String(x.id).replace(/^planfit:/,'')
   if(id==='barbell-hip-thrust')return [
@@ -96,15 +101,33 @@ export function englishGuide(x:Exercise){
     patterns[id]??matches.find(([rx])=>rx.test(id))?.[1]
   if(kind==='activity')return ['This is an activity log category. Record the time spent on this activity. The animated icon does not demonstrate technique.']
   const cue=kind==='clean'?cues.power:kind&&cues[kind]
-  const setup=/one-arm|one-leg|single-arm|single-leg/.test(id)?'Start on a stable base. Complete the other side with the same controlled range.':
-    /machine|hammer-strength/.test(id)?'Adjust the machine to your body before loading it. Check the starting position and safety stops.':
-    /cable/.test(id)?'Check the pulley height and attachment lock before taking up tension.':
-    /band/.test(id)?'Inspect the band and secure any anchor before stretching it.':
-    /dumbbell|barbell|plate|kettlebell/.test(id)?'Choose a manageable load and clear the space around you before lifting.':undefined
-  return [
-    ...(setup?[setup]:[]),
-    ...(cue?[cue]:[]),
-    'Review the demonstration and original instructions for this variation before starting. If unsure, ask a qualified coach to check your technique.',
-    'Work within a comfortable range. Stop if you feel pain.'
-  ]
+  const steps:string[]=[]
+  if(/machine|hammer-strength/.test(id)){
+    steps.push('Adjust the seat and supports before loading the machine. Check that the handles or pads allow a comfortable start and finish.')
+  }else if(/cable/.test(id)){
+    steps.push('Set the pulley height for this variation. Check the attachment lock and move into position with light cable tension.')
+  }else if(/band/.test(id)){
+    steps.push('Inspect the band and secure the anchor if used. Start with light tension and keep the band away from your face.')
+  }else if(/trx/.test(id)){
+    steps.push('Secure both suspension straps and check their length. Test your footing and the anchor before leaning into the straps.')
+  }
+  if(/incline.*bench-press|incline.*fly/.test(id))steps.push('Set the bench to an incline. Keep your upper back supported and your feet firmly planted.')
+  else if(/bench-press/.test(id))steps.push('Set up with your shoulder blades supported on the bench. Check your grip and arrange safeties or a spotter before unracking.')
+  else if(/preacher/.test(id))steps.push('Support the backs of your upper arms on the pad and keep them in contact throughout each repetition.')
+  else if(/seated/.test(id))steps.push('Sit on a stable surface with your pelvis supported. Set your feet before moving.')
+  else if(/standing/.test(id))steps.push('Stand with a balanced stance and keep your knees soft. Brace before moving.')
+  if(/hammer-curl|neutral-grip/.test(id))steps.push('Keep a neutral grip with your palms facing each other and wrists aligned with your forearms.')
+  else if(/reverse-curl|overhand/.test(id))steps.push('Use an overhand grip and keep the wrists straight.')
+  else if(/underhand/.test(id))steps.push('Use a palms-up grip and keep your wrists aligned with your forearms.')
+  if(kind==='stretch'){
+    const focus=id.replace(/-?stretch.*$/,'').replaceAll('-',' ')
+    if(focus)steps.push('Set up for the '+focus+' stretch shown in the guide. Move gradually until the target area feels a light pull.')
+  }
+  if(cue)steps.push(cue)
+  if(/one-arm|one-leg|single-arm|single-leg|single-hand/.test(id))steps.push('Finish with control, reset your stance and repeat on the opposite side using the same comfortable range.')
+  if(/pause-/.test(id))steps.push('Hold the pause without relaxing your brace or bouncing into the next phase.')
+  if(/machine|cable/.test(id))steps.push('Guide the resistance back slowly. Let the stack or lever settle before releasing it.')
+  else if(/barbell|dumbbell|kettlebell/.test(id))steps.push('Finish the repetition in a stable position before setting the weight down or returning it to the rack.')
+  if(steps.length===1)steps.push('Keep breathing through the movement. Return to the starting position with control before repeating.')
+  return steps
 }

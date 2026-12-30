@@ -1,7 +1,9 @@
 import {ExerciseMap} from './BodyMap'
 import {useEffect,useRef,useState} from 'react'
 import {alternatives,type Exercise} from './catalog'
+import online from './onlineGuides.json'
 import {english} from './locale'
+import {technique} from './technique'
 import {englishGuide} from './englishGuide'
 import {Media} from './Media'
 
@@ -28,8 +30,12 @@ export function Guide({item,rows,onClose,session=false}:{session?:boolean;item:E
     <h2 id="exercise" tabIndex={-1}>{current.title}</h2>
     {!english&&<small dir="ltr">{current.name}</small>}
     <Media key={current.id} item={current}/>
+    {Object.hasOwn(online,current.id)&&<a className="demo-source" target="_blank" rel="noopener noreferrer"
+      href={'https://planfit.ai/en/exercise/'+String(current.id).slice(8)}>مشاهدهٔ ویدیوی اصلی در Planfit ↗</a>}
+    {current.id===50&&<a className="demo-source" target="_blank" rel="noopener noreferrer"
+      href="https://www.strongermobileapp.com/exercises/barbell-glute-bridge">مقایسه با اجرای Stronger ↗</a>}
     <h3>راهنمای اجرا</h3>
-    {english&&!current.englishSteps&&<small>Movement overview · see original for full instructions</small>}
+    {english&&!current.englishSteps&&!technique[String(current.id).replace(/^planfit:/,'')]&&<small>Movement overview · see original for full instructions</small>}
     <ol>{(english?englishGuide(current):current.steps).map((step,i)=><li key={i}>{step}</li>)}</ol>
     {english&&<details><summary>Original instructions in Persian</summary>
       <ol dir="rtl" lang="fa">{current.steps.map((step,i)=><li key={i}>{step}</li>)}</ol></details>}
