@@ -267,6 +267,7 @@ export function Profile({rows,select,playing,setPlaying,owner,setSetup,tab,go:na
       work.run?<small>برای ویرایش برنامه ابتدا جلسه فعال را به پایان برسان.</small>:null}
     {notice&&<p role="status">{notice}</p>}
     {library(saved&&!work.run?quickAdd:undefined)}{builder}
+    <Downloads items={rows} manage/>
   </>
   if(tab!=='profile')return <>{!editor&&alert}{(conflict||record?.cloud&&!enabled)&&<button onClick={()=>navigate('profile')}>بررسی همگام‌سازی در پروفایل</button>}{builder}<Dashboard error={error} saveStudio={async(key,p)=>!!await commit(updatePlan(work,key,p),false,true)} saveProgram={next=>void commit(next,true,false,true)} remove={eraseSession} saveDay={(key,p)=>void commit(updatePlan(work,key,p),false,true)} policy={policy} edit={openEditor} rows={rows} tab={tab} go={navigate} work={work} config={plan} saved={saved}
     busy={writing} start={start} select={select} resume={()=>showPlayer(true)} signup={()=>{setDraft({});move(0)}}/></>
@@ -300,7 +301,6 @@ export function Profile({rows,select,playing,setPlaying,owner,setSetup,tab,go:na
         {!work.run&&policy.blocked(t.plan)?<small>برای جایگزینی حرکت ناسازگار، برنامه را ویرایش کن.</small>:!work.run&&<button disabled={writing} onClick={()=>start(t.plan)}>اجرای {t.name}</button>}
       </details>)}
     </details>}
-    <Downloads items={rows} manage/>
     {!saved&&<small>انتقال فایل فقط پیش از ساخت پروفایل در دسترس است.</small>}
     <button disabled={writing} onClick={()=>{setDraft(saved??{});confirmRemove(false);move(0)}}>{saved?'ویرایش کامل پروفایل':'شروع پرسش‌نامه'}</button>
     {saved&&owner!=='local'&&<div>

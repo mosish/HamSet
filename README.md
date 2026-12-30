@@ -115,9 +115,11 @@
 
 ## HamSet · Plan, train and track in Persian
 
-[Try device build 24](https://hamset-device-test-9e003e9.shahii-mostafa.chatgpt.site/media/) on your phone. Start as a guest, choose training days and equipment, then open today's workout. Tap a demonstration to pause it, log reps or time, save an interrupted session and compare weekly progress. Download selected clips before going offline.
+[Try device build 25](https://hamset-device-test-9e003e9.shahii-mostafa.chatgpt.site/media/) on your phone. Start as a guest, choose training days and equipment, then open today's workout. Tap a demonstration to pause it, log reps or time, save an interrupted session and compare weekly progress. Download selected clips before going offline.
 
 Guest data stays in the current browser. Account sync is optional and may include health answers. Use synthetic data and a unique password during the beta. Email verification and password recovery are unavailable.
+
+**Device build 25** budgets the whole custom session, including optional warm-up, cooldown and treadmill time. New upper-body and core choices complement the lower-body patterns. The picker uses HD clips and clearly labeled schematic guides. Offline download management moved to the exercise library. See the [timing examples](apps/web/PHASE-3.md) and [English edition plan](apps/web/ENGLISH.md).
 
 **Smart Coach · device build 24** gives custom workouts a consistent order, movement-specific rep targets, optional rest suggestions and a seven-day volume check. The preview shows direct sets and flags missed areas. It offers a starting load only after comparable completed sets. [Read the leg-day comparison and limits](apps/web/PHASE-3.md).
 
@@ -125,7 +127,7 @@ Guest data stays in the current browser. Account sync is optional and may includ
 
 **Foundation** shipped in device build 22. It recalculates up to four upcoming workouts, tracks effort and partial sets, and preserves closed cycles across backup and opt-in sync. The exercise review corrected equipment and unilateral cues, restricted ambiguous substitutions and tightened week-four progression. The web build now caches React and account code separately.
 
-Build 24 passed 66 automated tests, including 1,008 combinations of Studio settings, and matched 420 legacy plans. See the [QA report and exercise review](apps/web/PHASE-3-QA.md) for the browser, offline upgrade, media and database checks. Real phones, two live accounts and independent exercise validation remain open. The [four database migrations](supabase/README.md) include a restricted event-trigger grant. No user history migration is required.
+Build 25 passed 68 automated tests, including 1,008 combinations of Studio settings, and matched 420 legacy plans. See the [QA report and exercise review](apps/web/PHASE-3-QA.md) for the browser, offline upgrade, media and database checks. Real phones, two live accounts and independent exercise validation remain open. The [four database migrations](supabase/README.md) include a restricted event-trigger grant. No user history migration is required.
 
 <details>
 <summary><strong>Developer guide · branches, builds and release checks</strong></summary>

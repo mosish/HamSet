@@ -6,6 +6,7 @@ export const floorCalf='hamset:floor-calf'
 export const lower=(g:number)=>g>=6&&g<=9||g===12
 export const priority=[6,0,7,4,8,1,12,2,5,11,10,9,3]
 export const families:Record<string,string>={
+  rear:'نشر خم',hammer:'جلو بازو چکشی',stability:'ثبات متناوب تنه',
   press:'پرس',fly:'فلای',squat:'اسکوات',legPress:'پرس پا',lunge:'لانج',extension:'جلو ران',
   hinge:'خم شدن از لگن',curl:'خم کردن زانو',bridge:'پل باسن',kick:'باز کردن ران',
   calf:'بالا بردن پاشنه',back:'باز کردن تنه',row:'کشش افقی',pull:'کشش عمودی',
@@ -15,11 +16,12 @@ export function pattern(id:Key,g:number,p:Policy){
   const n=p.byId.get(id)?.name.toLowerCase()??''
   switch(g){
     case 0:return /fly|deck|crossover/.test(n)?'fly':'press'
-    case 1:return /raise/.test(n)?'lateral':'press'
+    case 1:return /bent.over|rear/.test(n)?'rear':/raise/.test(n)?'lateral':'press'
     case 2:return /press|push.up|dip/.test(n)?'press':'triceps'
-    case 3:return id===551?'hold':'core'
+    case 3:return /dead.bug|bird.dog/.test(n)?'stability':id===551?'hold':'core'
     case 4:return /row/.test(n)?'row':'pull'
-    case 5:case 10:return 'arm'
+    case 5:return /hammer/.test(n)?'hammer':'arm'
+    case 10:return 'arm'
     case 6:return /lunge/.test(n)?'lunge':/leg press/.test(n)?'legPress':/extension/.test(n)?'extension':'squat'
     case 7:return /deadlift/.test(n)?'hinge':'curl'
     case 8:return /bridge|thrust/.test(n)?'bridge':'kick'

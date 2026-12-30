@@ -49,7 +49,7 @@ test('Studio covers all targets with full gear and bounds time, exclusions and s
       assert.equal(new Set(rows.map(id=>p.byId.get(id).id)).size,rows.length)
       assert(!rows.includes(225)&&!p.blocked(plan))
       assert(equipmentFor(plan,p).every(n=>allowed.includes(n)&&n!==32))
-      assert(estimate({...plan,before:[],after:[]},p)<=minutes)
+      assert(estimate(plan,p)<=minutes)
       for(const phase of ['before','ids','after'])plan[phase].forEach((_,index)=>{
         for(const id of replacements(plan,phase,index,s,p)){
           assert(!rows.includes(id)&&!p.reason(id))
@@ -109,10 +109,10 @@ test('Smart Coach leg day is independent of tap order and retains calf coverage 
   const {plan,missing}=generateSession(s,c)
   assert.deepEqual(missing,[])
   assert.deepEqual(plan.ids,generateSession({...s,groups:s.groups.toReversed()},c).plan.ids)
-  assert.deepEqual(plan.ids,[424,'planfit:dumbbell-romanian-deadlift','planfit:dumbbell-backward-lunge',702,'planfit:back-extension','hamset:floor-calf'])
+  assert.deepEqual(plan.ids,[424,'planfit:dumbbell-romanian-deadlift','planfit:dumbbell-backward-lunge',702,305,'planfit:back-extension','hamset:floor-calf'])
   assert.deepEqual([plan.before.length,plan.after.length],[6,6])
   assert(!plan.before.some(id=>c.policy.byId.get(id).name.toLowerCase().includes('shoulder')))
-  assert.equal(estimate(plan,c.policy),51)
+  assert.equal(estimate(plan,c.policy),58)
   assert.deepEqual(equipmentFor(plan,c.policy),[32,0,49])
   assert.equal(plan.targetsById['hamset:floor-calf'].reps,18)
   assert.equal(replacements(plan,'ids',1,s,c.policy,c)[0],'planfit:dumbbell-stiff-leg-deadlift')
@@ -133,4 +133,34 @@ test('Coach counts recent work including partial sets, limits additional volume 
   assert.equal(a.targetsById[424].sets,2)
   c.work.history[0].date='2026-12-21'
   assert.equal(generateSession(s,c).plan.targetsById[424].sets,3)
+})
+import {diagram} from '../src/motion.ts'
+import {pattern} from '../src/coach.ts'
+test('Each Studio target offers motion for exercise and accessory selections',()=>{
+  const c=profile(),p=c.policy
+  for(let i=0;i<13;i++){
+    const s=settings(c,i),plan=generateSession(s,c).plan
+    const extras=['before','after'].flatMap(h=>[...plan[h],...plan[h].flatMap((_,j)=>replacements(plan,h,j,s,p))])
+    for(const id of [...choicesFor(i,s,p),...extras]){
+      const x=p.byId.get(id)
+      assert(x.hd||diagram(x)||id==='hamset:floor-calf',String(id))
+    }
+  }
+})
+test('Mixed sessions track total time and isolated groups stop at distinct patterns',()=>{
+  const c=profile(),p=c.policy
+  for(const groups of [undefined,[0,1,2,3,4,5],[6,7,8,9,12]]){
+    for(const minutes of [10,15,20,30,40,50,60]){
+      const s={...settings(c),...(groups?{full:false,groups}:{}),minutes,rest:90}
+      const {plan}=generateSession(s,c)
+      assert(estimate(plan,p)<=minutes)
+      if(!groups?.includes(6))assert(estimate(plan,p)>=minutes-3)
+      assert.equal(plan.rest,90)
+    }
+  }
+  for(const [g,kinds] of [[0,['press','fly']],[1,['press','lateral']],[3,['core','hold']],[4,['row','pull']],[5,['arm','hammer']]]){
+    const {plan}=generateSession({...settings(c,g),minutes:60},c)
+    assert.deepEqual(plan.ids.map(id=>pattern(id,g,p)),kinds)
+    assert(estimate(plan,p)<60)
+  }
 })

@@ -11,6 +11,12 @@ export type Settings={home:boolean,groups:number[],full:boolean,minutes:number,l
 export const names=[...labels,'ساعد','کول','پایین کمر']
 export const whole=[6,0,4,8,1,7,3,5,2,9]
 const additions:Record<number,string[]>={
+  0:['incline-dumbbell-bench-press','cable-crossover'],
+  1:['standing-dumbbell-shoulder-press','dumbbell-bent-over-lateral-raise','band-lateral-raise'],
+  2:['lying-dumbbell-tricep-extension','cable-rope-tricep-extension'],
+  3:['dead-bug','bird-dog'],
+  4:['incline-row','t-bar-row-machine','lat-pulldown-machine'],
+  5:['dumbbell-hammer-curl','band-hammer-curl'],
   6:['landmine-squat','dumbbell-backward-lunge'],7:['dumbbell-stiff-leg-deadlift'],
   8:['barbell-hip-thrust'],10:['dumbbell-reverse-curl','barbell-reverse-curl','ez-bar-reverse-curl'],
   11:['dumbbell-shrug','barbell-shrug','cable-shrug'],12:['back-extension','back-extension-machine','lying-back-extension']
@@ -82,10 +88,16 @@ export function withPhase(plan:Plan,phase:'before'|'after',on:boolean,p:Policy):
   const areas=plan.ids.map(k=>groupFor(k,p)??-1)
   const upper={...base,ids:base.ids.filter((_,i)=>!lower(areas[i]!))}
   const used=new Set([...base.ids,...base.before,...base.after].map(id=>canonical(id,p)))
-  const candidates=[...(areas.some(lower)?lowerExtras(areas,phase==='before'):[]),
-    ...(phase==='before'?warmups:cooldowns)(upper,p).ids]
+  const legs=areas.some(lower)?lowerExtras(areas,phase==='before'):[]
+  const torso=(phase==='before'?warmups:cooldowns)(upper,p).ids
+  const candidates:Key[]=[]
+  for(let i=0;i<Math.max(legs.length,torso.length);i++){
+    if(i<legs.length)candidates.push(legs[i]!)
+    if(i<torso.length)candidates.push(torso[i]!)
+  }
   const ids=[...new Set(candidates.map(id=>canonical(id,p)))].filter(id=>p.suggest&&!used.has(id)&&!p.reason(id))
-  if(areas.every(lower))ids.splice(6)
+  if(plan.creator)ids.splice(Math.min(6,Math.floor(plan.creator.minutes/5)))
+  else if(areas.every(lower))ids.splice(6)
   return phase==='before'?{...base,before:[...base.before,...ids]}:addCooldown(base,ids)
 }
 export function generateSession(s:Settings,c:Context,previous?:Plan){
@@ -96,7 +108,10 @@ export function generateSession(s:Settings,c:Context,previous?:Plan){
   const seed:Plan={creator:s,ids,targetsById,before:previous?.before.filter(isMill)??[],after:previous?.after.filter(isMill)??[],
     treadmillMinutes:previous?.treadmillMinutes,rest:s.rest,sets:s.level+2,reps:10}
   if(!p.suggest||prefs.risk.length||!groups.length)return {missing:groups,plan:undefined}
-  let budget=s.minutes*60+s.rest
+  const phases=()=>withPhase(withPhase(seed,'before',s.warm,p),'after',s.cool,p)
+  const overhead=(plan:Plan)=>[...plan.before,...plan.after].reduce<number>((n,id)=>n+duration(plan,id),0)
+  const limit=s.minutes*60+s.rest
+  let budget=limit-overhead(seed),remainingSets=[14,22,24][s.level]??14
   const states=readiness(c.work,p,c.date)
   const weekly=workload(c.work.history.filter(h=>h.date<=c.today&&Date.parse(c.date)-Date.parse(h.date)<7*86400000),p)
   const fatigued=(id:Key)=>movementGroups({...seed,ids:[id]},p).some(g=>{
@@ -110,7 +125,9 @@ export function generateSession(s:Settings,c:Context,previous?:Plan){
       const kind=pattern(id,g,p)
       const technique=kind==='lunge'&&id==='planfit:dumbbell-backward-lunge'?2:
         kind==='hinge'&&s.level>0&&groups.includes(12)?-2:kind==='legPress'?2:0
-      return technique-Number(fatigued(id))*5+Number(!!p.byId.get(id)?.hd)*2+Number(kit.length>0&&prefs.goal!==4)+Number(prefs.likes?.includes(Number(id))??false)*12+Number(previous?.ids.includes(id)??false)*6+
+      const unilateral=s.minutes>=50&&s.level>0&&[1,4,5].includes(g)&&perSide(id)?1:0
+      const compound=g<=4&&['row','pull','press'].includes(kind)&&g!==2?2:0
+      return technique+unilateral+compound-Number(fatigued(id))*5+Number(!!p.byId.get(id)?.hd)*2+Number(kit.length>0&&prefs.goal!==4)+Number(prefs.likes?.includes(Number(id))??false)*12+Number(previous?.ids.includes(id)??false)*6+
         Number(style??false)*4+Number(lastSet(c.work,id,c.today)?.done??false)*2+Number(!!p.byId.get(id)?.hd)+
         Number(prefs.goal===4&&!kit.length||prefs.goal===1&&kit.length>0)*2
     }
@@ -121,30 +138,37 @@ export function generateSession(s:Settings,c:Context,previous?:Plan){
   function add(id:Key,first:boolean){
     const t=target(id,s,c)
     const cost=exerciseSeconds(id,{...seed,targetsById:{[id]:t}},p)+s.rest
-    if(budget<cost||!first&&budget<cost*t.sets)return false
-    const sets=first?1:t.sets
-    budget-=cost*sets;ids.push(id);targetsById[id]={...t,sets}
+    if(!remainingSets||budget<cost)return false
+    const before=overhead(phases())
+    ids.push(id)
+    const available=budget+before-overhead(phases())
+    const sets=Math.min(remainingSets,first?1:t.sets,Math.floor(available/cost))
+    if(sets<1){ids.pop();return false}
+    budget=available-cost*sets
+    remainingSets-=sets
+    targetsById[id]={...t,sets}
     return true
   }
   for(const {g,list} of lists)if(!list.some(({id})=>!ids.includes(id)&&add(id,true)))missing.push(g)
   if(!ids.length)return {missing,plan:undefined}
   for(let n=2;n<=4;n++)for(const id of ids){
     const cost=exerciseSeconds(id,seed,p)+s.rest
-    if(target(id,s,c).sets>=n&&budget>=cost){budget-=cost;targetsById[id]!.sets=n}
+    if(remainingSets&&target(id,s,c).sets>=n&&budget>=cost){remainingSets--;budget-=cost;targetsById[id]!.sets=n}
   }
   // A time budget is a ceiling. Add at most one complementary pattern per
   // group, never another variant of a movement already prescribed.
   if(!s.full&&!prefs.returning&&!c.tired.includes(-1))for(const {g,list} of lists){
-    if(ids.length>=Math.min(7,groups.length+(groups.length>=4?1:2)))break
+    if(ids.length>=Math.min(8,groups.length+2))break
     const primary=ids.filter(id=>groupFor(id,p)===g)
     const volume=weekly[p.muscles.get(primary[0]!)??g]
     if(volume&&volume.direct+volume.assists*0.5>=8)continue
     if(!primary.length||states[p.muscles.get(primary[0]!)??g]?.remaining||c.tired.includes(g))continue
+    if(primary.some(fatigued))continue
     const kinds=primary.map(id=>pattern(id,g,p))
     list.some(({id})=>{
       const kind=pattern(id,g,p)
       if(fatigued(id)||kinds.includes(kind)||!p.byId.get(id)?.hd)return false
-      if(groups.length>=4&&lower(g)&&kind!=='lunge')return false
+      if(groups.length>=4&&lower(g)&&!['lunge','kick','curl'].includes(kind))return false
       if((kind==='squat'&&kinds.includes('legPress'))||(kind==='legPress'&&kinds.includes('squat')))return false
       return !ids.includes(id)&&add(id,false)
     })
@@ -153,7 +177,7 @@ export function generateSession(s:Settings,c:Context,previous?:Plan){
     const rank=(k:Key)=>pattern(k,groupFor(k,p)!,p)==='lunge'?2.5:priority.indexOf(groupFor(k,p)!)
     return rank(a)-rank(b)
   })
-  const plan=withPhase(withPhase(seed,'before',s.warm,p),'after',s.cool,p)
+  const plan=phases()
   const adjusted=adapt(plan,c)
   // Limit additional direct work when recent volume is already high.
   for(const id of adjusted.ids){
@@ -207,9 +231,9 @@ export function replaceExercise(plan:Plan,phase:Phase,index:number,id:Key,s:Sett
   targets[id]=single.targetsById![id]!
   const next={...plan,ids:list,targetsById:targets}
   if(plan.creator){
-    const limit=Math.max(s.minutes,estimate({...plan,before:[],after:[]},c.policy))
+    const limit=Math.max(s.minutes,estimate(plan,c.policy))
     const changed=targets[id]!
-    while(estimate({...next,before:[],after:[]},c.policy)>limit){
+    while(estimate(next,c.policy)>limit){
       if(!changed.sets||changed.sets<=1)return plan
       changed.sets--
     }

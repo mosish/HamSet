@@ -2,6 +2,23 @@
 
 **Current status** HamSet is pre-launch. The owner authorized final QA, integration into main and an update to the existing device test site. Read the [QA report and exercise review](PHASE-3-QA.md) for the current results and remaining acceptance gates. Earlier deployment and test notes below are historical.
 
+## Smart Coach — device test 25
+
+The Studio time selection now covers the entire new or regenerated session. Count the saved treadmill minutes, 30 seconds per preparation or cooldown item, four seconds per rep per side, timed items and actual planned rest between sets. Manual edits may exceed the goal and trigger a warning. Existing saved sessions stay intact. These are estimates. Equipment setup, pauses and actual cadence vary.
+
+| Simulated intermediate session with 90 s rest | Target minutes | Estimated minutes |
+| --- | ---: | ---: |
+| Five lower-body targets with the four reference items, goal 0 | 60 | 58 |
+| Chest, shoulders, triceps, core, back and biceps with full gear, goal 1 | 60 | 57 |
+| Full body with full gear, goal 1 | 60 | 57 |
+| Core only with full gear, goal 1 | 60 | 13 |
+
+The lower-body example adds two kickback sets within the available time. Upper-body sessions distinguish presses from flyes, rows from vertical pulls, shoulder raises from rear-delt work and hammer curls from regular curls. Mixed sessions interleave preparation for both regions. The isolated example deliberately stops after two different movements. Recent fatigue, prior incomplete sets and equipment constraints can shorten any example.
+
+The [2026 ACSM position stand summary](https://acsm.org/resistance-training-guidelines-update-2026/) informs individualization, coverage of major muscle groups and gradual loading without requiring failure. The level-based session ceilings of 14, 22 and 24 sets, the weekly fatigue trigger and ranking weights are product heuristics for custom sessions. They do not measure recovery or define clinical thresholds. Independent exercise and real-device review remain open.
+
+702 catalog entries have HD clips, 21 have schematic canvas guides and one uses an animated SVG. The remaining 432 extended entries lack motion. Never use an unrelated clip to raise coverage. The Studio tests check all 13 targets and the motion test compares actual frames in two engines. See the [English edition roadmap](ENGLISH.md).
+
 ## Smart Coach — device test 24
 
 The custom session creator and roster rebuilds now classify movement patterns,

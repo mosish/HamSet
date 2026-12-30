@@ -1,3 +1,4 @@
+import {diagram,paint,pose} from './motion'
 import {cacheVideo} from './Downloads'
 import display from '../../../mobile/display.json'
 import {useEffect,useRef,useState} from 'react'
@@ -15,6 +16,42 @@ function CalfRaise({play}:{play:boolean}){
     <path className={play?'heel-rise':''} d="M70 118L65 134Q62 142 72 142H120Q124 136 116 134L101 131L82 118Z" fill="#d3d5d9"/>
     <path d="M45 127V100M38 107L45 100L52 107" stroke="#ff914d" strokeWidth="3" fill="none"/>
   </svg>
+}
+
+function Illustration({item,preview}:{item:Exercise,preview?:boolean}){
+  const node=useRef<HTMLCanvasElement>(null)
+  const [playing,toggle]=useState(()=>!matchMedia('(prefers-reduced-motion: reduce)').matches)
+  const [failed,fail]=useState(false)
+  const progress=useRef(0)
+  const kind=pose(item)
+  const active=preview===undefined?playing:preview&&playing
+  useEffect(()=>{
+    let stop=false,handle=0,last=-100
+    const canvas=node.current!
+    const render=async()=>{
+      const draw=kind?undefined:(await import('./illustration.generated.js')).drawCoach
+      const tick=(ms:number)=>{
+        if(stop)return
+        if(ms-last>=50){
+          last=ms
+          const phase=progress.current
+          if(active)progress.current+=Math.PI/42
+          try{
+            if(kind)paint(canvas,kind,phase)
+            else draw!(canvas,item.model!,phase)
+          }catch{fail(true);return}
+        }
+        if(active)handle=requestAnimationFrame(tick)
+      }
+      tick(performance.now())
+    }
+    void render().catch(()=>{if(!stop)fail(true)})
+    return ()=>{stop=true;cancelAnimationFrame(handle)}
+  },[active,item,kind])
+  if(failed)return imageUrl(item)?<img src={imageUrl(item)} alt=""/>:<small>راهنمای اجرا</small>
+  const art=<canvas className="motion-figure" ref={node} width={kind?600:680} height={kind?540:448} aria-label={item.title}/>
+  return preview!==undefined?art:<>{art}<button className="text-btn" onClick={()=>toggle(!playing)} aria-pressed={playing}>
+    {playing?'توقف':'پخش'} نمایش شماتیک حرکت</button></>
 }
 
 function Model({id}:{id:number}){
@@ -113,7 +150,8 @@ export function Media({item}:{item:Exercise}){
   const base=import.meta.env.BASE_URL
   return <>
     {item.id==='hamset:floor-calf'&&<CalfRaise play/>}
-    {(!movie || failed) && !(display.models && item.model!==undefined && !movie) && imageUrl(item) &&
+    {diagram(item)&&!display.models&&<Illustration key={item.id} item={item}/>}
+    {(!movie || failed) && !diagram(item) && !(display.models && item.model!==undefined && !movie) && imageUrl(item) &&
       <img className="hamset-still" src={imageUrl(item)} alt={item.title}/>}
     {display.models && item.model!==undefined && item.hd && <div className="controls">
       <button aria-pressed={!movie} onClick={()=>setMovie(false)}>{display.models && item.model!==undefined?'مدل ۳۶۰°':'تصویر هم‌ست'}</button>
@@ -153,7 +191,7 @@ export function MotionTile({item,play}:{item:Exercise,play:boolean}){
   },[])
   const poster=imageUrl(item)
   return <span className="motion-tile" ref={ref} aria-hidden="true">
-    {item.id==='hamset:floor-calf'?<CalfRaise play={visible&&play&&active}/>:visible&&play&&active&&!broken&&item.hd?
+    {diagram(item)&&visible?<Illustration item={item} preview={play&&active}/>:item.id==='hamset:floor-calf'?<CalfRaise play={visible&&play&&active}/>:visible&&play&&active&&!broken&&item.hd?
       <video muted playsInline loop autoPlay disablePictureInPicture poster={poster} onError={()=>fail(true)}
         src={import.meta.env.BASE_URL+'hd/'+item.hd+'.mp4'}/>:
       poster?<img src={poster} alt="" loading="lazy"/>:<small>راهنما</small>}

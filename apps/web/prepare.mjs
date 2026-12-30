@@ -92,6 +92,7 @@ const db=Object.fromEntries(Object.keys(steps).map(id=>{
   return [id,{equipment,primaryMuscles,secondaryMuscles}]
 }))
 writeFileSync('src/anatomy.generated.js',anatomy)
+writeFileSync('src/illustration.generated.js',`const db=${JSON.stringify(db)}\n${coach}\nexport {drawCoach}`)
 writeFileSync('src/model.generated.js',`import {draw} from './anatomy.generated.js'
 const db=${JSON.stringify(db)}
 ${coach}

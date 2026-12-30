@@ -143,7 +143,7 @@ export function Studio({mode,initial,policy,config,work,today,date,rows,age,weig
       {kitOnly?<><h2>{settings.full?'کل بدن':targets.map(n=>names[n]).join('، ')}</h2>{gearPanel}</>:<>
         <div className="studio-pair"><h3>محل تمرین</h3><small>تمرین قدرتی</small></div>
         <div className="studio-segment">{['خانه','باشگاه'].map((l,i)=><button key={l} disabled={!!config.prefs.home&&i===1} aria-pressed={draft.home===(i===0)} onClick={()=>change({home:!i})}>{l}</button>)}</div>
-        <h3>زمان تمرین اصلی · دقیقه</h3>
+        <h3>زمان کل جلسه · دقیقه</h3>
         <div className="studio-segment times">{[...new Set([10,15,20,30,40,50,60,settings.minutes])].sort((a,b)=>a-b).map(n=>
           <button key={n} aria-label={fa(n)+' دقیقه'} aria-pressed={draft.minutes===n} onClick={()=>change({minutes:n})}>{fa(n)}</button>)}</div>
         <div className="studio-pair"><h3>عضلات هدف</h3><small>{draft.full?'کل بدن':fa(groups.length)+' گروه'}</small></div>
@@ -271,7 +271,8 @@ export function Studio({mode,initial,policy,config,work,today,date,rows,age,weig
       <div className="metrics">{[[estimate(p,policy),'دقیقه، تقریبی'],[all.length,'حرکت'],[count,'ست اصلی']].map(([value,label])=>
         <div key={label}><strong>{fa(Number(value))}</strong><small>{label}</small></div>)}</div>
       {uncovered.length>0&&<div className="studio-note">بدون حرکت مستقیم · {uncovered.map(g=>names[g]).join('، ')}</div>}
-      {p.creator&&<div className="studio-note">{levels[settings.level]} · حدود {fa(mainMinutes)} دقیقه تمرین اصلی
+      {p.creator&&<div className="studio-note">{levels[settings.level]} · حدود {fa(mainMinutes)} دقیقه تمرین اصلی · هدف کل جلسه {fa(settings.minutes)} دقیقه
+        {estimate(p,policy)<settings.minutes-3&&<small>جلسه کوتاه‌تر از زمان انتخابی است. برای پر کردن زمان، ست اضافی فراتر از ظرفیت برنامه پیشنهاد نمی‌شود.</small>}
         <small>{recent?'برای '+fa(recent)+' حرکت، ثبت‌های ۲۸ روز اخیر در نظر گرفته شده‌اند.':'برای این حرکت‌ها در ۲۸ روز اخیر رکوردی ثبت نشده است.'}</small>
         <details><summary>چرا این چیدمان؟</summary>
           <small>اولویت با پوشش عضلات انتخابی است. برای پر کردن زمان، الگوی تکراری اضافه نمی‌شود.</small>
@@ -286,7 +287,7 @@ export function Studio({mode,initial,policy,config,work,today,date,rows,age,weig
       {p.foundation&&!p.uniformRest&&<small>استراحت اختصاصی دوره زیر هر حرکت آمده است. تغییر زمان، استراحت همهٔ ست‌ها را یکسان می‌کند.</small>}
 
       {dirty&&<small>تغییرات فقط برای همین اجراست. برای ثبت در تقویم، پایین فهرست ذخیره کن.</small>}
-      {p.creator&&mainMinutes>settings.minutes&&<small>با این استراحت، تمرین اصلی از زمان انتخابی طولانی‌تر می‌شود.</small>}
+      {p.creator&&estimate(p,policy)>settings.minutes&&<small>با این تنظیمات، کل جلسه از زمان انتخابی طولانی‌تر می‌شود.</small>}
       {section(p,'before','گرم کردن')}{section(p,'ids','تمرین اصلی')}{section(p,'after','سرد کردن')}
       <Downloads day items={all.map(id=>policy.byId.get(id)!)}/>
       {dirty&&date===today&&<button disabled={invalid||saving||busy} className="studio-save" onClick={()=>void storeDay(p)}>ذخیره فقط برای {label}</button>}
