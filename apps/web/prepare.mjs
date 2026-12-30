@@ -45,7 +45,7 @@ const rows=Object.keys(steps).map(key=>{
   const id=Number(key),slug=aliases[key],gear=native[key].equipment
   return {id,...labels.get(id),primary:native[key].primaryMuscles,secondary:native[key].secondaryMuscles,model:id,legacyId:slug?'planfit:'+slug:undefined,hd:matches.native[key]??video[slug],
     equipment:id===872?'plate':id===306?'dumbbell':equipment[gear]??gear??'unspecified',name:native[key].name,
-    alias:slug && (titles[slug]+' '+external.find(x=>x.slug===slug).name),steps:steps[key]}
+    alias:slug && (titles[slug]+' '+external.find(x=>x.slug===slug).name),steps:steps[key],englishSteps:native[key].instructions}
 })
 assert.equal(rows.length,73)
 for(const {slug,name,part,equipment} of external)if(!linked.has(slug)){

@@ -1,0 +1,73 @@
+// Isolated mobile flow. The Phase 0 import contains only synthetic data.
+const {chromium,webkit,devices}=require('playwright')
+const assert=require('node:assert/strict')
+const path=require('node:path')
+async function run(ios){
+ const {preview}=await import('vite')
+ const server=await preview({root:__dirname+'/..',preview:{host:'127.0.0.1',port:0}})
+ const b=await (ios?webkit:chromium).launch(!ios&&process.env.CHROME?{channel:'chrome'}:{})
+ try{
+  const p=await b.newPage({...devices[ios?'iPhone 13':'Pixel 7'],deviceScaleFactor:1,timezoneId:'Asia/Tehran'})
+  const errors=[]
+  p.on('pageerror',e=>errors.push(e.message))
+  p.setDefaultTimeout(20000)
+  async function shot(name){
+    await p.evaluate(()=>document.fonts.ready)
+    if(process.env.CAPTURE&&!ios)await p.screenshot({path:path.join(process.env.CAPTURE,name+'.png')})
+    for(const node of [p.locator('html'),p.locator('.studio')])if(await node.count())
+      assert(await node.evaluate(e=>e.scrollWidth<=e.clientWidth+1),name)
+  }
+  const button=(name,root=p)=>root.getByRole('button',{name,exact:typeof name==='string'})
+  const click=name=>button(name).click()
+  const modal=p.locator('dialog.studio')
+  const tap=name=>button(name,modal).click()
+  const next=()=>modal.locator('.studio-cta').click()
+  await p.clock.setFixedTime(new Date('2026-12-28T08:00:00Z'))
+  await p.goto(server.resolvedUrls.local[0])
+  await click('English')
+  await click('Continue as guest')
+  const check=async()=>{
+    assert.equal(await p.locator('html').getAttribute('dir'),'ltr')
+    const visible=await p.locator('body').innerText()
+    assert(!/[\u0600-\u06ff]/.test(visible.replaceAll('فارسی','')),visible.slice(0,350))
+    assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1))
+  }
+  await click('Exercises')
+  await check()
+  await p.getByLabel('Extended guides').check()
+  await p.locator('input[type=search]').fill('Seated Good Morning')
+  await p.locator('.entry').first().click()
+  await p.locator('dialog canvas').waitFor()
+  await check()
+  await click('Close')
+  await click('Profile')
+  await check()
+  await p.getByText('Import previous version').click()
+  const profile={name:'Alex',days:[0,2,4],gear:[0,5,6,32,39,63,65],goal:1,level:1,rest:75,min:70,home:0,risk:[],focus:[],intake:{hold:0}}
+  const raw=JSON.stringify({p:profile,plans:{},history:[]})
+  await p.getByLabel(/Backup file up to/).setInputFiles({name:'sample.json',mimeType:'application/json',buffer:Buffer.from(raw)})
+  await click('Confirm import')
+  await p.getByText(/Hello, Alex/).waitFor()
+  await check()
+  await click('Edit this day’s plan')
+  assert.deepEqual(await modal.locator('.times button').allTextContents(),['20','50','70','90'])
+  await tap('90 min')
+  await tap('At the end')
+  await check()
+  await next()
+  await check()
+  await tap('Back')
+  await p.reload()
+  await p.locator('button.language').waitFor()
+  if(!ios){
+    await p.waitForFunction(()=>navigator.serviceWorker.controller!==null,null,{timeout:60000})
+    await p.context().setOffline(true)
+  }
+  await click('فارسی')
+  await p.getByRole('button',{name:'حرکات',exact:true}).waitFor()
+  assert.equal(await p.locator('html').getAttribute('dir'),'rtl')
+  assert.deepEqual(errors,[])
+  console.log(ios?'WebKit':'Chrome','language round trip passed')
+ }finally{await b.close();await server.close()}
+}
+run(false).then(()=>run(true)).catch(e=>{console.error(e);process.exitCode=1})

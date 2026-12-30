@@ -115,9 +115,11 @@
 
 ## HamSet · Plan, train and track in Persian
 
-[Try device build 25](https://hamset-device-test-9e003e9.shahii-mostafa.chatgpt.site/media/) on your phone. Start as a guest, choose training days and equipment, then open today's workout. Tap a demonstration to pause it, log reps or time, save an interrupted session and compare weekly progress. Download selected clips before going offline.
+[Try device build 26](https://hamset-device-test-9e003e9.shahii-mostafa.chatgpt.site/media/) on your phone. Start as a guest, choose training days and equipment, then open today's workout. Tap a demonstration to pause it, log reps or time, save an interrupted session and compare weekly progress. Download selected clips before going offline.
 
 Guest data stays in the current browser. Account sync is optional and may include health answers. Use synthetic data and a unique password during the beta. Email verification and password recovery are unavailable.
+
+**Device build 26** previews an offline English interface alongside Persian. Use the language switch at sign-in or in the header. The pencil opens workout editing, including treadmill placement and duration. New session lengths are 20, 50, 70 and 90 minutes. All catalog entries now have a moving visual. Schematic patterns and activity icons do not demonstrate every equipment variation. [English coverage and open review](apps/web/ENGLISH.md).
 
 **Device build 25** budgets the whole custom session, including optional warm-up, cooldown and treadmill time. New upper-body and core choices complement the lower-body patterns. The picker uses HD clips and clearly labeled schematic guides. Offline download management moved to the exercise library. See the [timing examples](apps/web/PHASE-3.md) and [English edition plan](apps/web/ENGLISH.md).
 

@@ -8,7 +8,9 @@ import {MotionTile} from './Media'
 import {Downloads} from './Downloads'
 import {equipmentNames} from './questionnaire'
 import {dateKey,upcoming} from './week'
-import {isMill,duration} from './extras'
+import {Mill} from './DayExtras'
+import {minutesOptions,nearestMinutes} from './durations'
+import {isMill,duration,millPosition,placeMill} from './extras'
 import {replaceInSlot} from './program'
 import {perSide} from './foundation'
 import type {Exercise,ExerciseKey as Key} from './catalog'
@@ -26,7 +28,7 @@ const toggle=(list:number[],id:number)=>list.includes(id)?list.filter(n=>n!==id)
 const same=(a:unknown,b:unknown)=>JSON.stringify(a)===JSON.stringify(b)
 type Config=NonNullable<ReturnType<typeof preparePlan>>
 type Page='create'|'edit'|'kit'|'preview'
-type Props={mode:Page,initial?:Plan,work:Work,config:Config,policy:Policy,date:string,today:string,rows:Exercise[],
+type Props={manual:()=>void,mode:Page,initial?:Plan,work:Work,config:Config,policy:Policy,date:string,today:string,rows:Exercise[],
   weight:number,age:number,scheduled:boolean,busy:boolean,error:string,tired:number[],onClose:()=>void,start:(plan:Plan)=>void,save:(date:string,p:Plan)=>Promise<boolean>}
 
 export const Pencil=()=> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
@@ -50,11 +52,17 @@ function Kit({ids,exclude,change}:{ids:number[],exclude?:number[],change?:(id:nu
   })}</div>
 }
 
-export function Studio({mode,initial,policy,config,work,today,date,rows,age,weight,scheduled,tired,busy,error,onClose,start,save}:Props){
+export function Studio({manual,mode,initial,policy,config,work,today,date,rows,age,weight,scheduled,tired,busy,error,onClose,start,save}:Props){
   const dialog=useRef<HTMLDialogElement>(null)
   const [page,show]=useState<Page>(mode)
   const [plan,setPlan]=useState(initial)
-  const [draft,setDraft]=useState(()=>initialSettings(initial,policy,config.prefs))
+  const [draft,setDraft]=useState(()=>{
+    const s=initialSettings(initial,policy,config.prefs)
+    return initial?s:{...s,minutes:nearestMinutes(s.minutes)}
+  })
+  const emptyPlan:Plan={ids:[],before:[],after:[],sets:1,reps:1,rest:0}
+  const [mill,setMill]=useState(initial??emptyPlan)
+  const millChanged=millPosition(mill)!==millPosition(plan??emptyPlan)||mill.treadmillMinutes!==plan?.treadmillMinutes
   const [settings,remember]=useState(draft)
   const [openKit,expandKit]=useState(false)
   const [guide,inspect]=useState<Exercise>()
@@ -81,14 +89,14 @@ export function Studio({mode,initial,policy,config,work,today,date,rows,age,weig
     const {warm,cool,rest}=settings
     // A rest or phase edit keeps the exact roster, including earlier substitutions.
     if(plan&&same({...settings,warm:draft.warm,cool:draft.cool,rest:draft.rest},draft)){
-      let next=plan
+      let next=millChanged?{...placeMill(plan,millPosition(mill)),treadmillMinutes:mill.treadmillMinutes}:plan
       if(rest!==draft.rest)next={...next,rest:draft.rest,uniformRest:true}
       if(warm!==draft.warm)next=withPhase(next,'before',draft.warm,policy)
       if(cool!==draft.cool)next=withPhase(next,'after',draft.cool,policy)
       if(next.creator)next={...next,creator:draft}
       return {plan:next,missing}
     }
-    return generateSession(draft,context,plan)
+    return generateSession(draft,context,mill)
   }
   const result=proposal()
   const targets=settings.full?whole:settings.groups
@@ -110,7 +118,7 @@ export function Studio({mode,initial,policy,config,work,today,date,rows,age,weig
   }
   function edit(kit=false){
     prevScroll.current=dialog.current!.scrollTop
-    setDraft(settings);expandKit(kit);show(kit?'kit':'edit');tell('')
+    setMill(plan??emptyPlan);setDraft(settings);expandKit(kit);show(kit?'kit':'edit');tell('')
   }
   function update(p:Plan){
     setPlan(p);mark(true);tell('')
@@ -144,7 +152,8 @@ export function Studio({mode,initial,policy,config,work,today,date,rows,age,weig
         <div className="studio-pair"><h3>محل تمرین</h3><small>تمرین قدرتی</small></div>
         <div className="studio-segment">{['خانه','باشگاه'].map((l,i)=><button key={l} disabled={!!config.prefs.home&&i===1} aria-pressed={draft.home===(i===0)} onClick={()=>change({home:!i})}>{l}</button>)}</div>
         <h3>زمان کل جلسه · دقیقه</h3>
-        <div className="studio-segment times">{[...new Set([10,15,20,30,40,50,60,settings.minutes])].sort((a,b)=>a-b).map(n=>
+        {!minutesOptions.includes(draft.minutes)&&<small>زمان قبلی · {fa(draft.minutes)} دقیقه</small>}
+        <div className="studio-segment times">{minutesOptions.map(n=>
           <button key={n} aria-label={fa(n)+' دقیقه'} aria-pressed={draft.minutes===n} onClick={()=>change({minutes:n})}>{fa(n)}</button>)}</div>
         <div className="studio-pair"><h3>عضلات هدف</h3><small>{draft.full?'کل بدن':fa(groups.length)+' گروه'}</small></div>
         <div className="studio-muscles">{[-1,...order].map(g=><button type="button" key={g} aria-label={g===-1?'کل بدن':names[g]} aria-pressed={g===-1?draft.full:!draft.full&&groups.includes(g)}
@@ -155,13 +164,15 @@ export function Studio({mode,initial,policy,config,work,today,date,rows,age,weig
         <div className="studio-segment">{levels.map((name,i)=><button type="button" key={i} aria-pressed={draft.level===i} onClick={()=>change({level:i})}>{name}</button>)}</div>
         <Rest value={draft.rest} change={rest=>change({rest})}/>
         {restAdvice(draft.level,groups)}
+        <fieldset className="day-extras"><Mill plan={mill} policy={policy} change={setMill}/></fieldset>
+        {mode==='edit'&&<button type="button" className="text-btn manual-edit" onClick={manual}>ویرایش دستی ست‌ها و الگوها</button>}
         <div className="studio-pair">گرم کردن<Switch label="گرم کردن" on={draft.warm} change={()=>change({warm:!draft.warm})}/></div>
         <div className="studio-pair">سرد کردن<Switch label="سرد کردن" on={draft.cool} change={()=>change({cool:!draft.cool})}/></div>
       </>}
       {!!result?.missing.length&&<p role="status">زمان یا تجهیزات کافی نیست · {result.missing.map(i=>names[i]).join('، ')}</p>}
       {!result?.plan?<p role="status">{groups.length?'حرکت سازگار پیدا نشد. زمان، وسایل یا عضلات انتخابی را بررسی کن.':'حداقل یک عضله انتخاب کن.'}</p>:
         <small>بازسازی تمرین، حرکات این پیش‌نمایش را از نو انتخاب می‌کند. تا ذخیره نکنی، تقویم تغییری نمی‌کند.</small>}
-      <div className="studio-footer"><button className="studio-cta" disabled={busy||!result?.plan||page!=='create'&&same(settings,draft)} onClick={build}>
+      <div className="studio-footer"><button className="studio-cta" disabled={busy||!result?.plan||page!=='create'&&!millChanged&&same(settings,draft)} onClick={build}>
         {kitOnly?'اعمال برای این جلسه':page==='create'?'ساخت تمرین':'مشاهدهٔ تغییرات'}{result?.plan?' · '+fa(result.plan.ids.length)+' حرکت اصلی':''}</button></div>
     </>
   }

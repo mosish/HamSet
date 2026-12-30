@@ -86,7 +86,7 @@ async function check(browserType,device,url){
   await choice('days',0)
   await shot('schedule')
   await choice('home',1)
-  await p.fill('[name=min]','30')
+  await p.selectOption('[name=min]','50')
   await next()
   await choice('hold',0)
   await shot('restrictions')

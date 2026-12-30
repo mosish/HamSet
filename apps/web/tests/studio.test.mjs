@@ -164,3 +164,31 @@ test('Mixed sessions track total time and isolated groups stop at distinct patte
     assert(estimate(plan,p)<60)
   }
 })
+import {minutesOptions} from '../src/durations.ts'
+import {patterns} from '../src/patterns.ts'
+import {englishGuide} from '../src/englishGuide.ts'
+import {first,last,placeMill} from '../src/extras.ts'
+test('Extended motion keys and English guides resolve against the catalog',()=>{
+  const keys=Object.keys(patterns)
+  assert.equal(keys.length,432)
+  assert(keys.every(slug=>catalog.some(x=>x.id==='planfit:'+slug&&diagram(x))))
+  for(const x of catalog){
+    assert(x.hd||diagram(x)||x.id==='hamset:floor-calf')
+    const guide=englishGuide(x)
+    assert(guide.length&&!/[\u0600-\u06ff]/.test(guide.join(' ')))
+  }
+})
+test('Each duration supports treadmill placement without duplicate intervals or loss on restore',()=>{
+  assert.deepEqual(minutesOptions,[20,50,70,90])
+  const c=profile(),p=c.policy
+  for(const minutes of minutesOptions)for(const position of ['first','last']){
+    const s={...settings(c),minutes,rest:75}
+    const previous=placeMill({...generateSession(s,c).plan,treadmillMinutes:5},position)
+    const {plan}=generateSession(s,c,previous)
+    assert.equal(plan.treadmillMinutes,5)
+    assert(estimate(plan,p)<=minutes)
+    assert.deepEqual([...plan.before,...plan.after].filter(k=>k===first||k===last),[position==='first'?first:last])
+    const work=updatePlan(c.work,today,plan)
+    validateWork(JSON.parse(JSON.stringify(work)),new Set(p.byId.keys()))
+  }
+})

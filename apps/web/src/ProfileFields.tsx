@@ -34,6 +34,7 @@ export function Icon({name}:{name:SymbolName}){
 const fields:Record<string,SymbolName>={name:'person',age:'calendar',height:'ruler',weight:'scale',target:'goal',fat:'chart',sleep:'sleep',min:'clock',protein:'food',cardio:'run',timeframe:'calendar',quality:'star',stress:'heart',energy:'flame'}
 const choices:Record<string,SymbolName[]>={level:['star','chart','flame'],status:['run','calendar','clock'],goal:['flame','gym','heart','run','chart'],style:['settings','gym','chart','person'],balance:['settings','flame','scale','food']}
 const quick:Record<string,string[]>={sex:['زن','مرد','ترجیح می‌دهم نگویم'],composition:['کاهش چربی','افزایش عضله','حفظ وزن'],timeframe:['۴ هفته','۸ هفته','۱۲ هفته'],time:['صبح','ظهر','عصر','شب'],partner:['تنها','با همراه'],load:['وزنه سنگین','تکرار بیشتر','ترکیبی'],failure:['بله','خیر','گاهی']}
+import {minutesOptions} from './durations'
 export function Question({field,values,answers,update}:{field:Field,values:string[],answers:Answers,update:(value:string)=>void}){
   const [key,title,options,multi]=field
   const required=mandatory.includes(key)
@@ -43,6 +44,11 @@ export function Question({field,values,answers,update}:{field:Field,values:strin
   const set=(v:string)=>{write(v);if(['age','height','weight'].includes(key))update(v)}
   const guide=key==='target'?bmiGuide(Number(answers.age?.[0]),Number(answers.height?.[0]),Number(answers.weight?.[0])):undefined
   const fa=(v:number)=>v.toLocaleString('fa-IR',{maximumFractionDigits:2})
+  if(key==='min')return <fieldset className="entry-field"><legend>{label}</legend>
+    <select name="min" aria-label={title} required value={value} onChange={e=>set(e.target.value)}>
+      {!minutesOptions.includes(Number(value))&&<option disabled={!value} value={value}>{value?fa(Number(value))+' · زمان قبلی':'انتخاب زمان'}</option>}
+      {minutesOptions.map(n=><option key={n} value={n}>{fa(n)} دقیقه</option>)}
+    </select></fieldset>
   if(typeof options==='object'){
     const list=Object.entries(options)
     const items=list.map(([id,text])=>{

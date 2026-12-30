@@ -2,12 +2,12 @@ import type {Policy} from './compatibility'
 import type {Plan} from './migration'
 import {first,isMill,millPosition,placeMill,warmups,cooldowns,addCooldown} from './extras'
 const fa=(n:number)=>n.toLocaleString('fa-IR')
-export function DayExtras({plan,policy,change,profile,busy}:{
-  plan:Plan,policy:Policy,change:(p:Plan)=>void,profile?:()=>void,busy:boolean
+export function DayExtras({plan,policy,change,profile,busy,suggestionsOnly}:{
+  plan:Plan,policy:Policy,change:(p:Plan)=>void,profile?:()=>void,busy:boolean,suggestionsOnly?:boolean
 }){
   const {ids,areas}=warmups(plan,policy)
   const cool=cooldowns(plan,policy)
-  const where=millPosition(plan)
+
   return <fieldset className="day-extras" disabled={busy}>
     {ids.length>0&&<div>
       <strong>گرم‌کردن پیشنهادی · {fa(ids.length*30)} ثانیه</strong>
@@ -21,6 +21,12 @@ export function DayExtras({plan,policy,change,profile,busy}:{
       <p>{cool.ids.map(id=>policy.byId.get(id)?.title).join('، ')}</p>
       <button type="button" onClick={()=>change(addCooldown(plan,cool.ids))}>افزودن حرکات کششی</button>
     </div>}
+    {!suggestionsOnly&&<Mill plan={plan} policy={policy} change={change} profile={profile}/>}
+  </fieldset>
+}
+export function Mill({plan,policy,change,profile}:{plan:Plan,policy:Policy,change:(p:Plan)=>void,profile?:()=>void}){
+  const where=millPosition(plan)
+  return <>
     <strong>تردمیل اختیاری</strong>
     {policy.reason(first)&&where==='off'?<>
       <small>برای استفاده، تردمیل را در «دستگاه‌ها و تجهیزات من» انتخاب کن.</small>
@@ -33,5 +39,5 @@ export function DayExtras({plan,policy,change,profile,busy}:{
         onChange={e=>change({...plan,treadmillMinutes:Number(e.target.value)})}>
         {[3,5,10,15,20].map(n=><option key={n} value={n}>{fa(n)} دقیقه</option>)}</select></label>}
     </>}
-  </fieldset>
+  </>
 }

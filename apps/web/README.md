@@ -2,6 +2,8 @@
 
 [Foundation design](PHASE-3.md) · [Test results and exercise review](PHASE-3-QA.md) · [Database](../../supabase/README.md)
 
+Device build 26 adds the [English preview](ENGLISH.md), four duration presets, treadmill editing under the pencil and moving visuals for the remaining extended catalog. Run `node tests/language.cjs` after building to exercise the bilingual flow. The Vite localization plugin reads `src/en.json` and checks Persian source literals. Keep user text, IDs and stored answers outside translation.
+
 Device build 25 adds total-duration planning, targeted push, pull and core options, and animated guides for Studio selections. Run `node tests/motion.cjs` after preparation with Playwright available to compare rendered frames in Chromium and WebKit. Download management now lives in the exercise library. See the [English edition roadmap](ENGLISH.md).
 
 Device build 24 adds Smart Coach to custom sessions. Run the Studio tests for equipment, exercise order, recent load, fatigue and offline payload validation. The catalog has 1,156 entries including a new floor calf raise with an inline animation. Update older clients before sharing plans containing this new ID.

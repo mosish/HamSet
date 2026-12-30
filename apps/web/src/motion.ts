@@ -1,3 +1,5 @@
+import {patterns} from './patterns.ts'
+import {patternMotion} from './patternMotion.ts'
 import type {Exercise} from './catalog'
 
 // Only explicitly reviewed guides may use a diagram. Never infer a pose from a title.
@@ -7,7 +9,8 @@ const poses=new Map([
   ['step-box-leg-curl','curl'],['staggered-deadlift','hinge'],
   ['hip-bridge','bridge'],['kneeling-upper-back-rotation','rotation']
 ])
-export const pose=(x:Exercise)=>poses.get(String(x.id).replace(/^planfit:/,''))
+export const family=(x:Exercise)=>patterns[String(x.id).replace(/^planfit:/,'')]
+export const pose=(x:Exercise)=>poses.get(String(x.id).replace(/^planfit:/,''))??family(x)
 export const diagram=(x:Exercise)=>!x.hd&&(x.model!==undefined||!!pose(x))
 type Point=[number,number]
 const end=([x,y]:Point,length:number,angle:number):Point=>[x+length*Math.sin(angle),y+length*Math.cos(angle)]
@@ -21,6 +24,7 @@ export function paint(canvas:HTMLCanvasElement,kind:string,phase:number){
   const c=canvas.getContext('2d')!,t=(1-Math.cos(phase))/2
   c.setTransform(3,0,0,3,0,0)
   c.clearRect(0,0,200,180)
+  if(![...poses.values()].includes(kind)&&kind!=='pull')return patternMotion(c,kind,phase)
   const light='#e1e4eb',hot='#ff914d',shade='#787e8c',rail='#595d68'
   function line(a:Point,b:Point,w=9,color=light){
     c.strokeStyle=color;c.lineCap='round';c.lineWidth=w

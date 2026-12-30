@@ -2,6 +2,7 @@ import {useEffect,useState,type ReactNode} from 'react'
 import {auth,guestMode} from './auth'
 import './access.css'
 
+import {Language} from './Language'
 export function Brand(){
   return <div dir="ltr" className="brand" aria-label="HamSet" role="img">
     <svg viewBox="0 0 46 36" aria-hidden="true"><path fill="currentColor" d="M11 2h10l-4 12h12l4-12h10L32 34H22l4-12H14l-4 12H0z"/></svg>
@@ -33,7 +34,7 @@ function Access({guest}:{guest:()=>void}){
   const welcome=mode==='welcome'
   return <main className={'access '+(welcome?'welcome':'enter')}>
     <section className="portrait">
-      <Brand/>
+      <Brand/>{welcome&&<Language/>}
       {!welcome&&<button className="back" aria-label="بازگشت" disabled={pending} onClick={()=>go('welcome')}>
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
       </button>}

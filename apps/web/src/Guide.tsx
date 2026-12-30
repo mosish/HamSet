@@ -1,6 +1,8 @@
 import {ExerciseMap} from './BodyMap'
 import {useEffect,useRef,useState} from 'react'
 import {alternatives,type Exercise} from './catalog'
+import {english} from './locale'
+import {englishGuide} from './englishGuide'
 import {Media} from './Media'
 
 export function Guide({item,rows,onClose,session=false}:{session?:boolean;item:Exercise;rows:Exercise[];onClose:()=>void}){
@@ -24,10 +26,13 @@ export function Guide({item,rows,onClose,session=false}:{session?:boolean;item:E
       <button onClick={onClose}>بستن</button>
     </div>
     <h2 id="exercise" tabIndex={-1}>{current.title}</h2>
-    <small dir="ltr">{current.name}</small>
+    {!english&&<small dir="ltr">{current.name}</small>}
     <Media key={current.id} item={current}/>
     <h3>راهنمای اجرا</h3>
-    <ol>{current.steps.map((step,i)=><li key={i}>{step}</li>)}</ol>
+    {english&&!current.englishSteps&&<small>Movement overview · see original for full instructions</small>}
+    <ol>{(english?englishGuide(current):current.steps).map((step,i)=><li key={i}>{step}</li>)}</ol>
+    {english&&<details><summary>Original instructions in Persian</summary>
+      <ol dir="rtl" lang="fa">{current.steps.map((step,i)=><li key={i}>{step}</li>)}</ol></details>}
     {current.id==='planfit:barbell-hip-thrust'&&<div className="recovery-note"><strong>نکات فرم</strong><ul><li>در بالای حرکت ساق‌ها تقریباً عمودی باشند.</li><li>به کمر قوس اضافه نده و دو سمت لگن را هم‌سطح نگه دار.</li><li>کتف‌ها روی نیمکت نلغزند.</li></ul></div>}
     {current.id!=='planfit:barbell-hip-thrust'&&<div className="recovery-note"><strong>نکتهٔ اجرا</strong>
       <p>{/calf raise/i.test(current.name)?'پاشنه‌ها را با کنترل پایین بیاور و از جهش پرهیز کن.':

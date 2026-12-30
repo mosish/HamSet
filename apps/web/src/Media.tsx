@@ -1,4 +1,4 @@
-import {diagram,paint,pose} from './motion'
+import {diagram,paint,pose,family} from './motion'
 import {cacheVideo} from './Downloads'
 import display from '../../../mobile/display.json'
 import {useEffect,useRef,useState} from 'react'
@@ -51,7 +51,8 @@ function Illustration({item,preview}:{item:Exercise,preview?:boolean}){
   if(failed)return imageUrl(item)?<img src={imageUrl(item)} alt=""/>:<small>راهنمای اجرا</small>
   const art=<canvas className="motion-figure" ref={node} width={kind?600:680} height={kind?540:448} aria-label={item.title}/>
   return preview!==undefined?art:<>{art}<button className="text-btn" onClick={()=>toggle(!playing)} aria-pressed={playing}>
-    {playing?'توقف':'پخش'} نمایش شماتیک حرکت</button></>
+    {playing?'توقف':'پخش'} نمایش شماتیک حرکت</button>
+    {family(item)&&<small>{['activity','massage'].includes(kind!)?'نماد متحرک فعالیت':'نمای کلی الگوی حرکت · برای جزئیات این نوع حرکت، مراحل اجرا را بخوان.'}</small>}</>
 }
 
 function Model({id}:{id:number}){

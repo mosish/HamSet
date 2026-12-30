@@ -23,12 +23,16 @@ async function run(){
             const frames=[0,1.5,3].map(t=>{
               if(kind)paint(canvas,kind,t)
               else drawCoach(canvas,item.model,t)
-              return canvas.toDataURL()
+              const ctx=canvas.getContext('2d')
+              const pixels=ctx.getImageData(0,0,canvas.width,canvas.height).data
+              let hash=0
+              for(let i=0;i<pixels.length;i+=44)hash=Math.imul(hash^pixels[i],16777619)
+              return hash
             })
             return [item.id,new Set(frames).size]
           })
         })
-        assert.equal(results.length,21)
+        assert.equal(results.length,453)
         console.log(engine.name(),results.length,'guides, static:',results.filter(([,n])=>n===1))
         assert(results.every(([,n])=>n>1))
       }finally{await browser.close()}

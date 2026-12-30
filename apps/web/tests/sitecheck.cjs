@@ -75,7 +75,7 @@ async function check(engine,device,url){
     await choose('goal',1)
     await next()
     await choose('home',1)
-    await p.fill('[name=min]','30')
+    await p.selectOption('[name=min]','50')
     await next()
     await p.locator('form [role=alert]').waitFor()
     await choose('days',0)

@@ -14,6 +14,7 @@ export interface Exercise {
   primary?:string[]
   secondary?:string[]
   extended?: boolean
+  englishSteps?:string[]
   steps: string[]
 }
 export interface Filters {

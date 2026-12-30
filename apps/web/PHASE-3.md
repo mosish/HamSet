@@ -2,6 +2,13 @@
 
 **Current status** HamSet is pre-launch. The owner authorized final QA, integration into main and an update to the existing device test site. Read the [QA report and exercise review](PHASE-3-QA.md) for the current results and remaining acceptance gates. Earlier deployment and test notes below are historical.
 
+## Device test 26
+
+- The day pencil opens Studio with optional treadmill controls. Manual sets and templates remain accessible from the editor. Rest days retain the create action. New profiles and workouts offer 20, 50, 70 and 90 minutes. Older durations survive import and editing.
+- 432 formerly static entries now have 368 pattern illustrations and 64 activity or massage symbols. The full catalog contains 702 HD entries, 453 canvas visuals and one SVG. These counts describe render coverage, not individual technique validation.
+- [English preview](ENGLISH.md) ships with both languages offline. The toggle is hidden during workouts and onboarding to avoid interrupting an active form.
+- 70 automated tests cover both new presets and historical plans, including treadmill ordering, restore and English guide availability. Run the separate motion and language browser checks for rendered frames and offline switching.
+
 ## Smart Coach — device test 25
 
 The Studio time selection now covers the entire new or regenerated session. Count the saved treadmill minutes, 30 seconds per preparation or cooldown item, four seconds per rep per side, timed items and actual planned rest between sets. Manual edits may exceed the goal and trigger a warning. Existing saved sessions stay intact. These are estimates. Equipment setup, pauses and actual cadence vary.

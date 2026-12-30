@@ -38,7 +38,7 @@ const {chromium}=require('playwright'),fs=require('fs'),assert=require('assert')
  await p.locator('[name=name]').fill('Alice')
  for(let i=0;i<9;i++){
  for(const k of ['level','goal','home','hold','days']){const item=p.locator('[name='+k+']').first();if(await item.count())await item.check()}
- if(await p.locator('[name=min]').count())await p.locator('[name=min]').fill('45')
+ if(await p.locator('[name=min]').count())await p.locator('[name=min]').selectOption('50')
  await click('ادامه')
  }
  await p.locator('form input[type=checkbox]').check()

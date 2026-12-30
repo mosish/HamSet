@@ -1,3 +1,5 @@
+import {Language} from './Language'
+import {english} from './locale'
 import {Profile} from './Profile'
 import {imageUrl} from './Media'
 import {useState} from 'react'
@@ -14,6 +16,8 @@ const parts={core:'میان‌تنه',mobility:'کشش و آماده‌سازی'
 const gear={body:'وزن بدن',barbell:'هالتر',dumbbell:'دمبل',machine:'دستگاه',cable:'سیم‌کش',kettlebell:'کتل‌بل',other:'سایر',plate:'صفحه وزنه',medicine_ball:'مدیسن بال',pull_up_bar:'بارفیکس',band:'کش',dips_bar:'پارالل',unspecified:'نامشخص',foamroller:'فوم رولر',normal:'عمومی',massageball:'توپ ماساژ'}
 const options=(labels:Record<string,string>)=>Object.entries(labels).map(([v,t])=><option key={v} value={v}>{t}</option>)
 const initial={part:'',equipment:'',hd:false,extended:false}
+import {MotionTile} from './Media'
+import {diagram} from './motion'
 function Library({rows,owner,exit}:{rows:Exercise[],owner:string,exit:()=>void}){
   const [setup,setSetup]=useState(owner!=='local')
   const [playing,setPlaying]=useState(false)
@@ -25,7 +29,7 @@ function Library({rows,owner,exit}:{rows:Exercise[],owner:string,exit:()=>void})
   const [limit,setLimit]=useState(24)
   const results=filterCatalog(rows,query,filters)
   return <main className={playing||setup?undefined:"with-dock"}>
-    <header><Brand/>{!playing&&<button className="account" onClick={exit}>{owner==='local'?'ورود یا ثبت‌نام':'خروج از حساب'}</button>}</header>
+    <header><Brand/>{!setup&&!playing&&<Language/>}{!playing&&<button className="account" onClick={exit}>{owner==='local'?'ورود یا ثبت‌نام':'خروج از حساب'}</button>}</header>
     {!playing&&!setup&&<Navigation tab={tab} go={go}/>}
     <Profile tab={tab} go={go} owner={owner} setSetup={setSetup} playing={playing} setPlaying={setPlaying} rows={rows} select={select} library={add=><div>
     <h1>تمرین‌ها</h1>
@@ -41,8 +45,8 @@ function Library({rows,owner,exit}:{rows:Exercise[],owner:string,exit:()=>void})
     <p role="status">{results.length?fa.format(results.length)+' حرکت':'حرکتی پیدا نشد.'}</p>
     {!results.length&&<button onClick={()=>{setFilters(initial);setQuery('')}}>پاک کردن فیلترها</button>}
     {results.slice(0,limit).map(x=><div key={x.id} className="library-row"><button className="entry" onClick={()=>select(x)}>
-      {imageUrl(x)?<img alt="" loading="lazy" onError={e=>{e.currentTarget.hidden=true}} src={imageUrl(x)}/>:<b>راهنما</b>}
-      <div>{x.title}<small dir="ltr">{x.name}</small></div>
+      {diagram(x)?<MotionTile item={x} play/>:imageUrl(x)?<img alt="" loading="lazy" onError={e=>{e.currentTarget.hidden=true}} src={imageUrl(x)}/>:<b>راهنما</b>}
+      <div>{x.title}{!english&&<small dir="ltr">{x.name}</small>}</div>
     </button>{add&&<button className="quick-add" onClick={()=>add(x)} aria-label={'افزودن به امروز · '+x.title}>＋ افزودن به امروز</button>}</div>)}
     {results.length>limit && <button onClick={()=>setLimit(limit+24)}>نمایش بیشتر</button>}
     </div>
@@ -57,6 +61,10 @@ async function loadLibrary(){
     const response=await fetch(catalogUrl)
     if(!response.ok) throw new Error('catalog unavailable')
     const rows:Exercise[]=await response.json()
+    if(english)for(const row of rows){
+      row.alias=row.title+' '+(row.alias??'')
+      row.title=row.name
+    }
     root.render(<Gate>{(owner,exit)=><Library owner={owner} exit={exit} rows={rows}/>}</Gate>)
   }catch{
     root.render(<main role="alert">دریافت تمرین‌ها ممکن نشد.<button onClick={loadLibrary}>تلاش دوباره</button></main>)

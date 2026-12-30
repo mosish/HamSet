@@ -135,7 +135,7 @@ export function Dashboard({error,saveStudio,saveProgram,remove,saveDay,policy,ro
       </div>}
       {studio&&config&&!work.run&&!past&&!deferred&&<Studio key={current.key} mode={studio} date={current.key} today={today}
         weight={Number(saved?.weight?.[0])} age={Number(saved?.age?.[0])} scheduled={current.scheduled} initial={studio==='create'?undefined:plan} config={config} policy={policy} work={work} rows={rows}
-        busy={busy} error={error} start={start} save={saveStudio} tired={tired} onClose={()=>open(undefined)}/>}
+        manual={()=>{open(undefined);edit(current.key,plan)}} busy={busy} error={error} start={start} save={saveStudio} tired={tired} onClose={()=>open(undefined)}/>}
       {deferred?<p>برنامهٔ این روز پس از به‌روزرسانی چهار جلسهٔ پیش رو نمایش داده می‌شود.</p>:past&&!plan?null:!saved?<div className="training-cover">
         <div className="eyebrow">شروع با هم‌ست</div><h2>برنامه‌ای برای تو</h2>
         <p>هدفت و روزهای تمرینت را انتخاب کن.</p>
@@ -209,7 +209,7 @@ export function Dashboard({error,saveStudio,saveProgram,remove,saveDay,policy,ro
           {n.volume>0?' · حجم '+fa(n.volume)+' کیلوگرم':''}<br/>{advice[n.reason]}</p>)}
       </details>}
       {!past&&plan&&!!ids.length&&!work.run&&<>
-        <DayExtras plan={source??plan} policy={policy} change={p=>stage({key,plan:p})} busy={busy} profile={()=>go('profile')}/>
+        <DayExtras suggestionsOnly plan={source??plan} policy={policy} change={p=>stage({key,plan:p})} busy={busy} profile={()=>go('profile')}/>
         {modified&&<div className="extras-actions">
           <small>تغییرات در اجرای همین جلسه اعمال می‌شوند. برای نگه داشتن برنامهٔ این روز، آن را ذخیره کن.</small>
           <button disabled={busy} onClick={()=>saveDay(current.key,source??plan)}>ذخیره تغییرات این روز</button>
@@ -220,7 +220,7 @@ export function Dashboard({error,saveStudio,saveProgram,remove,saveDay,policy,ro
         <small>تمرین بعدی · {days[(next.day.getDay()+1)%7]} {date(next.day)}</small>
         <strong>{fa(next.plan!.ids.length)} حرکت</strong><span aria-hidden="true">‹</span>
       </button>}
-      {!deferred&&saved&&!work.run&&current.key>=today&&<button className="edit-plan" disabled={busy} onClick={()=>edit(current.key,plan)}>
+      {(!plan||!ids.length||!config)&&!deferred&&saved&&!work.run&&current.key>=today&&<button className="edit-plan" disabled={busy} onClick={()=>edit(current.key,plan)}>
         {current.custom||plan?'ویرایش برنامه':'ساخت برنامه'} {isToday?'امروز':date(selected)}
       </button>}
       {!calendar&&<><div className="section-title"><h2>این هفته</h2><button className="text-btn" onClick={()=>go('progress')}>مشاهده پیشرفت ←</button></div>{summary}</>}

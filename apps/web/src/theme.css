@@ -55,3 +55,11 @@ nav.controls{margin-top:1.2rem}
 .workout .answer{flex:1;min-width:0}
 .workout video{display:block;max-height:32svh;object-fit:contain}
 button:disabled{opacity:.55}
+button.language{width:auto;min-height:44px;margin:0;padding:6px 12px;border:1px solid #ff914d75;border-radius:22px;background:#1f1815;color:#ffab76;font:600 14px/1.5 system-ui,sans-serif}
+header:has(.language){flex-wrap:wrap;gap:6px}
+:root[lang=en]{font-family:system-ui,sans-serif;line-height:1.55}
+:lang(en) :is(.entry,summary,.studio-pair,.option,.pick-card,.exercise-link,.studio-row){text-align:start}
+html[dir=ltr] .week-controls button{transform:scaleX(-1)}
+html[dir=ltr] :is(button,small,strong,h2,label){overflow-wrap:anywhere}
+.entry-field select[name=min]{width:100%;padding:12px;background:#201c1a;color:inherit;border:1px solid #ff914d75;border-radius:12px;font:inherit}
+@media(max-width:390px){header:has(.language) .brand{font-size:15px;gap:3px}header:has(.language) .brand svg{width:20px}header:has(.language) button{font-size:12px;padding:5px 8px}}
