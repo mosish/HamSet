@@ -7,6 +7,7 @@ export const floorCalf='hamset:floor-calf'
 export const lower=(g:number)=>g>=6&&g<=9||g===12
 export const priority=[6,0,7,4,8,1,12,2,5,11,10,9,3]
 export const families:Record<string,string>={
+  wristFlexion:'خم کردن مچ دست',wristExtension:'باز کردن مچ دست',
   abduction:'دور کردن ران',sideBend:'خم شدن به پهلو',rollout:'رول‌اوت شکم',
   stepUp:'بالا رفتن از سکو',kneeRaise:'بالا آوردن زانو',rotation:'چرخش شانه',power:'توان',rear:'نشر خم',hammer:'جلو بازو چکشی',stability:'ثبات متناوب تنه',
   press:'پرس',fly:'فلای',squat:'اسکوات',legPress:'پرس پا',lunge:'لانج',extension:'جلو ران',

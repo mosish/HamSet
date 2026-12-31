@@ -65,3 +65,19 @@ test('Batch three videos, anatomy and guides match the reviewed setup',()=>{
   assert.match(overhead.steps[0],/قرقرهٔ پایین/)
   assert.match(englishGuide(overhead)[0],/low pulley/)
 })
+
+test('Home variants retain per-leg timing, primary muscles and reviewed video hashes',()=>{
+  for(const [id,main,side] of [[29047,[10],false],[29067,[5],false],[29069,[6,8],true],[29072,[8,6],true]]){
+    const x=catalog.find(x=>x.id===id)
+    const spec=coaching.find(y=>y.id===id)
+    const source=media.find(y=>y.file===spec.file)
+    assert.equal(x.hd,'m28-'+source.sha256.slice(0,16))
+    assert([source.sha256,spec.previewHash].includes(x.stream.hash))
+    assert.deepEqual(activation(x).primary,main)
+    assert.equal(perSide(id),side)
+    assert.equal(x.steps.length,3)
+    assert.deepEqual(englishGuide(x),spec.englishSteps)
+  }
+  assert(catalog.find(x=>x.id===29089).archived)
+  for(const id of [29047,29055,29108])assert.deepEqual(catalog.find(x=>x.id===id).secondary,[])
+})

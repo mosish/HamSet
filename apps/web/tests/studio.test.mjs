@@ -337,3 +337,27 @@ test('Upper, lower and mixed days respect home inventory and time with all revie
     }
   }
 })
+
+test('Batch four home recommendations need the exact weight and intermediate experience',()=>{
+  for(const [id,g,n] of [[29047,10,0],[29067,5,1],[29069,6,1]]){
+    const c=profile([n],{home:['1']}),s=settings(c,g)
+    assert(choicesFor(g,s,c.policy).includes(id),String(id))
+    assert(!choicesFor(g,{...s,level:0},c.policy).includes(id))
+    assert(!choicesFor(g,{...s,excluded:[n]},c.policy).includes(id))
+    for(const a of [{status:['2']},{avoid:[String(id)]},{gear:[]},{gear:['54']}]){
+      assert(!choicesFor(g,s,profile([n],{home:['1'],...a}).policy).includes(id))
+    }
+  }
+})
+test('Swaps keep wrist action, curl grip and lunge direction distinct',()=>{
+  const c=profile(),p=c.policy
+  for(const [id,g,expected,blocked] of [[29047,10,29108,29055],[29067,5,29029,29044],[29069,6,'planfit:lunge',29072]]){
+    const s=settings(c,g),plan={...generateSession(s,c).plan,ids:[id],before:[],after:[]}
+    const swaps=replacements(plan,'ids',0,s,p,c)
+    assert(swaps.includes(expected),JSON.stringify({id,swaps}))
+    assert(!swaps.includes(blocked))
+    assert(!alternatives(catalog,p.byId.get(id)).some(x=>x.id===blocked))
+  }
+  assert.equal(pattern(29047,10,p),'wristFlexion')
+  assert.equal(pattern(29055,10,p),'wristExtension')
+})

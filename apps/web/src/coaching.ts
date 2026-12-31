@@ -35,6 +35,10 @@ const actions:Record<string,string>={
   'planfit:barbell-shrug':'shrug',
   'planfit:dumbbell-shrug':'shrug',
   'planfit:cable-shrug':'shrug',
+  29069:'forwardLunge','planfit:lunge':'forwardLunge','planfit:dumbbell-lunge':'forwardLunge',
+  29072:'reverseLunge',29009:'reverseLunge','planfit:dumbbell-backward-lunge':'reverseLunge','planfit:backward-lunge':'reverseLunge',
+  29067:'curl',224:'curl',29029:'curl','planfit:barbell-bicep-curl':'curl','planfit:ez-bar-bicep-curl':'curl',
+  'planfit:cable-bicep-curl':'curl','planfit:band-bicep-curl':'curl',
   776:'overheadExtension',29024:'overheadExtension',
   54:'inclinePress','planfit:incline-dumbbell-bench-press':'inclinePress',
   'planfit:incline-smith-machine-bench-press':'inclinePress','planfit:incline-chest-press-machine':'inclinePress',
@@ -45,7 +49,7 @@ const actions:Record<string,string>={
 }
 export function swapAction(id:ExerciseKey){
   const kind=rule(id)?.kind
-  return actions[id]??shoulderAction(id)??(kind&&['abduction','rollout','sideBend','shrug'].includes(kind)?kind:undefined)
+  return actions[id]??shoulderAction(id)??(kind&&['wristFlexion','wristExtension','abduction','rollout','sideBend','shrug'].includes(kind)?kind:undefined)
 }
 // Describes the emphasis of reviewed variants, without adding new recovery groups.
 export const emphasisLabels={
