@@ -113,6 +113,9 @@ export function imageUrl(item:Exercise){
 }
 
 export function Media({item}:{item:Exercise}){
+  return item.id===154?null:<Player item={item}/>
+}
+function Player({item}:{item:Exercise}){
   const [prepared,ready]=useState<string>()
   const [movie,setMovie]=useState(Boolean(item.hd))
   const [playing,setPlaying]=useState(false)
@@ -177,6 +180,9 @@ export function Media({item}:{item:Exercise}){
 // Offscreen rows release their decoder. Opening a full guide still uses the
 // existing verified download path. Previews never enqueue an entire list.
 export function MotionTile({item,play}:{item:Exercise,play:boolean}){
+  return item.id===154?null:<Preview item={item} play={play}/>
+}
+function Preview({item,play}:{item:Exercise,play:boolean}){
   const ref=useRef<HTMLSpanElement>(null)
   const [visible,show]=useState(false)
   const [broken,fail]=useState(false)

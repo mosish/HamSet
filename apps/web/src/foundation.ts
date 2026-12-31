@@ -22,7 +22,7 @@ export function eligibleSlot(id:ExerciseKey,group:number,compound:boolean){
   if(group===8)return id!==305
   return true
 }
-export const perSide=(id:ExerciseKey)=>!!rule(id)?.side||['planfit:dead-bug','planfit:bird-dog',97,702,238,495,305,224,491,'planfit:dumbbell-backward-lunge','planfit:lunge','planfit:staggered-deadlift','planfit:kettlebell-row'].includes(id)
+export const perSide=(id:ExerciseKey)=>!!rule(id)?.side||['planfit:standing-hip-abduction','planfit:one-leg-deadlift','planfit:standing-bicycle','planfit:dead-bug','planfit:bird-dog',97,702,238,495,305,224,491,'planfit:dumbbell-backward-lunge','planfit:lunge','planfit:staggered-deadlift','planfit:kettlebell-row'].includes(id)
 const routines={
   A:[[6,250],[0,225],[4,86],[8,702],[3,551]],
   B:[[8,50],[4,881],[6,97],[0,54],[3,192]],

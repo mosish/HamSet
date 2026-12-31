@@ -1,3 +1,4 @@
+import {availableAt,current,reviewedGear} from './review.ts'
 import {rule,homeGear} from './coaching.ts'
 import type {Exercise,ExerciseKey} from './catalog'
 import type {Plan} from './migration'
@@ -113,12 +114,12 @@ const alternatives=[
   ['knee-push-up','pec-deck-fly','cable-chest-press','incline-chest-press-machine','kettlebell-push-up'],
   ['standing-lateral-raise-machine','band-overhead-press','bodyweight-overhead-press','air-lateral-raise'],
   ['seated-dips-machine','kneeling-triceps-extension'],
-  ['abdominal-machine','reverse-crunch'],
+  ['abdominal-machine','reverse-crunch','standing-bicycle','cable-crunch','hanging-knee-raise'],
   ['band-bent-over-row','kettlebell-row','barbell-row','lying-lat-pulldown'],
   ['barbell-bicep-curl','ez-bar-bicep-curl','band-bicep-curl','cable-bicep-curl'],
   ['seated-leg-press','leg-extension','kettlebell-goblet-squat','lunge'],
-  ['step-box-leg-curl','dumbbell-romanian-deadlift','staggered-deadlift'],
-  ['hip-bridge'],
+  ['one-leg-deadlift','dumbbell-romanian-deadlift','staggered-deadlift'],
+  ['standing-hip-abduction'],
   ['calf-raise']
 ]
 const parts=['chest','shoulder','triceps','core','back','biceps']
@@ -156,6 +157,10 @@ export function equipmentPolicy(rows:Exercise[],groups:Groups,a:Answers){
   groups.forEach((list,i)=>list.forEach(([id,,...items])=>{
     needs.set(id,requirements(id,items));muscles.set(id,i)
   }))
+  for(const row of rows){
+    const kit=reviewedGear(row.id)
+    if(kit)needs.set(row.id,kit)
+  }
   const expanded=groups.map((list,i)=>[...list,...(alternatives[i]??[]).flatMap(key=>{
     const row=byId.get(`planfit:${key}`)
     const items=row&&needs.get(row.id)
@@ -173,6 +178,10 @@ export function equipmentPolicy(rows:Exercise[],groups:Groups,a:Answers){
     if(!spec||!approved(row.id)||spec.focus>=10||spec.optIn)continue
     expanded[spec.focus]?.push([row.id,row.title,...spec.gear])
   }
+  const home=a.home?.[0]==='1'
+  expanded.forEach((list,i)=>{
+    expanded[i]=list.filter(([id])=>current(id)).map(([id,title,...gear])=>[id,byId.get(id)?.title??title,...(reviewedGear(id)??gear)] as const)
+  })
   const avoid=new Set((a.avoid??[]).map(Number))
   function reason(id:ExerciseKey){
     const row=byId.get(id)
@@ -195,10 +204,10 @@ export function equipmentPolicy(rows:Exercise[],groups:Groups,a:Answers){
     const preferred=(a.like??[]).map(Number)
     const rank=(x:Exercise)=>Number(preferred.includes(Number(x.id)))*4+
       Number(typeof x.id==='number')*2+Number(!needs.get(x.id)?.length)
-    return (expanded[group]??[]).map(([k])=>byId.get(k)!).filter(x=>x&&!used.has(x.id)&&!reason(x.id))
+    return (expanded[group]??[]).map(([k])=>byId.get(k)!).filter(x=>x&&availableAt(x.id,p.creator?.home??home)&&!used.has(x.id)&&!reason(x.id))
       .sort((x,y)=>rank(y)-rank(x))[0]
   }
-  return {approved,needs,reason,blocked,replacement,expanded,byId,muscles,suggest:a.hold?.[0]==='0'&&!a.risk?.length}
+  return {home,approved,needs,reason,blocked,replacement,expanded,byId,muscles,suggest:a.hold?.[0]==='0'&&!a.risk?.length}
 }
 export type Policy=ReturnType<typeof equipmentPolicy>
 export function swap(p:Plan,phase:'ids'|'before'|'after',index:number,to:ExerciseKey):Plan{

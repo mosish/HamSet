@@ -186,6 +186,12 @@ For a release check, prepare the required media before building with `REQUIRE_HD
 
 </details>
 
+## Device test 30 · Phase 3 integration
+
+The active library has 200 entries with video, Persian and English instructions, required equipment and explicit muscle groups. The two treadmill phases share one demonstration. New gym sessions omit ten floor-lying moves. Home sessions can use them when equipment and profile restrictions allow. Search, substitutions and new plans exclude 1,064 archived entries. Previously saved workouts and backups retain their IDs.
+
+See the [review scope and acceptance limits](apps/web/PHASE-3.md). The earlier device-test notes below describe previous versions.
+
 ## Device test 27
 
 One search now covers 1,156 entries. Of those, 1,031 use 1,020 distinct HD videos, 124 use motion diagrams and one uses an SVG. The floor barbell glute bridge and alternating dumbbell curl now use dedicated HamSet renders. Individual bilingual review and physical-device validation remain open. See [the media workflow](apps/web/PHASE-3.md#device-test-27).

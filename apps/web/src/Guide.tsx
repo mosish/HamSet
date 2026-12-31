@@ -38,6 +38,11 @@ export function Guide({item,rows,onClose,session=false}:{session?:boolean;item:E
       href={'https://planfit.ai/en/exercise/'+String(current.id).slice(8)}>مشاهدهٔ ویدیوی اصلی در Planfit ↗</a>}
     {current.id===50&&<a className="demo-source" target="_blank" rel="noopener noreferrer"
       href="https://www.strongermobileapp.com/exercises/barbell-glute-bridge">مقایسه با اجرای Stronger ↗</a>}
+    {current.homeOnly&&<p>{english?'Home workouts only':'فقط برای تمرین در خانه'}</p>}
+    {!spec&&current.kit&&<section className="recovery-note">
+      <strong>{current.kit.map(n=>equipmentNames[n]).join('، ')||'وزن بدن'}</strong>
+      <ClipMuscles item={current}/>
+    </section>}
     {spec&&<section className="recovery-note">
       <strong>{['مبتدی','متوسط','پیشرفته'][spec.level]} · {spec.gear.map(n=>equipmentNames[n]).join('، ')||'وزن بدن'}</strong>
       <ClipMuscles item={current}/>

@@ -1,3 +1,4 @@
+import {availableAt} from './review.ts'
 import {requirements} from './planner.ts'
 import {operation,type Operation,type Anchor} from './reconcile.ts'
 import {indexed,verifyIndex,same,type Index} from './backup.ts'
@@ -25,7 +26,7 @@ export function preparePlan(groups:Groups,a:Answers){
   const avoid=ids('avoid'), likes=ids('like'),style=Number(a.style?.[0])
   const score=(id:number,needs:number[])=>4*Number(likes.includes(id))+
     Number([false,needs.some(k=>k<6),needs.some(k=>k>=12&&k<50),!needs.length][style]??false)
-  const choices=groups.map(list=>list.map(([id,title,...items])=>[id,title,...requirements(id,items)] as const).filter(([id])=>!avoid.includes(Number(id))).sort(([x,,...nx],[y,,...ny])=>score(Number(y),ny)-score(Number(x),nx)))
+  const choices=groups.map(list=>list.map(([id,title,...items])=>[id,title,...requirements(id,items)] as const).filter(([id])=>availableAt(id,a.home?.[0]==='1')&&!avoid.includes(Number(id))).sort(([x,,...nx],[y,,...ny])=>score(Number(y),ny)-score(Number(x),nx)))
   const prefs:Preferences={likes,style,returning:a.status?.[0]==='2',days:ids('days'),gear:ids('gear'),focus:ids('focus'),risk:[],
     home:a.home?.[0]==='1'?1:0,min:Number(a.min?.[0]),rest:60,
     goal:Number(a.goal?.[0]) as Preferences['goal'],level:Number(a.level?.[0]) as Preferences['level'],

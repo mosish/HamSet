@@ -6,7 +6,7 @@ import catalog from '../src/catalog.generated.json' with {type:'json'}
 
 test('primary groups are unique, disjoint from assistants and drawable',()=>{
   const results=catalog.map(activation)
-  assert.equal(results.filter(x=>!x.estimated).length,181)
+  assert.equal(results.filter(x=>!x.estimated).length,290)
   assert.equal(results.filter(x=>x.primary.length).length,1258)
   for(const {primary,secondary} of results){
     const groups=[...primary,...secondary]
@@ -15,7 +15,7 @@ test('primary groups are unique, disjoint from assistants and drawable',()=>{
   }
   assert.deepEqual(activation(catalog.find(x=>x.id===225)),{primary:[0],secondary:[1,2],estimated:false})
   assert.deepEqual(activation(catalog.find(x=>x.id===96)).primary,[6])
-  assert.deepEqual(activation(catalog.find(x=>x.id==='planfit:deadlift')).primary,[8,7])
+  assert.deepEqual(activation(catalog.find(x=>x.id==='planfit:deadlift')).primary,[8,6])
 })
 test('optional BMI suggestion uses adult boundaries and keeps current in-range weight',()=>{
   assert.equal(bmiGuide(19,180,90),undefined)

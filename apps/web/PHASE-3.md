@@ -2,6 +2,17 @@
 
 **Current status** HamSet is pre-launch. The owner authorized final QA, integration into main and an update to the existing device test site. Read the [QA report and exercise review](PHASE-3-QA.md) for the current results and remaining acceptance gates. Earlier deployment and test notes below are historical.
 
+## Device test 30 · Phase 3 integration
+
+The development milestone is complete for device testing. Public release remains separate. Physical phone testing, two independent live accounts and independent coaching review remain open.
+
+- Review scope covers 1,264 IDs, 1,117 video paths and 1,085 unique video checksums. Local FFmpeg decoding and hash checks covered the video paths. Representative frames were compared for the current selection. Archive records were screened by metadata and file checks. This is not a frame-by-frame assessment of every archived video.
+- The active selection in src/review.json includes 200 entries with 199 unique video hashes. Warm-up and regular treadmill entries intentionally share footage. The selection favors accessible gym and home equipment, common movement patterns, progression and distinct demonstrations. Unverified diagrams, redundant variations and specialist skills outside the core selection are archived. An archived entry is not a judgment that the exercise is unsafe.
+- Keep all stable and legacy IDs and assets for history, downloads and recovery. The chair squat has a mismatched Smith squat demonstration. Suppress this clip for ID 154, including sessions restored from backups. Equipment thumbnails remain available offline. Precache 244 files instead of 1,230.
+- Ten floor-lying movements are home-only for new recommendations. Bench, machine and supported standing movements remain separate. The four-week planner uses filtered profile choices. Old session records are not rewritten.
+- The [ACSM resistance training update](https://acsm.org/resistance-training-guidelines-update-2026/) informs the focus on individual constraints and major muscle groups. The 200-entry limit and location rules are product decisions. Muscle lists describe intended work, not measured activation.
+- Verification included TypeScript and production build, 76 automated tests, 420 legacy plan fixtures, 78 location/level/target combinations, release asset verification, Chromium and WebKit mobile emulation and a v29 upgrade with offline resumption. In the 60-minute leg-day fixture the estimated duration is 58 minutes with seven main movements.
+
 ## Device test 26
 
 - The day pencil opens Studio with optional treadmill controls. Manual sets and templates remain accessible from the editor. Rest days retain the create action. New profiles and workouts offer 20, 50, 70 and 90 minutes. Older durations survive import and editing.

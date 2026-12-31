@@ -22,7 +22,7 @@ test('Studio considers only complete kits for the requested targets and honors t
   const hip='planfit:barbell-hip-thrust'
   for(const gear of [[6],[5],[5,6],[5,6,47,63]]){
     const c=profile(gear),s=settings(c,8),p=c.policy
-    assert.deepEqual(activeGear(s,p),gear.filter(n=>n===5||n===6))
+    assert.deepEqual(activeGear(s,p),gear.filter(n=>n===5&&gear.includes(6)||n===6))
     assert.equal(choicesFor(8,s,p).includes(29058),gear.includes(6))
     assert.equal(choicesFor(8,s,p).includes(hip),gear.length>=2)
     assert.equal(choicesFor(8,{...s,excluded:[6]},p).includes(hip),false)
@@ -110,8 +110,8 @@ test('Smart Coach leg day is independent of tap order and retains calf coverage 
   const {plan,missing}=generateSession(s,c)
   assert.deepEqual(missing,[])
   assert.deepEqual(plan.ids,generateSession({...s,groups:s.groups.toReversed()},c).plan.ids)
-  assert.deepEqual(plan.ids,[424,'planfit:dumbbell-romanian-deadlift','planfit:dumbbell-backward-lunge',702,305,'planfit:back-extension','hamset:floor-calf'])
-  assert.deepEqual([plan.before.length,plan.after.length],[6,6])
+  assert.deepEqual(plan.ids,[424,'planfit:dumbbell-romanian-deadlift','planfit:dumbbell-backward-lunge',305,'planfit:standing-hip-abduction','planfit:back-extension','hamset:floor-calf'])
+  assert.deepEqual([plan.before.length,plan.after.length],[5,4])
   assert(!plan.before.some(id=>c.policy.byId.get(id).name.toLowerCase().includes('shoulder')))
   assert.equal(estimate(plan,c.policy),58)
   assert.deepEqual(equipmentFor(plan,c.policy),[32,0,49])

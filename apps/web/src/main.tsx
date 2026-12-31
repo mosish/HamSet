@@ -13,7 +13,7 @@ import {Brand,Gate} from './Access'
 const fa=new Intl.NumberFormat("fa-IR")
 const parts={core:'میان‌تنه',mobility:'کشش و آماده‌سازی',chest:'سینه',leg:'پا',shoulder:'سرشانه',back:'پشت',triceps:'پشت بازو',biceps:'جلو بازو',forearm:'ساعد',cardio:'هوازی',sports:'ورزشی',neck:'گردن',lower_back:'پایین کمر'}
 const gear={body:'وزن بدن',barbell:'هالتر',dumbbell:'دمبل',machine:'دستگاه',cable:'سیم‌کش',kettlebell:'کتل‌بل',other:'سایر',plate:'صفحه وزنه',medicine_ball:'مدیسن بال',pull_up_bar:'بارفیکس',band:'کش',dips_bar:'پارالل',unspecified:'نامشخص',foamroller:'فوم رولر',normal:'عمومی',massageball:'توپ ماساژ'}
-const options=(labels:Record<string,string>)=>Object.entries(labels).map(([v,t])=><option key={v} value={v}>{t}</option>)
+const options=(labels:Record<string,string>,rows:Exercise[],key:"part"|"equipment")=>Object.entries(labels).filter(([v])=>rows.some(x=>!x.archived&&x[key]===v)).map(([v,t])=><option key={v} value={v}>{t}</option>)
 const initial={part:'',equipment:''}
 import {MotionTile} from './Media'
 
@@ -30,13 +30,13 @@ function Library({rows,owner,exit}:{rows:Exercise[],owner:string,exit:()=>void})
   return <main className={playing||setup?undefined:"with-dock"}>
     <header><Brand/>{!setup&&!playing&&<Language/>}{!playing&&<button className="account" onClick={exit}>{owner==='local'?'ورود یا ثبت‌نام':'خروج از حساب'}</button>}</header>
     {!playing&&!setup&&<Navigation tab={tab} go={go}/>}
-    <Profile tab={tab} go={go} owner={owner} setSetup={setSetup} playing={playing} setPlaying={setPlaying} rows={rows} select={select} library={add=><div>
+    <Profile tab={tab} go={go} owner={owner} setSetup={setSetup} playing={playing} setPlaying={setPlaying} rows={rows} select={select} library={(add,home)=><div>
     <h1>تمرین‌ها</h1>
     <section onChange={()=>setLimit(24)}>
       <input type="search" aria-label="جستجوی تمرین" placeholder="نام فارسی یا انگلیسی حرکت" value={query} onChange={event=>setQuery(event.target.value)}/>
       <div className="controls">
-        <select aria-label="دسته" value={filters.part} onChange={e=>setFilters({...filters,part:e.target.value})}><option value="">همه دسته‌ها</option>{options(parts)}</select>
-        <select aria-label="تجهیزات" value={filters.equipment} onChange={e=>setFilters({...filters,equipment:e.target.value})}><option value="">همه تجهیزات</option>{options(gear)}</select>
+        <select aria-label="دسته" value={filters.part} onChange={e=>setFilters({...filters,part:e.target.value})}><option value="">همه دسته‌ها</option>{options(parts,rows,"part")}</select>
+        <select aria-label="تجهیزات" value={filters.equipment} onChange={e=>setFilters({...filters,equipment:e.target.value})}><option value="">همه تجهیزات</option>{options(gear,rows,"equipment")}</select>
       </div>
     </section>
     <p role="status">{results.length?fa.format(results.length)+' حرکت':'حرکتی پیدا نشد.'}</p>
@@ -44,7 +44,7 @@ function Library({rows,owner,exit}:{rows:Exercise[],owner:string,exit:()=>void})
     {results.slice(0,limit).map(x=><div key={x.id} className="library-row"><button className="entry" onClick={()=>select(x)}>
       <MotionTile item={x} play={!item}/>
       <div>{x.title}{!english&&<small dir="ltr">{x.name}</small>}</div>
-    </button>{add&&<button className="quick-add" onClick={()=>add(x)} aria-label={'افزودن به امروز · '+x.title}>＋ افزودن به امروز</button>}</div>)}
+    </button>{add&&(!x.homeOnly||home)&&<button className="quick-add" onClick={()=>add(x)} aria-label={'افزودن به امروز · '+x.title}>＋ افزودن به امروز</button>}</div>)}
     {results.length>limit && <button onClick={()=>setLimit(limit+24)}>نمایش بیشتر</button>}
     </div>
     }/>

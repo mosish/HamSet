@@ -5,6 +5,10 @@ export interface Exercise {
   title: string
   name: string
   legacyId?: ExerciseKey
+  archived?:boolean
+  homeOnly?:boolean
+  kit?:number[]
+  reviewedGuide?:boolean
   alias?: string
   hd?: string
   stream?: {bytes:number,hash:string,included:boolean}
@@ -24,7 +28,7 @@ export interface Filters {
 
 }
 export function filterCatalog(rows: Exercise[], query:string, f:Filters) {
-  return search(rows.filter(x=>(!f.part || f.part===x.part) && (!f.equipment || f.equipment===x.equipment)),query)
+  return search(rows.filter(x=>!x.archived&&(!f.part || f.part===x.part) && (!f.equipment || f.equipment===x.equipment)),query)
 }
 function family(x:Exercise){
   return [/stretch|foam roll|massage|mobility/, /calf|heel raise/, /leg curl|hamstring|romanian|stiff.leg/,
@@ -37,7 +41,7 @@ export function alternatives(rows:Exercise[],current:Exercise){
   const used=new Set<string>()
   const rank=(x:Exercise)=>4*Number(kind>=0 && family(x)===kind)+2*Number(current.equipment===x.equipment)+Number(typeof x.id==='number')
   return rows.filter(x=>{
-    if(rule(x.id)?.manual||rule(x.id)?.optIn)return false
+    if(x.archived||x.homeOnly&&!current.homeOnly||rule(x.id)?.manual||rule(x.id)?.optIn)return false
     if(x.extended || x.id===current.id || x.part!==current.part || (x.hd && x.hd===current.hd))return false
     if(x.group!==undefined && current.group!==undefined && x.group!==current.group)return false
     const other=family(x)

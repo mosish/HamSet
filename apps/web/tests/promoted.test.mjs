@@ -33,7 +33,7 @@ test('108 promoted clips have a bilingual guide, stable ID, complete kit and exp
     assert.deepEqual(c.policy.needs.get(r.id),r.gear)
     assert(r.gear.every(n=>equipmentNames[n]))
     const s=setup(c,r.focus)
-    assert.equal(choicesFor(r.focus,s,c.policy).includes(r.id),!r.manual,r.file)
+    assert.equal(choicesFor(r.focus,s,c.policy).includes(r.id),!r.manual&&!x.archived&&!x.homeOnly,r.file)
     for(const n of r.gear)assert(!choicesFor(r.focus,{...s,excluded:[n]},c.policy).includes(r.id),r.file)
   }
 })

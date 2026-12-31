@@ -128,6 +128,37 @@ for(const {file,aliases,ids,sha256,title} of library){
 assert.equal(names.size,353)
 assert.equal(maleFiles.size,338)
 assert.equal(rows.length,1264)
+// Archive by stable ID. Keep old log, template and backup lookups intact.
+const review=JSON.parse(readFileSync('src/review.json','utf8'))
+const active=new Set(review.active)
+const regions=['chest','shoulders','triceps','abdominals','middle back','biceps','quadriceps','hamstrings','glutes','calves','forearms','neck','adductors','abductors','lats','traps','lower back']
+const muscles=s=>s?s.split(' ').map(n=>regions[n]):[]
+assert.equal(active.size,200)
+assert.equal(rows.filter(x=>active.has(x.id)).length,active.size)
+for(const x of rows){
+  if(!active.has(x.id)){x.archived=true;continue}
+  x.homeOnly=review.floor.includes(x.id)
+  x.kit=review.gear[x.id]
+  assert(Array.isArray(x.kit),x.name)
+  if(!x.kit.length)x.equipment='body'
+  else if(x.kit.some(n=>[14,15,16].includes(n)))x.equipment='cable'
+  else if(x.kit.includes(13))x.equipment='pull_up_bar'
+  else if(x.kit.includes(49))x.equipment='machine'
+  else if(x.kit.includes(26))x.equipment='barbell'
+  else if(x.kit.includes(18)||x.equipment==='body')x.equipment='other'
+  const change=review.edits[x.id]
+  if(change){
+    x.alias=[x.alias,x.name,x.title].filter(Boolean).join(' ')
+    Object.assign(x,change)
+    if(change.englishSteps)x.reviewedGuide=true
+  }
+  if(review.muscles[x.id]){
+    const [main,assist]=review.muscles[x.id].split('/')
+    x.primary=muscles(main)
+    x.secondary=muscles(assist)
+  }
+  assert(x.primary?.length&&[...x.primary,...x.secondary??[]].every(k=>regions.includes(k)),x.name)
+}
 writeFileSync('src/rules.generated.json',JSON.stringify(rules))
 const streams=new Set(rows.filter(x=>x.hd).map(x=>x.hd))
 const ready=new Map()

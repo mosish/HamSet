@@ -1,3 +1,4 @@
+import {availableAt} from './review.ts'
 import type {ExerciseKey} from './catalog'
 import type {Plan} from './migration'
 import type {Policy} from './compatibility'
@@ -20,13 +21,13 @@ const rotation='planfit:shoulder-external-and-internal-rotation',elbow='planfit:
 const core='planfit:kneeling-upper-back-rotation'
 const routines:ExerciseKey[][]=[
   [255,25],[25,rotation],[elbow,25],[core,'planfit:bird-dog'],[254,rotation],[elbow,25],
-  [march,96],[march,'planfit:hip-bridge'],[hip,'planfit:hip-bridge'],[march,96]
+  [march,96],[march,'planfit:stepback-handraise'],[hip,march],[march,96]
 ]
 export const labels=['سینه','سرشانه','پشت بازو','میان‌تنه','پشت','جلو بازو','چهارسر','پشت ران','باسن','ساق']
 const stretches:ExerciseKey[][]=[
   ['planfit:above-head-chest-stretch'],[676],[850],[785],['planfit:kneeling-lat-stretch'],
   ['planfit:seated-bent-knee-shoulder-flexor-depresor-retractor-stretch'],
-  ['planfit:standing-quadriceps-stretch'],[316],['planfit:single-leg-stretch'],['planfit:seated-calf-stretch']
+  ['planfit:standing-quadriceps-stretch'],['planfit:standing-hamstring-stretch'],['planfit:low-lunge'],[652]
 ]
 export function cooldowns(plan:Plan,policy:Policy){return warmups(plan,policy,stretches)}
 export function addCooldown(plan:Plan,ids:ExerciseKey[]):Plan{
@@ -44,7 +45,7 @@ export function warmups(plan:Plan,policy:Policy,table=routines){
   const ids:ExerciseKey[]=[]
   for(const slot of [0,1])for(const group of groups){
     const id=table[group]?.[slot]
-    if(id!==undefined&&policy.byId.has(id)&&!used.has(id)&&!policy.reason(id)){
+    if(id!==undefined&&availableAt(id,plan.creator?.home??policy.home)&&policy.byId.has(id)&&!used.has(id)&&!policy.reason(id)){
       used.add(id);ids.push(id)
     }
   }

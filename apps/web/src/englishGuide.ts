@@ -87,6 +87,7 @@ const matches:[RegExp,string][]=[
   [/crunch/,'crunch'],[/plank/,'plank'],[/leg-raise/,'legs'],[/walking|marching/,'step'],[/fly/,'fly'],[/curl/,'curl']
 ]
 export function englishGuide(x:Exercise){
+  if(x.reviewedGuide&&x.englishSteps)return x.englishSteps
   const custom=technique[String(x.id).replace(/^planfit:/,'')]
   if(custom)return custom.split('|')
   if(x.englishSteps?.length)return x.englishSteps

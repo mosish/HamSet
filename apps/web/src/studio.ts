@@ -1,3 +1,4 @@
+import {availableAt} from './review.ts'
 import {rule,holdSeconds,homeGear} from './coaching.ts'
 import type {ExerciseKey as Key} from './catalog'
 import type {Policy} from './compatibility'
@@ -26,16 +27,18 @@ const canonical=(id:Key,p:Policy)=>p.byId.get(id)?.id??id
 export function groupFor(id:Key,p:Policy){
   const k=canonical(id,p)
   if(rule(k))return rule(k)!.focus
+  if(k===820)return 12
   if(k===floorCalf)return 9
   for(const [g,list] of Object.entries(additions))if(list.some(s=>'planfit:'+s===k))return Number(g)
   return p.muscles.get(k)
 }
 export const needs=(id:Key,p:Policy)=>p.needs.get(canonical(id,p))??[]
 export const equipmentFor=(plan:Plan,p:Policy)=>[...new Set([...plan.before,...plan.ids,...plan.after].flatMap(id=>needs(id,p)))]
-const fits=(id:Key,s:Settings,p:Policy,profileOnly=false)=>p.suggest&&!p.reason(id)&&
+const fits=(id:Key,s:Settings,p:Policy,profileOnly=false)=>p.suggest&&availableAt(canonical(id,p),s.home)&&!p.reason(id)&&
   needs(id,p).every(n=>(!s.home||homeGear(n))&&(profileOnly||!s.excluded.includes(n)))
 export function choicesFor(g:number,s:Settings,p:Policy,profileOnly=false){
   const native=(p.expanded[g]??[]).map(([id])=>id)
+  if(g===12&&s.home)native.push(820)
   for(const [id,row] of p.byId){
     const r=rule(id)
     if(id===row.id&&r?.focus===g&&r.level<=s.level&&p.approved(id))native.push(id)
@@ -103,7 +106,7 @@ export function withPhase(plan:Plan,phase:'before'|'after',on:boolean,p:Policy):
     if(i<legs.length)candidates.push(legs[i]!)
     if(i<torso.length)candidates.push(torso[i]!)
   }
-  const ids=[...new Set(candidates.map(id=>canonical(id,p)))].filter(id=>p.suggest&&!used.has(id)&&!p.reason(id))
+  const ids=[...new Set(candidates.map(id=>canonical(id,p)))].filter(id=>p.suggest&&availableAt(id,plan.creator?.home??p.home)&&!used.has(id)&&!p.reason(id))
   if(plan.creator)ids.splice(Math.min(6,Math.floor(plan.creator.minutes/5)))
   else if(areas.every(lower))ids.splice(6)
   return phase==='before'?{...base,before:[...base.before,...ids]}:addCooldown(base,ids)
@@ -177,7 +180,7 @@ export function generateSession(s:Settings,c:Context,previous?:Plan){
     list.some(({id})=>{
       const kind=pattern(id,g,p)
       if(fatigued(id)||kinds.includes(kind)||!p.byId.get(id)?.hd)return false
-      if(groups.length>=4&&lower(g)&&!['lunge','kick','curl'].includes(kind))return false
+      if(groups.length>=4&&lower(g)&&!['lunge','kick','curl','abduction'].includes(kind))return false
       if((kind==='squat'&&kinds.includes('legPress'))||(kind==='legPress'&&kinds.includes('squat')))return false
       return !ids.includes(id)&&add(id,false)
     })

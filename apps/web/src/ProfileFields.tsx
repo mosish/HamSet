@@ -1,6 +1,7 @@
 import {bmiGuide} from './bmi'
 import type {Answers} from './profileStore'
 import {useState} from 'react'
+import {current} from './review'
 import type {Field} from './questionnaire'
 import {mandatory} from './profileStore'
 import './profileFields.css'
@@ -50,7 +51,7 @@ export function Question({field,values,answers,update}:{field:Field,values:strin
       {minutesOptions.map(n=><option key={n} value={n}>{fa(n)} دقیقه</option>)}
     </select></fieldset>
   if(typeof options==='object'){
-    const list=Object.entries(options)
+    const list=Object.entries(options).filter(([id])=>!['avoid','like'].includes(key)||current(Number(id))||values.includes(id))
     const items=list.map(([id,text])=>{
       const icon=choices[key]?.[Number(id)]
       return <label className="pick-card" key={id}>

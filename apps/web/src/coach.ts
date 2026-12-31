@@ -27,7 +27,7 @@ export function pattern(id:Key,g:number,p:Policy){
     case 10:return 'arm'
     case 6:return /lunge/.test(n)?'lunge':/leg press/.test(n)?'legPress':/extension/.test(n)?'extension':'squat'
     case 7:return /deadlift/.test(n)?'hinge':'curl'
-    case 8:return /bridge|thrust/.test(n)?'bridge':'kick'
+    case 8:return /abduction/.test(n)?'abduction':/bridge|thrust/.test(n)?'bridge':'kick'
     case 9:return 'calf'
     case 11:return 'shrug'
     default:return 'back'
@@ -75,7 +75,7 @@ export function lowerExtras(areas:number[],warm:boolean):Key[]{
     if(leg)list.push('planfit:standing-quadriceps-stretch')
     if(posterior)list.push(316)
     if(hip)list.push('planfit:low-lunge')
-    if(areas.includes(9))list.push('planfit:seated-calf-stretch')
+    if(areas.includes(9))list.push(652)
     if(areas.includes(12))list.push('planfit:single-leg-stretch')
     if(hip||posterior)list.push('planfit:standing-hamstring-stretch')
     if(posterior)list.push(652)
