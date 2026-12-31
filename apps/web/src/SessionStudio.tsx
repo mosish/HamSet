@@ -198,6 +198,7 @@ export function Studio({manual,mode,initial,policy,config,work,today,date,rows,a
             {phase==='ids'&&plan?.foundation&&!plan.uniformRest&&<small>استراحت · {fa(plan.foundation.rest[id]!)} ثانیه</small>}
           </>}
           {phase==='ids'&&kind&&<small>{families[kind]}{!asChoice&&plan?.creator&&!timed&&range?' · بازهٔ معمول '+fa(range.low)+' تا '+fa(range.high):''}</small>}
+          {phase==='ids'&&alternatives&&alternatives.length===0&&<small>با تنظیمات فعلی جایگزین سازگار پیدا نشد.</small>}
           {hint?<small>پیشنهاد شروع · {fa(hint)} کیلوگرم، در صورت آمادگی</small>:!!last?.kg&&<small>آخرین ثبت · {fa(last.kg)} کیلوگرم</small>}
         </div>
       </button>

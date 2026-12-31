@@ -1,5 +1,5 @@
 import {availableAt} from './review.ts'
-import {rule,holdSeconds,homeGear} from './coaching.ts'
+import {rule,holdSeconds,homeGear,shoulderAction} from './coaching.ts'
 import type {ExerciseKey as Key} from './catalog'
 import type {Policy} from './compatibility'
 import type {Preferences} from './planner'
@@ -239,7 +239,7 @@ export function replacements(plan:Plan,phase:Phase,index:number,s:Settings,p:Pol
     Number(perSide(id)===perSide(k))-Number(!!c&&movementGroups({...plan,ids:[k]},p).some(i=>recovery?.[i]?.remaining||c.tired.includes(i)))*4+Number(!!c&&!!lastSet(c.work,k,c.today)?.done)*2
   const others=plan.ids.filter((key,i)=>i!==index&&groupFor(key,p)===g)
   return choicesFor(g,s,p).filter(k=>!rule(k)?.optIn&&!used.has(k)&&
-    (original!=='rear'||pattern(k,g,p)==='rear')&&
+    (g!==1||shoulderAction(id)===shoulderAction(k))&&
     (!plan.creator||!others.some(x=>pattern(x,g,p)===pattern(k,g,p)))&&(!plan.foundation||
     p.expanded[g]?.some(([key])=>key===k)&&eligibleSlot(k,g,plan.foundation.rest[id]===120))).sort((a,b)=>score(b)-score(a))
 }

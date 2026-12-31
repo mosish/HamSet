@@ -18,7 +18,7 @@ async function check(engine,device,url){
     await p.getByText('ادامه به‌عنوان مهمان').click()
     await p.waitForFunction(()=>navigator.serviceWorker.controller!==null)
     await p.getByRole('button',{name:'حرکات',exact:true}).click()
-    await p.getByText('۲۰۲ حرکت').waitFor()
+    await p.getByText('۲۰۵ حرکت').waitFor()
     assert.equal(await p.locator('main section input[type=checkbox]').count(),0)
     const input=p.getByRole('searchbox')
     await input.fill('Dumbbell Bench Press')
@@ -44,7 +44,7 @@ async function check(engine,device,url){
     await p.locator('.entry').first().waitFor()
     assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
     await input.fill('')
-    await p.getByText('۲۰۲ حرکت').waitFor()
+    await p.getByText('۲۰۵ حرکت').waitFor()
     assert.deepEqual(await p.evaluate(async()=>{
       const resp=await fetch('./hd/m28-0e2ce02fbf69b50a.mp4',{headers:{Range:'bytes=0-31'}})
       return [resp.status,(await resp.arrayBuffer()).byteLength]
@@ -53,7 +53,7 @@ async function check(engine,device,url){
       await p.context().setOffline(true)
       await p.reload()
       await p.getByRole('button',{name:'حرکات',exact:true}).click()
-    await p.getByText('۲۰۲ حرکت').waitFor()
+    await p.getByText('۲۰۵ حرکت').waitFor()
       await input.fill('Barbell Bench Press')
       await p.locator('.entry').first().click()
       await p.locator('dialog li').first().waitFor()

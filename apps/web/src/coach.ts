@@ -1,4 +1,4 @@
-import {rule} from './coaching.ts'
+import {rule,shoulderAction} from './coaching.ts'
 import type {ExerciseKey as Key} from './catalog'
 import type {Policy} from './compatibility'
 import type {Work} from './migration'
@@ -11,9 +11,11 @@ export const families:Record<string,string>={
   press:'پرس',fly:'فلای',squat:'اسکوات',legPress:'پرس پا',lunge:'لانج',extension:'جلو ران',
   hinge:'خم شدن از لگن',curl:'خم کردن زانو',bridge:'پل باسن',kick:'باز کردن ران',
   calf:'بالا بردن پاشنه',back:'باز کردن تنه',row:'کشش افقی',pull:'کشش عمودی',
-  lateral:'نشر',arm:'خم کردن آرنج',triceps:'باز کردن آرنج',hold:'ثبات تنه',core:'میان‌تنه',shrug:'بالا بردن شانه'
+  front:'نشر جلو',yRaise:'نشر Y',lateral:'نشر جانب',arm:'خم کردن آرنج',triceps:'باز کردن آرنج',hold:'ثبات تنه',core:'میان‌تنه',shrug:'بالا بردن شانه'
 }
 export function pattern(id:Key,g:number,p:Policy){
+  const action=shoulderAction(id)
+  if(action)return action
   const spec=rule(id)
   if(spec)return spec.kind
   const n=p.byId.get(id)?.name.toLowerCase()??''

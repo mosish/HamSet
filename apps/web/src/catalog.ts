@@ -1,4 +1,4 @@
-import {rule} from './coaching.ts'
+import {rule,shoulderAction} from './coaching.ts'
 export type ExerciseKey = number | `planfit:${string}` | 'hamset:floor-calf'
 export interface Exercise {
   id: ExerciseKey
@@ -44,6 +44,7 @@ export function alternatives(rows:Exercise[],current:Exercise){
     if(x.archived||x.homeOnly&&!current.homeOnly||rule(x.id)?.manual||rule(x.id)?.optIn)return false
     if(x.extended || x.id===current.id || x.part!==current.part || (x.hd && x.hd===current.hd))return false
     if(x.group!==undefined && current.group!==undefined && x.group!==current.group)return false
+    if(shoulderAction(current.id)!==shoulderAction(x.id))return false
     const other=family(x)
     if(kind===0 || other===0 || (current.part==='leg' && kind>=0))return kind===other
     return true

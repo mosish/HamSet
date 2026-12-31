@@ -1,3 +1,4 @@
+import {alternatives} from '../src/catalog.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import catalog from '../src/catalog.generated.json' with {type:'json'}
@@ -221,4 +222,28 @@ test('Repeated shrug sessions favor an equivalent option without overriding a sa
   assert.notEqual(rotated,id)
   assert.equal(pattern(rotated,11,c.policy),'shrug')
   assert.equal(generateSession(s,c,original).plan.ids[0],id)
+})
+
+test('Reviewed variants require their exact kit and level across venue changes',()=>{
+  const c=profile(),p=c.policy
+  for(const [id,g,kit,min,home] of [[29029,5,[3],0,true],[29057,9,[34],1,false],[29063,1,[0,7],1,false]]){
+    const s=settings(c,g)
+    assert.deepEqual(needs(id,p),kit)
+    for(const level of [0,1,2]){
+      assert.equal(choicesFor(g,{...s,level},p).includes(id),level>=min,String(id))
+      assert.equal(choicesFor(g,{...s,level,home:true},p).includes(id),home&&level>=min,String(id))
+    }
+    for(const n of kit)assert(!choicesFor(g,{...s,excluded:[n]},p).includes(id))
+  }
+  for(const gear of [[],[0],[7],[50]])assert(!choicesFor(1,settings(c,1),profile(gear).policy).includes(29063))
+})
+test('Shoulder swaps keep the movement direction in Studio and the library',()=>{
+  const c=profile(),p=c.policy,s=settings(c,1)
+  const plan={...generateSession(s,c).plan,ids:[29063],before:[],after:[]}
+  assert.equal(pattern(29039,1,p),'yRaise')
+  assert.equal(pattern('planfit:dumbbell-front-raise',1,p),'front')
+  for(const ids of [replacements(plan,'ids',0,s,p,c),alternatives(catalog,p.byId.get(29063)).map(x=>x.id)]){
+    assert(ids.length)
+    assert(ids.every(id=>pattern(id,1,p)==='lateral'))
+  }
 })

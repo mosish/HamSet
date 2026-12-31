@@ -15,7 +15,8 @@ const preset=JSON.parse(source.match(/gymPreset=(\[.*?\])/)[1]).map(String)
 const today='2026-12-28'
 let sessions=0
 for(const [gym,gear] of Object.entries({preset,full:equipmentNames.map((_,i)=>String(i))})){
-  const seen=new Set()
+  const seen=new Set(),afterHistory=new Set()
+  let changed=0
   for(const level of [0,1,2]){
     const a={gear,level:[String(level)],goal:['1'],home:['0'],min:['50'],hold:['0'],days:['0','2','4']}
     const policy=equipmentPolicy(rows,groups,a)
@@ -34,11 +35,23 @@ for(const [gym,gear] of Object.entries({preset,full:equipmentNames.map((_,i)=>St
           assert(availableAt(id,false)&&!policy.reason(id),String(id))
         }
         for(const id of plan.ids){assert(candidates.includes(id));seen.add(id)}
+        const work=empty()
+        work.history=['2026-12-18','2026-12-20'].map(date=>({
+          date,done:true,total:plan.ids.length,sec:minutes*60,
+          log:plan.ids.map(id=>({id,j:1,time:0,kg:0,reps:12}))
+        }))
+        const next=generateSession({...base,minutes},{policy,prefs:{...prefs,goal,min:minutes},
+          work,date:today,today,tired:[]}).plan
+        assert(next?.ids.length&&estimate(next,policy)<=minutes)
+        assert.equal(new Set(next.ids).size,next.ids.length)
+        for(const id of next.ids){assert(candidates.includes(id));afterHistory.add(id)}
+        if(next.ids.some(id=>!plan.ids.includes(id)))changed++
         sessions++
       }
     }
     console.log(gym,level,options.size,'eligible')
   }
+  console.log(gym,afterHistory.size,'distinct after two repeats,',changed,'sessions with a new movement')
   console.log(gym,seen.size,'distinct main exercises selected')
 }
 assert.equal(sessions,1560)
