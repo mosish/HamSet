@@ -1,3 +1,4 @@
+import {assistance} from './coaching.ts'
 import {availableAt} from './review.ts'
 import {rule,holdSeconds,homeGear,sameAction} from './coaching.ts'
 import type {ExerciseKey as Key} from './catalog'
@@ -85,7 +86,7 @@ function target(id:Key,s:Settings,c:Context){
   const kind=pattern(id,groupFor(id,c.policy)??3,c.policy)
   const {reps:base,high}=dose(kind,s.level,c.prefs.goal)
   const limited=prev&&(!prev.done||prev.last.rir===0||prev.min<base)
-  const progress=prev?.done&&prev.consistent&&prev.min>=base&&(prev.last.rir??0)>=2
+  const progress=!assistance(id)&&prev?.done&&prev.consistent&&prev.min>=base&&(prev.last.rir??0)>=2
   const reps=limited?Math.min(base,prev.min||base):progress?Math.min(high,prev.min+1):base
   return {sets:Math.min(s.level+2,c.prefs.returning?2:4,limited?Math.max(1,prev.count):4,kind==='back'?3:4),reps}
 }

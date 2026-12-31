@@ -84,12 +84,12 @@ export function csv(entries:Result[],catalog:Exercise[]=[]){
     titles.set(x.id,title)
     if(x.legacyId!==undefined)titles.set(x.legacyId,title)
   }
-  const lines=['تاریخ میلادی,جلسه,وضعیت,زمان جلسه (ثانیه),شناسه حرکت,ست,تکرار,وزنه (کیلوگرم),حجم (کیلوگرم),زمان حرکت (ثانیه),نام حرکت,تکرار ذخیره']
+  const lines=['تاریخ میلادی,جلسه,وضعیت,زمان جلسه (ثانیه),شناسه حرکت,ست,تکرار,وزنه (کیلوگرم),حجم (کیلوگرم),زمان حرکت (ثانیه),نام حرکت,تکرار ذخیره,کمک دستگاه (کیلوگرم)']
   entries.forEach((h,i)=>{
     const head=[h.date,i+1,h.done?'کامل':'ناتمام']
-    if(!h.log.length)lines.push([...head,h.sec,'','','','','','','',''].join(','))
+    if(!h.log.length)lines.push([...head,h.sec,'','','','','','','','',''].join(','))
     h.log.forEach((s,j)=>lines.push([...head,j===0?h.sec:'',s.id,s.j??'',s.time?'':s.reps,
-      s.time?'':s.kg,s.time?'':(s.kg??0)*(s.reps??0),s.time&&typeof s.actual==='number'?s.actual:'',titles.get(s.id)??'',s.rir??''].join(',')))
+      s.time?'':s.kg,s.time?'':(s.kg??0)*(s.reps??0),s.time&&typeof s.actual==='number'?s.actual:'',titles.get(s.id)??'',s.rir??'',s.assistKg??''].join(',')))
   })
   return '\uFEFF'+lines.join('\r\n')
 }

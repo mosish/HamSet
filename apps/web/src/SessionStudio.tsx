@@ -199,7 +199,7 @@ export function Studio({manual,mode,initial,policy,config,work,today,date,rows,a
           </>}
           {phase==='ids'&&kind&&<small>{families[kind]}{!asChoice&&plan?.creator&&!timed&&range?' · بازهٔ معمول '+fa(range.low)+' تا '+fa(range.high):''}</small>}
           {phase==='ids'&&alternatives&&alternatives.length===0&&<small>با تنظیمات فعلی جایگزین سازگار پیدا نشد.</small>}
-          {hint?<small>پیشنهاد شروع · {fa(hint)} کیلوگرم، در صورت آمادگی</small>:!!last?.kg&&<small>آخرین ثبت · {fa(last.kg)} کیلوگرم</small>}
+          {last?.assistKg!==undefined?<small>کمک دستگاه (کیلوگرم) · {fa(last.assistKg)}</small>:hint?<small>پیشنهاد شروع · {fa(hint)} کیلوگرم، در صورت آمادگی</small>:!!last?.kg&&<small>آخرین ثبت · {fa(last.kg)} کیلوگرم</small>}
         </div>
       </button>
       {asChoice?<button aria-label={'انتخاب '+row.title} className="studio-icon" aria-pressed={swap?.id===id} onClick={()=>choose({...swap!,id})}>{swap?.id===id?'◉':'○'}</button>:

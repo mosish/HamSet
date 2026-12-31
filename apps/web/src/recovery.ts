@@ -5,7 +5,7 @@ import {validateWork,empty,type Work} from './migration'
 import {begin,transition,type Action} from './session'
 
 type Command={kind:'start',date:string,timed:ExerciseKey[],now:number}|
-  {kind:Action,now:number,values?:{kg:number,reps:number}}
+  {kind:Action,now:number,values?:import('./session').SetValues}
 const stamp=()=>({id:crypto.randomUUID(),version:1})
 const items=(rows:unknown[])=>rows.map(stamp)
 type Session=ReturnType<typeof stamp>&{queue:ReturnType<typeof items>,logs:ReturnType<typeof items>}

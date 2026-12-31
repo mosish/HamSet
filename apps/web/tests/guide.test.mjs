@@ -10,7 +10,7 @@ import catalog from '../src/catalog.generated.json' with {type:'json'}
 
 test('primary groups are unique, disjoint from assistants and drawable',()=>{
   const results=catalog.map(activation)
-  assert.equal(results.filter(x=>!x.estimated).length,296)
+  assert.equal(results.filter(x=>!x.estimated).length,299)
   assert.equal(results.filter(x=>x.primary.length).length,1258)
   for(const {primary,secondary} of results){
     const groups=[...primary,...secondary]
@@ -115,5 +115,5 @@ test('Batch six preserves source identity, anatomy, per-side counting and both g
     assert.equal(englishGuide(x).length,3)
     assert.deepEqual(englishGuide(x),x.englishSteps)
   }
-  for(const id of [29073,'planfit:assisted-pull-up','planfit:hip-thrust'])assert(catalog.find(x=>x.id===id).archived)
+  for(const id of [29073,'planfit:assisted-chin-up','planfit:assisted-dips','planfit:hip-thrust'])assert(catalog.find(x=>x.id===id).archived)
 })

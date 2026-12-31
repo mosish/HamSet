@@ -1,3 +1,4 @@
+import {assistance} from './coaching.ts'
 import {loadHint} from './coach.ts'
 import {perSide} from './foundation.ts'
 import {duration} from './extras.ts'
@@ -21,12 +22,13 @@ export function begin(w:Work,p:Plan,timed:(id:ExerciseKey)=>boolean,now:number):
       const last=[...h.log].reverse().find(x=>x.id===id&&x.kg!==undefined)
       if(last){kg=last.kg!;break}
     }
-    if(p.creator)kg=loadHint(w,id,date,target?.sets??p.sets,target?.reps??p.reps)??0
+    if(assistance(id))kg=0
+    else if(p.creator)kg=loadHint(w,id,date,target?.sets??p.sets,target?.reps??p.reps)??0
     for(let j=1;j<=(target?.sets??p.sets);j++)q.push({id,j,kg,reps:target?.reps??p.reps,time:holdSeconds(id)??(timed(id)?(id===551?p.foundation?.seconds??30:30):0),
       ...(p.creator?{coached:true}:{}),
       ...((p.creator||rule(id)?.side)&&perSide(id)?{eachSide:true}:{}),
       ...(p.foundation&&!p.uniformRest?{restAfter:p.foundation.rest[id]}:{}),
-      ...(spec?.raise[id]&&j===1&&target?.sets===p.sets?{raiseFrom:spec.raise[id]}:{})})
+      ...(!assistance(id)&&spec?.raise[id]&&j===1&&target?.sets===p.sets?{raiseFrom:spec.raise[id]}:{})})
   }
   p.after.forEach(stretch)
   if(!q.length)throw Error('Empty plan')
@@ -34,7 +36,8 @@ export function begin(w:Work,p:Plan,timed:(id:ExerciseKey)=>boolean,now:number):
   return {...w,run:{...(spec?{slot:spec.slot}:{}),date,q,log:[],i:0,rest:p.rest,resting:false,elapsed:0,since:now,until:q[0]!.time}}
 }
 export type Action='pause'|'resume'|'finish'|'complete'|'skip'|'extend'|'endRest'
-export function transition(w:Work,action:Action,now:number,values?:{kg:number,reps:number,rir?:number}):Work{
+export type SetValues={kg:number,reps:number,rir?:number,assistKg?:number}
+export function transition(w:Work,action:Action,now:number,values?:SetValues):Work{
   if(!w.run)throw Error('Missing session')
   const r={...w.run,q:[...w.run.q],log:[...w.run.log]}
   const sec=seconds(r,now),x=r.q[r.i]!
@@ -58,13 +61,17 @@ export function transition(w:Work,action:Action,now:number,values?:{kg:number,re
     if(x.j&&!x.time){
       if(!values||!Number.isFinite(values.kg)||values.kg<0||!Number.isSafeInteger(values.reps)||values.reps<1)throw Error('Invalid set')
       if(values.rir!==undefined&&(!Number.isInteger(values.rir)||values.rir<0||values.rir>10))throw Error('Invalid RIR')
+      const mode=assistance(x.id)
+      if(mode&&values.kg!==0)throw Error('Assistance is not resistance')
+      if(mode==='machine'?(values.assistKg===undefined||!Number.isFinite(values.assistKg)||values.assistKg<0):values.assistKg!==undefined)
+        throw Error('Invalid assistance')
       Object.assign(entry,values)
     }
     r.log.push(entry)
   }
   if(++r.i===r.q.length)return finish()
   const next=r.q[r.i]!
-  if(values&&action==='complete'&&x.id===next.id&&next.j)r.q[r.i]={...next,kg:values.kg}
+  if(values&&action==='complete'&&x.id===next.id&&next.j)r.q[r.i]={...next,kg:values.kg,...(values.assistKg!==undefined?{assistKg:values.assistKg}:{})}
   r.resting=Boolean(action==='complete'&&x.j&&next.j&&r.rest)
   r.until=sec+(r.resting?(x.restAfter??r.rest):Number(next.time))
   return {...w,run:r}

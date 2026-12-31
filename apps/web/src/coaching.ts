@@ -18,6 +18,10 @@ export const holdSeconds=(id:ExerciseKey)=>rule(id)?.seconds
 export function homeGear(id:number){
   return id<6 || (id>=50 && id<=65) || [66,72,74,75].includes(id)
 }
+export function assistance(id:ExerciseKey){
+  if(id==='planfit:assisted-pull-up')return 'machine'
+  if(id==='planfit:band-assisted-pull-up'||id==='planfit:band-assisted-chin-up')return 'band'
+}
 export function shoulderAction(id:ExerciseKey){
   if(id==='planfit:dumbbell-front-raise')return 'front'
   if(id===29039)return 'yRaise'
@@ -35,6 +39,8 @@ const actions:Record<string,string>={
   'planfit:barbell-shrug':'shrug',
   'planfit:dumbbell-shrug':'shrug',
   'planfit:cable-shrug':'shrug',
+  'planfit:assisted-pull-up':'assistedOverhand','planfit:band-assisted-pull-up':'assistedOverhand',
+  'planfit:band-assisted-chin-up':'assistedUnderhand',
   'planfit:hip-bridge':'floorBridge',702:'floorBridge',
   'planfit:bicycle-crunch':'bicycle','planfit:standing-bicycle':'bicycle',
   'planfit:one-arm-kettlebell-row':'oneArmRow',495:'oneArmRow',

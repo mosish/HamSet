@@ -1,3 +1,4 @@
+import {assistance} from './coaching.ts'
 import {summarize,matchedPerformance} from './analytics.ts'
 import type {Exercise,ExerciseKey} from './catalog'
 import type {Plan,Work,Target} from './migration'
@@ -92,7 +93,7 @@ export function foundation(work:Work,today:string,row:Slot,rows:Slot[],choices:G
     const comparable=last&&prior&&last.date!==prior.date&&third?.date!==prior.date&&last.count===prior.count&&
       !!last.kg&&last.kg===prior.kg
     const hold=last&&(!last.done||last.rir===0||last.min<base||comparable&&last.volume<prior.volume)
-    const extra=p.level===2&&week===3&&ids.length<2&&compound&&last?.done&&
+    const extra=!assistance(id)&&p.level===2&&week===3&&ids.length<2&&compound&&last?.done&&
       last.min>=base+1&&(last.rir??0)>=2&&!hold
     const cost=(perSide(id)?90:50)+rest
     const remainingMain=list.filter(x=>x.compound).length-ids.length-1
@@ -103,7 +104,7 @@ export function foundation(work:Work,today:string,row:Slot,rows:Slot[],choices:G
     const goal=base+reps-8-Number(!!extra&&count>sets)
     const target=!last?base:hold?Math.max(1,Math.min(goal,last.min||base)):week===4?base:Math.min(goal,last.min+1)
     if(hold)spec.held.push(id)
-    if(gear.length&&week>1&&week!==4&&!hold&&!extra&&comparable&&last.done&&prior.done&&last.kg&&
+    if(!assistance(id)&&gear.length&&week>1&&week!==4&&!hold&&!extra&&comparable&&last.done&&prior.done&&last.kg&&
        last.min>=base+2&&prior.min>=base+2&&(last.rir??0)>=2&&(prior.rir??0)>=2&&count===last.count)
       spec.raise[id]=last.kg
     const reasons=[gear.length?'تجهیزات در دسترس':'بدون وسیله']
