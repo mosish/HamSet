@@ -1,0 +1,45 @@
+// Compare eligibility with actual selection using identical cold-start inputs.
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import rows from '../src/catalog.generated.json' with {type:'json'}
+import groups from '../src/groups.generated.json' with {type:'json'}
+import {equipmentPolicy} from '../src/compatibility.ts'
+import {preparePlan} from '../src/profileStore.ts'
+import {empty} from '../src/migration.ts'
+import {initialSettings,choicesFor,generateSession,names,estimate} from '../src/studio.ts'
+import {equipmentNames} from '../src/questionnaire.ts'
+import {availableAt} from '../src/review.ts'
+
+const source=readFileSync(new URL('../src/Equipment.tsx',import.meta.url),'utf8')
+const preset=JSON.parse(source.match(/gymPreset=(\[.*?\])/)[1]).map(String)
+const today='2026-12-28'
+let sessions=0
+for(const [gym,gear] of Object.entries({preset,full:equipmentNames.map((_,i)=>String(i))})){
+  const seen=new Set()
+  for(const level of [0,1,2]){
+    const a={gear,level:[String(level)],goal:['1'],home:['0'],min:['50'],hold:['0'],days:['0','2','4']}
+    const policy=equipmentPolicy(rows,groups,a)
+    const {prefs}=preparePlan(policy.expanded,a)
+    const options=new Set()
+    for(let g=0;g<names.length;g++){
+      const base={...initialSettings(undefined,policy,prefs),groups:[g],full:false,warm:true,cool:true}
+      const candidates=choicesFor(g,base,policy)
+      for(const id of candidates)options.add(id)
+      for(let goal=0;goal<5;goal++)for(const minutes of [20,50,70,90]){
+        const {plan}=generateSession({...base,minutes},{policy,prefs:{...prefs,goal,min:minutes},
+          work:empty(),date:today,today,tired:[]})
+        assert(plan?.ids.length&&estimate(plan,policy)<=minutes,JSON.stringify({gym,level,g,goal,minutes}))
+        assert.equal(new Set(plan.ids).size,plan.ids.length)
+        for(const id of [...plan.before,...plan.ids,...plan.after]){
+          assert(availableAt(id,false)&&!policy.reason(id),String(id))
+        }
+        for(const id of plan.ids){assert(candidates.includes(id));seen.add(id)}
+        sessions++
+      }
+    }
+    console.log(gym,level,options.size,'eligible')
+  }
+  console.log(gym,seen.size,'distinct main exercises selected')
+}
+assert.equal(sessions,1560)
+console.log(sessions,'sessions passed')

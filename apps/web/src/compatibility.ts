@@ -114,7 +114,7 @@ const alternatives=[
   ['knee-push-up','pec-deck-fly','cable-chest-press','incline-chest-press-machine','kettlebell-push-up'],
   ['standing-lateral-raise-machine','band-overhead-press','bodyweight-overhead-press','air-lateral-raise'],
   ['seated-dips-machine','kneeling-triceps-extension'],
-  ['abdominal-machine','reverse-crunch','standing-bicycle','cable-crunch','hanging-knee-raise'],
+  ['abdominal-machine','reverse-crunch','standing-bicycle','cable-crunch'],
   ['band-bent-over-row','kettlebell-row','barbell-row','lying-lat-pulldown'],
   ['barbell-bicep-curl','ez-bar-bicep-curl','band-bicep-curl','cable-bicep-curl'],
   ['seated-leg-press','leg-extension','kettlebell-goblet-squat','lunge'],

@@ -186,6 +186,10 @@ For a release check, prepare the required media before building with `REQUIRE_HD
 
 </details>
 
+## Phase 4 development
+
+See the [Phase 3 closeout and Phase 4 handoff](docs/PHASE-4-HANDOFF.md) for the baseline, eight priorities, build instructions and open acceptance checks. The device test stays on version 30.
+
 ## Device test 30 · Phase 3 integration
 
 The active library has 200 entries with video, Persian and English instructions, required equipment and explicit muscle groups. The two treadmill phases share one demonstration. New gym sessions omit ten floor-lying moves. Home sessions can use them when equipment and profile restrictions allow. Search, substitutions and new plans exclude 1,064 archived entries. Previously saved workouts and backups retain their IDs.

@@ -193,3 +193,32 @@ test('Each duration supports treadmill placement without duplicate intervals or 
     validateWork(JSON.parse(JSON.stringify(work)),new Set(p.byId.keys()))
   }
 })
+
+test('Phase 4 reviewed movements respect equipment, venue, difficulty and substitution targets',()=>{
+  const face='planfit:face-pull',knee='planfit:haining-knee-raise'
+  const c=profile([13,14,15,16,28,63,74]),p=c.policy
+  for(const [id,g,kit] of [[face,1,[15,74]],[29026,6,[16,63]],[knee,3,[13]]]){
+    const s=settings(c,g)
+    assert(choicesFor(g,s,p).includes(id))
+    for(const n of kit)assert(!choicesFor(g,{...s,excluded:[n]},p).includes(id))
+    assert(!choicesFor(g,{...s,level:0},p).includes(id))
+    assert(!choicesFor(g,{...s,home:true},p).includes(id))
+    assert(!choicesFor(g,s,profile(kit,{status:['2']}).policy).includes(id))
+  }
+  const s=settings(c,1)
+  const plan={...generateSession(s,c).plan,ids:[face],before:[],after:[]}
+  const swaps=replacements(plan,'ids',0,s,p,c)
+  assert(swaps.includes('planfit:reverse-cable-fly')&&swaps.includes('planfit:pec-deck-rear-delt'))
+  assert(swaps.every(k=>pattern(k,1,p)==='rear'))
+  assert(!choicesFor(6,{...settings(c,6),level:2},profile([16,63],{avoid:[String(29026)]}).policy).includes(29026))
+})
+test('Repeated shrug sessions favor an equivalent option without overriding a saved session',()=>{
+  const c=profile([0,5]),s=settings(c,11)
+  const original=generateSession(s,c).plan
+  const id=original.ids[0]
+  c.work.history=['2026-12-18','2026-12-20'].map(date=>({date,done:true,total:1,sec:60,log:[{id,j:1,time:0,kg:8,reps:12}]}))
+  const rotated=generateSession(s,c).plan.ids[0]
+  assert.notEqual(rotated,id)
+  assert.equal(pattern(rotated,11,c.policy),'shrug')
+  assert.equal(generateSession(s,c,original).plan.ids[0],id)
+})

@@ -1,6 +1,6 @@
 # Phase 3 — Foundation
 
-**Current status** HamSet is pre-launch. The owner authorized final QA, integration into main and an update to the existing device test site. Read the [QA report and exercise review](PHASE-3-QA.md) for the current results and remaining acceptance gates. Earlier deployment and test notes below are historical.
+**Closed for development at v30-phase3.** The earlier test authorization is historical. Keep device test 30 unchanged. See the [Phase 4 handoff](../../docs/PHASE-4-HANDOFF.md).
 
 ## Device test 30 · Phase 3 integration
 

@@ -133,7 +133,11 @@ const review=JSON.parse(readFileSync('src/review.json','utf8'))
 const active=new Set(review.active)
 const regions=['chest','shoulders','triceps','abdominals','middle back','biceps','quadriceps','hamstrings','glutes','calves','forearms','neck','adductors','abductors','lats','traps','lower back']
 const muscles=s=>s?s.split(' ').map(n=>regions[n]):[]
-assert.equal(active.size,200)
+assert.equal(active.size,review.active.length)
+for(const [id,spec] of Object.entries(review.prescriptions)){
+  assert(active.has(id)&&!rules[id]&&[0,1,2].includes(spec.level),id)
+  rules[id]={...spec,gear:review.gear[id]}
+}
 assert.equal(rows.filter(x=>active.has(x.id)).length,active.size)
 for(const x of rows){
   if(!active.has(x.id)){x.archived=true;continue}
