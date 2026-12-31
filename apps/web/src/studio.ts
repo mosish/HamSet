@@ -144,7 +144,7 @@ export function generateSession(s:Settings,c:Context,previous?:Plan){
       const kit=needs(id,p)
       const style=[false,kit.some(n=>n<6),kit.some(n=>n>=12&&n<50),!kit.length][prefs.style??0]
       const kind=pattern(id,g,p)
-      const rotate=['rear','lateral','shrug','hammer','fly','triceps','calf','abduction','sideBend','wristFlexion','bicycle'].includes(kind)&&
+      const rotate=['rear','lateral','shrug','hammer','fly','triceps','calf','abduction','sideBend','wristFlexion','wristExtension','bicycle'].includes(kind)&&
         recent.length===2&&recent.every(h=>h.done&&h.log.some(x=>x.j&&(!x.time||x.actual!==0)&&canonical(x.id,p)===id))&&
         !previous?.ids.includes(id)&&!prefs.likes?.includes(Number(id))&&
         options.some(k=>k!==id&&sameAction(id,k)&&pattern(k,g,p)===kind&&!fatigued(k)&&!rule(k)?.optIn)

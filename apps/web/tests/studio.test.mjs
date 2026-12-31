@@ -437,3 +437,36 @@ test('Repeated floor crunches allow a bicycle variation only after recovery',()=
   c.work.history[1].done=false
   assert(!generateSession(s,c).plan.ids.includes(bike))
 })
+
+test('Wrist prescriptions require the demonstrated setup and never swap opposing actions',()=>{
+  for(const [id,kit,level,peer,blocked] of [
+    ['planfit:reverse-dumbbell-wrist-curl',[0,6],0,29084,29108],
+    ['planfit:reverse-barbell-wrist-curl',[5,6],1,29055,29108],
+    [29084,[16,6],0,29055,'planfit:cable-wrist-curl'],
+    ['planfit:cable-wrist-curl',[16,6],0,29108,29084],
+    [29025,[16],1,29047,29084]
+  ]){
+    const c=profile(),p=c.policy,s=settings(c,10)
+    assert.deepEqual(p.byId.get(id).kit,kit)
+    for(const n of [0,1,2])assert.equal(choicesFor(10,{...s,level:n},p).includes(id),n>=level,String(id))
+    for(const k of kit)assert(!choicesFor(10,{...s,excluded:[k]},p).includes(id))
+    assert(!choicesFor(10,{...s,home:true},p).includes(id))
+    const plan={...generateSession(s,c).plan,ids:[id],before:[],after:[]}
+    const swaps=replacements(plan,'ids',0,s,p,c)
+    assert(swaps.includes(peer)&&!swaps.includes(blocked),JSON.stringify({id,swaps}))
+    assert(!alternatives(catalog,p.byId.get(id)).some(x=>x.id===blocked))
+  }
+})
+
+test('Repeated wrist extensions rotate to an available extensor while saved selections stay stable',()=>{
+  const c=profile(),s={...settings(c,10),minutes:50}
+  const original=generateSession(s,c).plan
+  const id='planfit:reverse-barbell-wrist-curl'
+  assert(original.ids.includes(id))
+  c.work.history=['2026-12-18','2026-12-20'].map(date=>({date,done:true,sec:120,total:1,log:[{id,j:1,time:0,kg:2,reps:12,rir:2}]}))
+  const rotated=generateSession(s,c).plan.ids
+  assert(!rotated.includes(id))
+  assert(rotated.some(k=>pattern(k,10,c.policy)==='wristExtension'))
+  assert(generateSession(s,c,original).plan.ids.includes(id))
+  assert(generateSession({...s,excluded:[0,3,16]},c).plan.ids.includes(id))
+})

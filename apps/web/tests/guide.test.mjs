@@ -10,7 +10,7 @@ import catalog from '../src/catalog.generated.json' with {type:'json'}
 
 test('primary groups are unique, disjoint from assistants and drawable',()=>{
   const results=catalog.map(activation)
-  assert.equal(results.filter(x=>!x.estimated).length,299)
+  assert.equal(results.filter(x=>!x.estimated).length,302)
   assert.equal(results.filter(x=>x.primary.length).length,1258)
   for(const {primary,secondary} of results){
     const groups=[...primary,...secondary]
@@ -40,7 +40,7 @@ test('Restored variants retain reviewed anatomy, limb timing and media identity'
     const spec=coaching.find(x=>x.id===id)
     assert([spec.previewHash,media.find(x=>x.file===spec.file).sha256].includes(row.stream.hash))
   }
-  for(const id of [29041,29078,29084])assert(catalog.find(x=>x.id===id).archived)
+  for(const id of [29041,29078])assert(catalog.find(x=>x.id===id).archived)
 })
 
 test('Batch three videos, anatomy and guides match the reviewed setup',()=>{
@@ -116,4 +116,26 @@ test('Batch six preserves source identity, anatomy, per-side counting and both g
     assert.deepEqual(englishGuide(x),x.englishSteps)
   }
   for(const id of [29073,'planfit:assisted-chin-up','planfit:assisted-dips','planfit:hip-thrust'])assert(catalog.find(x=>x.id===id).archived)
+})
+
+import {emphasis} from '../src/coaching.ts'
+test('Reviewed male wrist clips distinguish extensors and flexors with bilateral timing',()=>{
+  for(const [id,file,extension] of [
+    ['planfit:reverse-dumbbell-wrist-curl','dumbbell-wrist-extension',true],
+    ['planfit:reverse-barbell-wrist-curl','barbell-wrist-extension',true],
+    ['planfit:cable-wrist-curl','cable-wrist-curl',false],
+    [29084,'reverse-cable-wrist-curl',true],[29025,'cable-standing-back-wrist-curl',false]
+  ]){
+    const row=catalog.find(x=>x.id===id),source=media.find(x=>x.file===file)
+    assert(!row.archived)
+    assert.equal(row.hd,'m28-'+source.sha256.slice(0,16))
+    assert([source.sha256,coaching.find(x=>x.id===id)?.previewHash].includes(row.stream.hash))
+    assert.deepEqual(activation(row),{primary:[10],secondary:[],estimated:false})
+    assert.equal(perSide(id),false)
+    assert.equal(emphasis(id),extension?'wristExtension':'wristFlexion')
+    assert.equal(row.steps.length,3)
+    assert.deepEqual(englishGuide(row),row.englishSteps)
+    assert.match(row.steps.join(' '),extension?/از رو|رو به پایین/:/از زیر|رو به عقب/)
+    assert.match(englishGuide(row).join(' '),extension?/overhand|palms down/:/underhand|palms facing back/)
+  }
 })

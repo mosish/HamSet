@@ -65,11 +65,14 @@ export function swapAction(id:ExerciseKey){
 }
 // Describes the emphasis of reviewed variants, without adding new recovery groups.
 export const emphasisLabels={
+  wristExtension:'بازکننده‌های مچ',wristFlexion:'خم‌کننده‌های مچ',
   upperChest:'بالای سینه',midChest:'میانهٔ سینه',
   front:'جلوی سرشانه',lateral:'بخش جانبی سرشانه',rear:'پشت سرشانه'
 }
 export function emphasis(id:ExerciseKey):keyof typeof emphasisLabels|undefined{
   switch(swapAction(id)){
+    case 'wristExtension':return 'wristExtension'
+    case 'wristFlexion':return 'wristFlexion'
     case 'inclinePress':case 'inclineFly':return 'upperChest'
     case 'horizontalPress':case 'horizontalFly':return 'midChest'
     case 'front':return 'front'
