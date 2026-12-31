@@ -470,3 +470,47 @@ test('Repeated wrist extensions rotate to an available extensor while saved sele
   assert(generateSession(s,c,original).plan.ids.includes(id))
   assert(generateSession({...s,excluded:[0,3,16]},c).plan.ids.includes(id))
 })
+
+test('Push-up variants respect support, experience, return status and grip',()=>{
+  const c=profile(),p=c.policy
+  for(const [slug,g,kit,level] of [['incline',0,[63],0],['decline',0,[6],1],['wide',0,[],1],['diamond',2,[],1]]){
+    const id='planfit:'+slug+'-push-up',s=settings(c,g)
+    assert.deepEqual(p.byId.get(id).kit,kit)
+    assert(choicesFor(g,s,p).includes(id),slug)
+    assert.equal(choicesFor(g,{...s,level:0},p).includes(id),!level)
+    assert.equal(choicesFor(g,s,profile(all,{status:['2']}).policy).includes(id),!level)
+    assert.equal(choicesFor(g,{...s,home:true},p).includes(id),slug!=='decline')
+    assert.equal(choicesFor(g,s,profile([]).policy).includes(id),!kit.length)
+    if(kit.length)assert(!choicesFor(g,{...s,excluded:kit},p).includes(id))
+    const plan={...generateSession(s,c).plan,ids:[id],before:[],after:[]}
+    const swaps=replacements(plan,'ids',0,s,p,c)
+    assert.deepEqual(swaps,slug==='diamond'?[29030]:[])
+    assert(!alternatives(catalog,p.byId.get(id)).some(x=>[580,'planfit:knee-push-up'].includes(x.id)))
+  }
+})
+
+import {loadHint} from '../src/coach.ts'
+test('Support equipment does not turn a bodyweight push-up into a load recommendation',()=>{
+  for(const slug of ['incline','decline','wide','diamond']){
+    const id='planfit:'+slug+'-push-up'
+    const work=empty()
+    work.history=[{date:'2026-12-20',done:true,sec:120,total:1,log:[{id,j:1,time:0,kg:5,reps:12,rir:2}]}]
+    assert.equal(loadHint(work,id,today,1,8),undefined)
+  }
+})
+
+test('Wide push-ups follow comfortable floor sets only at the ceiling and preserve user choices',()=>{
+  const c=profile([],{home:['1']}),s=settings(c,0),wide='planfit:wide-push-up'
+  const original=generateSession(s,c).plan
+  assert(original.ids.includes(580))
+  c.work.history=['2026-12-18','2026-12-20'].map(date=>({date,done:true,sec:120,total:1,log:[{id:580,j:1,time:0,kg:0,reps:10,rir:2}]}))
+  assert(generateSession(s,c).plan.ids.includes(wide))
+  assert(!generateSession(s,c,original).plan.ids.includes(wide))
+  assert(!generateSession(s,{...c,tired:[0]}).plan.ids.includes(wide))
+  assert(!generateSession(s,{...c,prefs:{...c.prefs,likes:[580]}}).plan.ids.includes(wide))
+  for(const change of [{rir:1},{rir:undefined},{reps:9},{kg:2}]){
+    const work=structuredClone(c.work)
+    Object.assign(work.history[0].log[0],change)
+    assert(!generateSession(s,{...c,work}).plan.ids.includes(wide))
+  }
+})

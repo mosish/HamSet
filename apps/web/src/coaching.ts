@@ -9,6 +9,7 @@ interface Prescription {
   side?:boolean
   seconds?:number
   compound?:boolean
+  bodyweight?:boolean
   optIn?:boolean
   manual?:boolean
 }
@@ -45,6 +46,8 @@ const actions:Record<string,string>={
   'planfit:bicycle-crunch':'bicycle','planfit:standing-bicycle':'bicycle',
   'planfit:one-arm-kettlebell-row':'oneArmRow',495:'oneArmRow',
   'planfit:pike-push-up':'pike',
+  'planfit:incline-push-up':'handsElevated','planfit:decline-push-up':'feetElevated',
+  'planfit:wide-push-up':'widePushUp','planfit:diamond-push-up':'closePushUp',29030:'closePushUp',
   29036:'frontElevatedSplit',29095:'smithHinge',
   29061:'supportedRow','planfit:incline-row':'supportedRow',29065:'supportedRow',
   29069:'forwardLunge','planfit:lunge':'forwardLunge','planfit:dumbbell-lunge':'forwardLunge',
@@ -73,8 +76,8 @@ export function emphasis(id:ExerciseKey):keyof typeof emphasisLabels|undefined{
   switch(swapAction(id)){
     case 'wristExtension':return 'wristExtension'
     case 'wristFlexion':return 'wristFlexion'
-    case 'inclinePress':case 'inclineFly':return 'upperChest'
-    case 'horizontalPress':case 'horizontalFly':return 'midChest'
+    case 'feetElevated':case 'inclinePress':case 'inclineFly':return 'upperChest'
+    case 'widePushUp':case 'horizontalPress':case 'horizontalFly':return 'midChest'
     case 'front':return 'front'
     case 'lateral':return 'lateral'
     case 'rear':return 'rear'

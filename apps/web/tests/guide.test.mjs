@@ -10,7 +10,7 @@ import catalog from '../src/catalog.generated.json' with {type:'json'}
 
 test('primary groups are unique, disjoint from assistants and drawable',()=>{
   const results=catalog.map(activation)
-  assert.equal(results.filter(x=>!x.estimated).length,302)
+  assert.equal(results.filter(x=>!x.estimated).length,306)
   assert.equal(results.filter(x=>x.primary.length).length,1258)
   for(const {primary,secondary} of results){
     const groups=[...primary,...secondary]
@@ -138,4 +138,27 @@ test('Reviewed male wrist clips distinguish extensors and flexors with bilateral
     assert.match(row.steps.join(' '),extension?/از رو|رو به پایین/:/از زیر|رو به عقب/)
     assert.match(englishGuide(row).join(' '),extension?/overhand|palms down/:/underhand|palms facing back/)
   }
+})
+
+test('Push-up guides match the male source, support height, hand position and target',()=>{
+  for(const [slug,source,main,assist,fa,en] of [
+    ['incline','incline',[0],[2,1,3],/استپ/,/hands.*step/],
+    ['decline','decline',[0],[2,1,3],/پنجه‌ها.*نیمکت/,/toes.*bench/],
+    ['wide','wide-grip',[0],[2,1,3],/بازتر/,/wider/],
+    ['diamond','diamond',[2],[0,1,3],/لوزی/,/diamond/]
+  ]){
+    const row=catalog.find(x=>x.id==='planfit:'+slug+'-push-up')
+    assert(!row.archived)
+    assert.equal(row.stream.hash,media.find(x=>x.file===source+'-push-up').sha256)
+    assert.deepEqual(activation(row),{primary:main,secondary:assist,estimated:false})
+    assert.equal(row.equipment,'body')
+    assert.equal(row.part,slug==='diamond'?'triceps':'chest')
+    assert.equal(row.steps.length,3)
+    assert.equal(englishGuide(row).length,3)
+    assert.match(row.steps[0],fa)
+    assert.match(englishGuide(row)[0],en)
+    assert.equal(perSide(row.id),false)
+  }
+  assert.equal(emphasis('planfit:decline-push-up'),'upperChest')
+  assert(catalog.find(x=>x.id==='planfit:handstand-push-up').archived)
 })

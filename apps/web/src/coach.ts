@@ -63,7 +63,7 @@ export function recentSet(work:Work,id:Key,today:string){
 // Offer a previously demonstrated load only when the new prescription is comparable.
 export function loadHint(work:Work,id:Key,today:string,sets:number,reps:number){
   const h=recentSet(work,id,today)
-  if(assistance(id)||rule(id)?.optIn||rule(id)?.seconds)return
+  if(assistance(id)||rule(id)?.bodyweight||rule(id)?.optIn||rule(id)?.seconds)return
   if(!h?.done||!h.consistent||!h.last.kg||h.count<sets||h.min<reps||h.last.time)return
   return h.last.kg
 }

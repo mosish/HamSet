@@ -104,7 +104,7 @@ export function foundation(work:Work,today:string,row:Slot,rows:Slot[],choices:G
     const goal=base+reps-8-Number(!!extra&&count>sets)
     const target=!last?base:hold?Math.max(1,Math.min(goal,last.min||base)):week===4?base:Math.min(goal,last.min+1)
     if(hold)spec.held.push(id)
-    if(!assistance(id)&&gear.length&&week>1&&week!==4&&!hold&&!extra&&comparable&&last.done&&prior.done&&last.kg&&
+    if(!assistance(id)&&!rule(id)?.bodyweight&&gear.length&&week>1&&week!==4&&!hold&&!extra&&comparable&&last.done&&prior.done&&last.kg&&
        last.min>=base+2&&prior.min>=base+2&&(last.rir??0)>=2&&(prior.rir??0)>=2&&count===last.count)
       spec.raise[id]=last.kg
     const reasons=[gear.length?'تجهیزات در دسترس':'بدون وسیله']

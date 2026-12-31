@@ -153,7 +153,15 @@ export function generateSession(s:Settings,c:Context,previous?:Plan){
         !prefs.likes?.includes(192)&&!c.tired.includes(-1)&&!fatigued(id)&&
         recent.length===2&&recent.every(h=>h.done&&!h.log.some(x=>x.id===id)&&
           h.log.some(x=>x.id===192&&x.j&&x.reps&&x.rir!==0)&&!h.log.some(x=>x.id===192&&x.rir===0))
-      const technique=alternate?2.5:kind==='lunge'&&id==='planfit:dumbbell-backward-lunge'?2:
+      // Vary unweighted floor presses only after two comfortable sessions at the rep ceiling.
+      const wide=id==='planfit:wide-push-up'&&s.home&&!previous&&options.includes(580)&&
+        !prefs.likes?.includes(580)&&!c.tired.includes(-1)&&!fatigued(id)&&recent.length===2&&
+        recent.every(h=>{
+          const sets=h.log.filter(x=>x.id===580&&x.j)
+          return h.done&&sets.length>0&&!h.log.some(x=>x.id===id)&&sets.every(x=>
+            x.kg===0&&(x.rir??0)>=2&&(x.reps??0)>=dose('press',s.level,prefs.goal).high)
+        })
+      const technique=alternate||wide?2.5:kind==='lunge'&&id==='planfit:dumbbell-backward-lunge'?2:
         kind==='hinge'&&s.level>0&&groups.includes(12)?-2:kind==='legPress'?2:0
       const unilateral=s.minutes>=50&&s.level>0&&[1,4,5,8].includes(g)&&perSide(id)?1:0
       const compound=g<=4&&['row','pull','press'].includes(kind)&&g!==2?2:0
