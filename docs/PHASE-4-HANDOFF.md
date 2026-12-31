@@ -55,3 +55,42 @@ Local Phase 4 build verification covered 648 joins, 1,117 streams and 246 offlin
 - Required-HD preparation, TypeScript, 81 tests, 420 legacy comparisons and an isolated Vite build passed. Local release checks verified 648 joins, 1,117 streams and 249 offline files. No deployment or cloud writes.
 - Still open before sign-off: remaining muscle subdivisions, advanced prerequisites, broader manual and course swap checks, real-device and multi-account testing, upgrade testing and independent coaching review.
 - Local browser emulation passed on Pixel 7 (Chrome) and iPhone 13 (WebKit 2336 with Playwright 1.62). Earlier mismatched WebKit runs did not complete.
+
+## Phase 4 progress · third review batch
+
+### 4.1 · Media and coaching review
+
+Checked the SHA-256 of seven original male demonstrations and their catalog streams. Decoded each full original and derivative, inspected all 1,250 original frames as contact sheets and enlarged representative start and end positions. The five derivatives had the original frame counts among the six restored movements. The cable hip clip uses the original file directly. This is an internal visual review, with independent coaching review still open.
+
+| ID | Frames | Decision and equipment | Recommendation gate |
+| --- | ---: | --- | --- |
+| 29074 | 179 | Standing shrug with two kettlebells (1) | Beginner, home or gym |
+| 29038 | 179 | Neutral grip squeeze press on a flat bench (0, 6) | Intermediate, gym |
+| 29023 | 180 | Side crunch toward a high pulley (15) | Intermediate, gym, per side |
+| 29024 | 180 | Overhead triceps extension. Corrected the pulley from high to low (16) | Intermediate, gym, per side |
+| planfit:cable-hip-abduction | 179 | Low pulley with cuff on the far ankle (16, 72) | Intermediate, gym, per side |
+| 29010 | 179 | Kneeling barbell rollout with matched round plates and collars (5, 75) | Advanced Studio opt-in, prior mastery advised, at least 120 s rest, recovery checks |
+| 29073 | 174 | Archived. Both elbows move. The guide describes a unilateral row braced on the front thigh. The far hand and load are obscured. | No recommendation |
+
+The catalog retains all 1,264 IDs, 211 active and 1,053 archived. Of the 338 supplied originals, 136 are represented (143 filenames including aliases, 91 exact copies and 45 derivatives). No media files were changed. Previously flagged 29041, 29078 and 29084 remain archived.
+
+### 4.2–4.7 · Behavior
+
+- Anatomy filters use primary labels for adductors, abductors, lats, mid back and traps. Explicit movement emphasis distinguishes anterior, lateral and posterior deltoid work and upper versus mid chest. These details appear in both guide languages without renumbering the body map, Studio or recovery data. Bench angles were sampled on existing clips. Emphasis is a coaching label, not an individual activation measurement.
+- Reviewed both hip machines, two side bends and the ab wheel. Added bilateral guide corrections and per-side timing where appropriate. The machine adductor remains available in the library without being assigned to the lower-back Studio index. The ab wheel is advanced. The barbell rollout stays outside automatic Foundation plans.
+- Dynamic trunk movements share a pairing constraint. Side bends and hip abductions join repeated-accessory rotation. An intervening incomplete session interrupts the two-completion trigger. Repetition sets with zero elapsed timer remain valid.
+- Reviewed movement directions constrain suggestions in Studio, Foundation, the manual editor and the library. Manual suggestions also check the home setting of the session. Equipment exclusions, prescribed level, returning status, saved sessions and opt-in checks have regression coverage. Library browsing alone does not apply a personal profile.
+- Compared the [reference flow](musclebooster-reference.md) with target selection, equipment narrowing, preview, swaps and save/start in Studio. Tested 144 upper, lower and mixed combinations across six inventories, two venues and four durations. No reference artwork was used.
+
+### 4.8 · Verification
+
+| Inventory | Eligible by level | Distinct cold | Distinct after two repeats | Cases introducing another movement |
+| --- | --- | ---: | ---: | ---: |
+| Preset | 79 / 101 / 104 | 37 | 39 | 302 / 780 |
+| Full | 103 / 140 / 144 | 41 | 44 | 302 / 780 |
+
+The same 1,560 settings ran three times (4,680 generated sessions). The third history added one unfinished set from the previous day at zero reps in reserve. All 1,560 cases had fewer total sets than at cold start. This simulation does not establish real-world recovery. Preset cold diversity stayed flat. Full inventory cold diversity increased by one.
+
+Required-HD preparation, TypeScript, 89 tests, 420 legacy comparisons, isolated Vite build and release checks passed (648 joins, 1,117 streams, 254 offline files). Chrome Pixel 7 and WebKit iPhone 13 emulation covered browser playback, target filters, both languages, Studio, dashboard and the local site wrapper. The Chrome persistent-profile upgrade test passed from a local v30 copy through restart offline at set four. Simulated sync, account switching and fresh-device restore passed. Physical devices, live account testing, independent review and broader catalog coverage remain open. No deployment, migration or live account writes.
+
+Reference checks included [ACE standing hip abduction](https://www.acefitness.org/resources/everyone/exercise-library/155/standing-hip-abduction/), [ACE barbell rollout](https://www.acefitness.org/resources/everyone/blog/5366/9-exercises-you-didn-t-know-you-could-do-with-a-barbell/) and [bench angle research](https://pubmed.ncbi.nlm.nih.gov/34644424/). Difficulty and rotation thresholds are product decisions.

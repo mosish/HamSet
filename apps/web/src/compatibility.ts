@@ -1,5 +1,5 @@
 import {availableAt,current,reviewedGear} from './review.ts'
-import {rule,homeGear} from './coaching.ts'
+import {rule,homeGear,sameAction} from './coaching.ts'
 import type {Exercise,ExerciseKey} from './catalog'
 import type {Plan} from './migration'
 import type {Answers} from './profileStore'
@@ -204,7 +204,10 @@ export function equipmentPolicy(rows:Exercise[],groups:Groups,a:Answers){
     const preferred=(a.like??[]).map(Number)
     const rank=(x:Exercise)=>Number(preferred.includes(Number(x.id)))*4+
       Number(typeof x.id==='number')*2+Number(!needs.get(x.id)?.length)
-    return (expanded[group]??[]).map(([k])=>byId.get(k)!).filter(x=>x&&availableAt(x.id,p.creator?.home??home)&&!used.has(x.id)&&!reason(x.id))
+    const atHome=home||!!p.creator?.home
+    return (expanded[group]??[]).map(([k])=>byId.get(k)!).filter(x=>x&&availableAt(x.id,atHome)&&
+      sameAction(from.id,x.id)&&approved(x.id)&&!rule(x.id)?.optIn&&!used.has(x.id)&&!reason(x.id)&&
+      (!atHome||needs.get(x.id)?.every(homeGear)))
       .sort((x,y)=>rank(y)-rank(x))[0]
   }
   return {home,approved,needs,reason,blocked,replacement,expanded,byId,muscles,suggest:a.hold?.[0]==='0'&&!a.risk?.length}

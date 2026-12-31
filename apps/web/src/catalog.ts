@@ -1,4 +1,4 @@
-import {rule,shoulderAction} from './coaching.ts'
+import {rule,sameAction,emphasis} from './coaching.ts'
 export type ExerciseKey = number | `planfit:${string}` | 'hamset:floor-calf'
 export interface Exercise {
   id: ExerciseKey
@@ -27,8 +27,12 @@ export interface Filters {
   equipment: string
 
 }
+export function matchesPart(x:Exercise,part:string){
+  if(part.startsWith('focus:'))return emphasis(x.id)===part.slice(6)
+  return part.startsWith('muscle:')?!!x.primary?.includes(part.slice(7)):!part||part===x.part
+}
 export function filterCatalog(rows: Exercise[], query:string, f:Filters) {
-  return search(rows.filter(x=>!x.archived&&(!f.part || f.part===x.part) && (!f.equipment || f.equipment===x.equipment)),query)
+  return search(rows.filter(x=>!x.archived&&matchesPart(x,f.part) && (!f.equipment || f.equipment===x.equipment)),query)
 }
 function family(x:Exercise){
   return [/stretch|foam roll|massage|mobility/, /calf|heel raise/, /leg curl|hamstring|romanian|stiff.leg/,
@@ -44,7 +48,7 @@ export function alternatives(rows:Exercise[],current:Exercise){
     if(x.archived||x.homeOnly&&!current.homeOnly||rule(x.id)?.manual||rule(x.id)?.optIn)return false
     if(x.extended || x.id===current.id || x.part!==current.part || (x.hd && x.hd===current.hd))return false
     if(x.group!==undefined && current.group!==undefined && x.group!==current.group)return false
-    if(shoulderAction(current.id)!==shoulderAction(x.id))return false
+    if(!sameAction(current.id,x.id))return false
     const other=family(x)
     if(kind===0 || other===0 || (current.part==='leg' && kind>=0))return kind===other
     return true

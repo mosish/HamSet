@@ -26,3 +26,39 @@ export function shoulderAction(id:ExerciseKey){
   const spec=rule(id)
   if(spec?.focus===1&&['rear','lateral'].includes(spec.kind))return spec.kind
 }
+
+// Compare joint actions independently of Studio group and body-map indices.
+const actions:Record<string,string>={
+  'planfit:hip-adduction-machine':'adduction',
+  'planfit:standing-hip-abduction':'abduction',
+  'planfit:band-lateral-walk':'abduction',
+  'planfit:barbell-shrug':'shrug',
+  'planfit:dumbbell-shrug':'shrug',
+  'planfit:cable-shrug':'shrug',
+  776:'overheadExtension',29024:'overheadExtension',
+  54:'inclinePress','planfit:incline-dumbbell-bench-press':'inclinePress',
+  'planfit:incline-smith-machine-bench-press':'inclinePress','planfit:incline-chest-press-machine':'inclinePress',
+  230:'horizontalFly','planfit:pec-deck-fly':'horizontalFly',349:'inclineFly',
+  201:'declinePress',468:'machinePress',
+  45:'horizontalPress',225:'horizontalPress',716:'horizontalPress',580:'horizontalPress',
+  'planfit:knee-push-up':'horizontalPress','planfit:cable-chest-press':'horizontalPress',29038:'horizontalPress'
+}
+export function swapAction(id:ExerciseKey){
+  const kind=rule(id)?.kind
+  return actions[id]??shoulderAction(id)??(kind&&['abduction','rollout','sideBend','shrug'].includes(kind)?kind:undefined)
+}
+// Describes the emphasis of reviewed variants, without adding new recovery groups.
+export const emphasisLabels={
+  upperChest:'بالای سینه',midChest:'میانهٔ سینه',
+  front:'جلوی سرشانه',lateral:'بخش جانبی سرشانه',rear:'پشت سرشانه'
+}
+export function emphasis(id:ExerciseKey):keyof typeof emphasisLabels|undefined{
+  switch(swapAction(id)){
+    case 'inclinePress':case 'inclineFly':return 'upperChest'
+    case 'horizontalPress':case 'horizontalFly':return 'midChest'
+    case 'front':return 'front'
+    case 'lateral':return 'lateral'
+    case 'rear':return 'rear'
+  }
+}
+export const sameAction=(a:ExerciseKey,b:ExerciseKey)=>swapAction(a)===swapAction(b)

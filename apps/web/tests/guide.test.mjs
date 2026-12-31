@@ -1,3 +1,4 @@
+import {englishGuide} from '../src/englishGuide.ts'
 import media from '../src/maleMedia.json' with {type:'json'}
 import {perSide} from '../src/foundation.ts'
 import coaching from '../src/coaching.json' with {type:'json'}
@@ -9,7 +10,7 @@ import catalog from '../src/catalog.generated.json' with {type:'json'}
 
 test('primary groups are unique, disjoint from assistants and drawable',()=>{
   const results=catalog.map(activation)
-  assert.equal(results.filter(x=>!x.estimated).length,291)
+  assert.equal(results.filter(x=>!x.estimated).length,292)
   assert.equal(results.filter(x=>x.primary.length).length,1258)
   for(const {primary,secondary} of results){
     const groups=[...primary,...secondary]
@@ -40,4 +41,27 @@ test('Restored variants retain reviewed anatomy, limb timing and media identity'
     assert([spec.previewHash,media.find(x=>x.file===spec.file).sha256].includes(row.stream.hash))
   }
   for(const id of [29041,29078,29084])assert(catalog.find(x=>x.id===id).archived)
+})
+
+test('Batch three videos, anatomy and guides match the reviewed setup',()=>{
+  for(const [id,main,assist,kit,side] of [
+    [29010,[3],[4,1,8],[5,75],false],[29023,[3],[4],[15],true],
+    [29024,[2],[1],[16],true],[29038,[0],[2,1],[0,6],false],
+    [29074,[4],[10],[1],false],['planfit:cable-hip-abduction',[13],[8],[16,72],true]
+  ]){
+    const x=catalog.find(x=>x.id===id)
+    const original=media.find(m=>'m28-'+m.sha256.slice(0,16)===x.hd)
+    assert(!x.archived&&original)
+    assert([original.sha256,coaching.find(y=>y.id===id)?.previewHash].includes(x.stream.hash))
+    assert.deepEqual(activation(x),{primary:main,secondary:assist,estimated:false})
+    assert.deepEqual(x.kit,kit)
+    assert.equal(perSide(id),side)
+    assert.equal(x.steps.length,3)
+    assert.deepEqual(englishGuide(x),x.englishSteps)
+    assert.equal(x.englishSteps.length,3)
+  }
+  assert(catalog.find(x=>x.id===29073).archived)
+  const overhead=catalog.find(x=>x.id===29024)
+  assert.match(overhead.steps[0],/قرقرهٔ پایین/)
+  assert.match(englishGuide(overhead)[0],/low pulley/)
 })

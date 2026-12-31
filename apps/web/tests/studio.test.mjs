@@ -217,7 +217,7 @@ test('Repeated shrug sessions favor an equivalent option without overriding a sa
   const c=profile([0,5]),s=settings(c,11)
   const original=generateSession(s,c).plan
   const id=original.ids[0]
-  c.work.history=['2026-12-18','2026-12-20'].map(date=>({date,done:true,total:1,sec:60,log:[{id,j:1,time:0,kg:8,reps:12}]}))
+  c.work.history=['2026-12-18','2026-12-20'].map(date=>({date,done:true,total:1,sec:60,log:[{id,j:1,time:0,actual:0,kg:8,reps:12}]}))
   const rotated=generateSession(s,c).plan.ids[0]
   assert.notEqual(rotated,id)
   assert.equal(pattern(rotated,11,c.policy),'shrug')
@@ -245,5 +245,95 @@ test('Shoulder swaps keep the movement direction in Studio and the library',()=>
   for(const ids of [replacements(plan,'ids',0,s,p,c),alternatives(catalog,p.byId.get(29063)).map(x=>x.id)]){
     assert(ids.length)
     assert(ids.every(id=>pattern(id,1,p)==='lateral'))
+  }
+})
+
+test('Batch three gates preserve each kit, location and level including returning profiles',()=>{
+  for(const [id,g,kit,min,home] of [
+    [29023,3,[15],1,false],[29024,2,[16],1,false],[29038,0,[0,6],1,false],[29074,11,[1],0,true],
+    ['planfit:cable-hip-abduction',8,[16,72],1,false],['planfit:hip-abduction-machine',8,[35],0,false],
+    ['planfit:dumbbell-side-bend',3,[0],1,true],['planfit:cable-side-bend',3,[16],1,false],
+    ['planfit:ab-wheel',3,[18],2,false]
+  ]){
+    const c=profile(kit,{level:['2']}),p=c.policy,s={...settings(c,g),level:2}
+    const available=(o={},policy=p)=>choicesFor(g,{...s,...o},policy).includes(id)
+    for(const level of [0,1,2])assert.equal(available({level}),level>=min,String(id))
+    assert.equal(available({home:true}),home,String(id))
+    assert.equal(available({},profile(kit,{status:['2'],level:['2']}).policy),min===0,String(id))
+    for(const item of kit){
+      assert(!available({excluded:[item]}))
+      assert(!available({},profile(kit.filter(n=>n!==item),{level:['2']}).policy))
+    }
+  }
+})
+test('Barbell rollout requires opt-in, advanced profile, kit, rest and recovery',()=>{
+  const id=29010,kit=[5,75],a={like:['29010'],level:['2']}
+  const c=profile(kit,a),s={...settings(c,3),level:2,rest:120,warm:false,cool:false,minutes:50}
+  const has=(context,settings=s)=>choicesFor(3,settings,context.policy).includes(id)
+  assert(has(c))
+  for(const other of [profile(kit,{level:['2']}),profile(kit,{...a,status:['2']}),profile(kit,{...a,level:['1']}),profile([5],a),profile([75],a)])assert(!has(other))
+  for(const o of [{level:1},{rest:90},{excluded:[75]},{excluded:[5]}])assert(!has(c,{...s,...o}))
+  const plan=generateSession(s,c).plan
+  assert(plan.ids.includes(id))
+  assert.deepEqual(plan.targetsById[id],{sets:2,reps:4})
+  for(const tired of [[-1],[3],[1],[4],[8]])assert(!generateSession(s,{...c,tired}).plan?.ids.includes(id))
+  assert(!c.policy.expanded[3].some(([key])=>key===id))
+})
+test('Reviewed joint actions constrain Studio, Foundation, manual and library swaps',()=>{
+  const c=profile([...all,72]),p=c.policy
+  for(const [id,g,allowed] of [
+    [29024,2,[776]],[29023,3,['planfit:dumbbell-side-bend','planfit:cable-side-bend']],
+    ['planfit:cable-hip-abduction',8,['planfit:standing-hip-abduction','planfit:hip-abduction-machine']],
+    [29074,11,['planfit:barbell-shrug','planfit:dumbbell-shrug','planfit:cable-shrug']]
+  ]){
+    const s=settings(c,g)
+    const plan={...generateSession(s,c).plan,ids:[id],before:[],after:[]}
+    const ids=replacements(plan,'ids',0,s,p,c)
+    assert(ids.length&&ids.every(k=>allowed.includes(k)),String(id))
+    assert(alternatives(catalog,p.byId.get(id)).every(x=>allowed.includes(x.id)||x.id==='planfit:band-lateral-walk'))
+    if(g===11)continue
+    const course={...plan,creator:undefined,foundation:{groups:{[id]:g},rest:{[id]:90}}}
+    assert(replacements(course,'ids',0,s,p,c).every(k=>allowed.includes(k)))
+  }
+  const home=profile([0,15,16,35,72]).policy
+  const draft={before:[],after:[],ids:[29023],creator:{home:true}}
+  assert.equal(home.replacement(29023,draft)?.id,'planfit:dumbbell-side-bend')
+  assert.equal(home.replacement(29023,{...draft,ids:[29023,'planfit:dumbbell-side-bend']}),undefined)
+})
+
+test('A partial session interrupts rotation, successful repeats progress within range',()=>{
+  const c=profile([1]),s={...settings(c,11),minutes:50,warm:false,cool:false}
+  const id=29074
+  const initial=generateSession(s,c).plan.targetsById[id]
+  const entry=(date,done)=>({date,done,total:initial.sets,sec:90,
+    log:Array.from({length:done?initial.sets:1},(_,i)=>({id,j:i+1,actual:0,time:0,reps:initial.reps,rir:2,kg:8}))})
+  c.work.history=[entry('2026-12-18',true),entry('2026-12-20',true)]
+  const progress=generateSession(s,c).plan
+  assert.equal(progress.targetsById[id].reps,initial.reps+1)
+  c.work.history.push(entry('2026-12-27',false))
+  assert.deepEqual(generateSession(s,c).plan.targetsById[id],{sets:1,reps:initial.reps})
+  const alternate=profile([0,5])
+  const key=generateSession(s,alternate).plan.ids[0]
+  alternate.work.history=c.work.history.map(h=>({...h,log:h.log.map(x=>({...x,id:key}))}))
+  assert.equal(generateSession(s,alternate).plan.ids[0],key)
+})
+
+test('Upper, lower and mixed days respect home inventory and time with all reviewed additions',()=>{
+  for(const gear of [[],[0],[1],[54],[0,1,54],Array.from({length:77},(_,i)=>i)]){
+    for(const home of [true,false]){
+      const c=profile(gear,{level:['2'],home:[String(+home)]}),p=c.policy
+      for(const targets of [[0,1,2,4,5,11],[6,7,8,9,12],[0,3,4,6,8]]){
+        for(const minutes of [20,50,70,90]){
+          const s={...settings(c,0),minutes,groups:targets,warm:true,cool:true}
+          const {plan,missing}=generateSession(s,c)
+          assert(plan?.ids.length&&estimate(plan,p)<=minutes)
+          const valid=targets.flatMap(g=>choicesFor(g,s,p))
+          assert(plan.ids.every(id=>valid.includes(id)))
+          assert.equal(new Set(plan.ids).size,plan.ids.length)
+          assert(targets.every(g=>missing.includes(g)||plan.ids.some(id=>choicesFor(g,s,p).includes(id))))
+          assert(equipmentFor(plan,p).every(n=>gear.includes(n)))
+        }
+      }
+    }
   }
 })

@@ -1,5 +1,5 @@
 import {availableAt} from './review.ts'
-import {rule,holdSeconds,homeGear,shoulderAction} from './coaching.ts'
+import {rule,holdSeconds,homeGear,sameAction} from './coaching.ts'
 import type {ExerciseKey as Key} from './catalog'
 import type {Policy} from './compatibility'
 import type {Preferences} from './planner'
@@ -7,7 +7,7 @@ import type {Work,Plan,Target} from './migration'
 import {labels,warmups,cooldowns,isMill,duration,addCooldown} from './extras.ts'
 import {eligibleSlot,perSide} from './foundation.ts'
 import {moderate,readiness,easeToday,workload,movementGroups} from './readiness.ts'
-import {floorCalf,priority,lower,lowerExtras,pattern,dose,recentSet} from './coach.ts'
+import {floorCalf,priority,lower,lowerExtras,pattern,dynamicCore,dose,recentSet} from './coach.ts'
 
 export type Settings={home:boolean,groups:number[],full:boolean,minutes:number,level:number,rest:number,excluded:number[],warm:boolean,cool:boolean}
 export const names=[...labels,'ساعد','کول','پایین کمر']
@@ -130,7 +130,7 @@ export function generateSession(s:Settings,c:Context,previous?:Plan){
     return c.tired.includes(g)||states[g]!.remaining>0||v.direct+v.assists*0.5>=8
   })
   // Rotate repeated accessories only among otherwise comparable choices.
-  const recent=c.work.history.filter(h=>h.done&&h.date<=c.today&&h.date<c.date&&
+  const recent=c.work.history.filter(h=>h.date<=c.today&&h.date<c.date&&
     Date.parse(c.date)-Date.parse(h.date)<=14*86400000)
     .sort((a,b)=>b.date.localeCompare(a.date)).slice(0,2)
   const lists=[...groups].sort((a,b)=>Number(prefs.focus.includes(b))-Number(prefs.focus.includes(a))).map(g=>{
@@ -139,10 +139,10 @@ export function generateSession(s:Settings,c:Context,previous?:Plan){
       const kit=needs(id,p)
       const style=[false,kit.some(n=>n<6),kit.some(n=>n>=12&&n<50),!kit.length][prefs.style??0]
       const kind=pattern(id,g,p)
-      const rotate=['rear','lateral','shrug','hammer','fly','triceps','calf'].includes(kind)&&
-        recent.length===2&&recent.every(h=>h.log.some(x=>x.j&&canonical(x.id,p)===id))&&
+      const rotate=['rear','lateral','shrug','hammer','fly','triceps','calf','abduction','sideBend'].includes(kind)&&
+        recent.length===2&&recent.every(h=>h.done&&h.log.some(x=>x.j&&(!x.time||x.actual!==0)&&canonical(x.id,p)===id))&&
         !previous?.ids.includes(id)&&!prefs.likes?.includes(Number(id))&&
-        options.some(k=>k!==id&&pattern(k,g,p)===kind&&!fatigued(k)&&!rule(k)?.optIn)
+        options.some(k=>k!==id&&sameAction(id,k)&&pattern(k,g,p)===kind&&!fatigued(k)&&!rule(k)?.optIn)
       const technique=kind==='lunge'&&id==='planfit:dumbbell-backward-lunge'?2:
         kind==='hinge'&&s.level>0&&groups.includes(12)?-2:kind==='legPress'?2:0
       const unilateral=s.minutes>=50&&s.level>0&&[1,4,5,8].includes(g)&&perSide(id)?1:0
@@ -190,7 +190,7 @@ export function generateSession(s:Settings,c:Context,previous?:Plan){
       const kind=pattern(id,g,p)
       if(fatigued(id)||kinds.includes(kind)||!p.byId.get(id)?.hd)return false
       // Pair dynamic trunk work with a hold or stabilization, not another curl.
-      if(g===3&&['core','kneeRaise'].includes(kind)&&kinds.some(x=>x==='core'||x==='kneeRaise'))return false
+      if(g===3&&dynamicCore(kind)&&kinds.some(dynamicCore))return false
       if(groups.length>=4&&lower(g)&&!['lunge','kick','curl','abduction'].includes(kind))return false
       if((kind==='squat'&&kinds.includes('legPress'))||(kind==='legPress'&&kinds.includes('squat')))return false
       return !ids.includes(id)&&add(id,false)
@@ -239,7 +239,7 @@ export function replacements(plan:Plan,phase:Phase,index:number,s:Settings,p:Pol
     Number(perSide(id)===perSide(k))-Number(!!c&&movementGroups({...plan,ids:[k]},p).some(i=>recovery?.[i]?.remaining||c.tired.includes(i)))*4+Number(!!c&&!!lastSet(c.work,k,c.today)?.done)*2
   const others=plan.ids.filter((key,i)=>i!==index&&groupFor(key,p)===g)
   return choicesFor(g,s,p).filter(k=>!rule(k)?.optIn&&!used.has(k)&&
-    (g!==1||shoulderAction(id)===shoulderAction(k))&&
+    sameAction(canonical(id,p),k)&&
     (!plan.creator||!others.some(x=>pattern(x,g,p)===pattern(k,g,p)))&&(!plan.foundation||
     p.expanded[g]?.some(([key])=>key===k)&&eligibleSlot(k,g,plan.foundation.rest[id]===120))).sort((a,b)=>score(b)-score(a))
 }

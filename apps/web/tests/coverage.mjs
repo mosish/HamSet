@@ -1,4 +1,4 @@
-// Compare eligibility with actual selection using identical cold-start inputs.
+// Compare identical settings at cold start, after two repeats and after a partial session.
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import rows from '../src/catalog.generated.json' with {type:'json'}
@@ -16,7 +16,7 @@ const today='2026-12-28'
 let sessions=0
 for(const [gym,gear] of Object.entries({preset,full:equipmentNames.map((_,i)=>String(i))})){
   const seen=new Set(),afterHistory=new Set()
-  let changed=0
+  let changed=0,reduced=0
   for(const level of [0,1,2]){
     const a={gear,level:[String(level)],goal:['1'],home:['0'],min:['50'],hold:['0'],days:['0','2','4']}
     const policy=equipmentPolicy(rows,groups,a)
@@ -46,11 +46,27 @@ for(const [gym,gear] of Object.entries({preset,full:equipmentNames.map((_,i)=>St
         assert.equal(new Set(next.ids).size,next.ids.length)
         for(const id of next.ids){assert(candidates.includes(id));afterHistory.add(id)}
         if(next.ids.some(id=>!plan.ids.includes(id)))changed++
+        // A recent partial session counts toward fatigue but cannot authorize progression.
+        const first=plan.ids[0]
+        work.history.push({date:'2026-12-27',done:false,total:3,sec:45,
+          log:[{id:first,j:1,time:0,actual:0,kg:5,reps:5,rir:0}]})
+        const partial=generateSession({...base,minutes},{policy,prefs:{...prefs,goal,min:minutes},
+          work,date:today,today,tired:[]}).plan
+        assert(partial?.ids.length&&estimate(partial,policy)<=minutes)
+        assert.equal(new Set(partial.ids).size,partial.ids.length)
+        assert(partial.ids.every(id=>candidates.includes(id)))
+        if(partial.ids.includes(first)){
+          assert.equal(partial.targetsById[first].sets,1)
+          assert(partial.targetsById[first].reps<=5)
+        }
+        const sets=p=>p.ids.reduce((sum,id)=>sum+p.targetsById[id].sets,0)
+        if(sets(partial)<sets(plan))reduced++
         sessions++
       }
     }
     console.log(gym,level,options.size,'eligible')
   }
+  console.log(gym,reduced,'sessions with fewer sets after recent partial work')
   console.log(gym,afterHistory.size,'distinct after two repeats,',changed,'sessions with a new movement')
   console.log(gym,seen.size,'distinct main exercises selected')
 }
