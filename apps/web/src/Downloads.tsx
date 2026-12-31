@@ -1,3 +1,4 @@
+import {withheldDemo} from './review'
 import {useEffect,useRef,useState} from 'react'
 import type {Exercise} from './catalog'
 
@@ -19,7 +20,7 @@ async function inventory(){
 const changed='hamset-downloads-changed'
 const pending=new Map<string,Promise<void>>()
 export function cacheVideo(x:Exercise,signal=new AbortController().signal){
-  if(!x.stream||x.stream.included)return Promise.resolve()
+  if(withheldDemo(x.id)||!x.stream||x.stream.included)return Promise.resolve()
   const id=key(x)
   const existing=pending.get(id)
   if(existing)return existing
@@ -57,7 +58,7 @@ export function Downloads({items,manage=false,day=false}:{items:Exercise[],manag
   const [message,tell]=useState('')
   const [busy,wait]=useState(false)
   const controller=useRef<AbortController|null>(null)
-  const videos=[...new Map(items.filter(x=>x.stream).map(x=>[x.hd,x])).values()]
+  const videos=[...new Map(items.filter(x=>x.stream&&!withheldDemo(x.id)).map(x=>[x.hd,x])).values()]
   const selection=videos.map(x=>x.hd).join(',')
   useEffect(()=>{tell('');return ()=>controller.current?.abort()},[selection])
   useEffect(()=>{

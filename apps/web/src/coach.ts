@@ -9,7 +9,7 @@ export const priority=[6,0,7,4,8,1,12,2,5,11,10,9,3]
 export const families:Record<string,string>={
   wristFlexion:'خم کردن مچ دست',wristExtension:'باز کردن مچ دست',
   abduction:'دور کردن ران',sideBend:'خم شدن به پهلو',rollout:'رول‌اوت شکم',
-  stepUp:'بالا رفتن از سکو',kneeRaise:'بالا آوردن زانو',rotation:'چرخش شانه',power:'توان',rear:'نشر خم',hammer:'جلو بازو چکشی',stability:'ثبات متناوب تنه',
+  splitSquat:'اسپلیت اسکوات',stepUp:'بالا رفتن از سکو',kneeRaise:'بالا آوردن زانو',rotation:'چرخش شانه',power:'توان',rear:'نشر خم',hammer:'جلو بازو چکشی',stability:'ثبات متناوب تنه',
   press:'پرس',fly:'فلای',squat:'اسکوات',legPress:'پرس پا',lunge:'لانج',extension:'جلو ران',
   hinge:'خم شدن از لگن',curl:'خم کردن زانو',bridge:'پل باسن',kick:'باز کردن ران',
   calf:'بالا بردن پاشنه',back:'باز کردن تنه',row:'کشش افقی',pull:'کشش عمودی',
@@ -42,7 +42,7 @@ export const dynamicCore=(kind:string)=>['core','kneeRaise','sideBend'].includes
 
 export function dose(kind:string,level:number,goal:number){
   const [low,high]=kind==='rollout'?[4,6]:kind==='calf'?[12,18]:kind==='back'?[8,12]:
-    ['hinge','lunge','stepUp','press','squat','pull','row'].includes(kind)?[8,10]:
+    ['hinge','lunge','splitSquat','stepUp','press','squat','pull','row'].includes(kind)?[8,10]:
     ['legPress','bridge','hold'].includes(kind)?[10,12]:[10,15]
   return {low,high,reps:level===0||goal===4?low:goal===0||goal===3?high:Math.floor((low+high)/2)}
 }
@@ -71,12 +71,12 @@ export function lowerExtras(areas:number[],warm:boolean):Key[]{
   const list:Key[]=[]
   if(warm){
     list.push('planfit:marching-on-spot')
-    if(hip||leg)list.push('planfit:standing-hip-abduction')
+    if(hip||leg)list.push('planfit:walking')
     if(leg||posterior)list.push('planfit:stepback-handraise')
     if(leg)list.push(96)
     if(hip||posterior)list.push('planfit:hip-extension')
     if(hip||leg)list.push('planfit:low-lunge-twist')
-    if(areas.includes(9))list.push('planfit:walking')
+    if(areas.includes(9)&&!hip&&!leg)list.push('planfit:walking')
   }else{
     if(leg)list.push('planfit:standing-quadriceps-stretch')
     if(posterior)list.push(316)

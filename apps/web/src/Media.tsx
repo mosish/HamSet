@@ -1,3 +1,4 @@
+import {withheldDemo} from './review'
 import {diagram,paint,pose,family} from './motion'
 import {cacheVideo} from './Downloads'
 import display from '../../../mobile/display.json'
@@ -107,13 +108,14 @@ function Model({id}:{id:number}){
 }
 
 export function imageUrl(item:Exercise){
+  if(withheldDemo(item.id))return
   if(!item.hd&&item.id==='planfit:kneeling-upper-back-rotation')return new URL('./rotation.webp',import.meta.url).href
   const key=item.hd ?? (item.model===undefined?undefined:'native-'+item.model)
   return key===undefined?undefined:import.meta.env.BASE_URL+'posters/'+key+'.webp'
 }
 
 export function Media({item}:{item:Exercise}){
-  return item.id===154?null:<Player item={item}/>
+  return item.id===154||withheldDemo(item.id)?null:<Player item={item}/>
 }
 function Player({item}:{item:Exercise}){
   const [prepared,ready]=useState<string>()
@@ -180,7 +182,7 @@ function Player({item}:{item:Exercise}){
 // Offscreen rows release their decoder. Opening a full guide still uses the
 // existing verified download path. Previews never enqueue an entire list.
 export function MotionTile({item,play}:{item:Exercise,play:boolean}){
-  return item.id===154?null:<Preview item={item} play={play}/>
+  return item.id===154||withheldDemo(item.id)?null:<Preview item={item} play={play}/>
 }
 function Preview({item,play}:{item:Exercise,play:boolean}){
   const ref=useRef<HTMLSpanElement>(null)

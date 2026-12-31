@@ -14,11 +14,11 @@ const active=filterCatalog(rows,'',{part:'',equipment:''})
 const gear=Array.from({length:77},(_,i)=>String(i))
 test('current library has unique non-treadmill clips, complete guides and recoverable historical IDs',()=>{
   assert.equal(rows.length,1264)
-  assert.equal(active.length,214)
+  assert.equal(active.length,215)
   const other=active.filter(x=>!x.kit.includes(65))
-  assert.equal(other.length,212)
-  assert.equal(new Set(other.map(x=>x.stream.hash)).size,212)
-  assert.equal(new Set(active.map(x=>x.stream.hash)).size,213)
+  assert.equal(other.length,213)
+  assert.equal(new Set(other.map(x=>x.stream.hash)).size,213)
+  assert.equal(new Set(active.map(x=>x.stream.hash)).size,214)
   assert.equal(active.filter(x=>x.homeOnly).length,10)
   const policy=equipmentPolicy(rows,groups,{gear})
   for(const x of rows){
@@ -58,7 +58,7 @@ test('location and archive rules apply across levels, targets, phases and replac
 test('Library anatomy filters intersect with search, kit and reviewed primary muscles',()=>{
   const find=(part,equipment='',query='')=>filterCatalog(rows,query,{part:'muscle:'+part,equipment})
   assert.deepEqual(find('adductors').map(x=>x.id),['planfit:hip-adduction-machine'])
-  assert.equal(find('abductors').length,4)
+  assert.equal(find('abductors').length,3)
   assert.deepEqual(find('abductors','cable','دور کردن').map(x=>x.id),['planfit:cable-hip-abduction'])
   for(const name of ['lats','middle back','traps']){
     assert.deepEqual(find(name),active.filter(x=>x.primary.includes(name)))

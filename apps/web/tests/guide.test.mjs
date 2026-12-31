@@ -81,3 +81,21 @@ test('Home variants retain per-leg timing, primary muscles and reviewed video ha
   assert(catalog.find(x=>x.id===29089).archived)
   for(const id of [29047,29055,29108])assert.deepEqual(catalog.find(x=>x.id===id).secondary,[])
 })
+import {withheldDemo} from '../src/review.ts'
+test('Batch five retains old IDs and verifies active original and preview identity',()=>{
+  for(const id of ['planfit:split-squat','planfit:standing-hip-abduction']){
+    const row=catalog.find(x=>x.id===id)
+    assert(row.archived&&withheldDemo(row.id)&&!activation(row).estimated)
+  }
+  for(const id of [29082,29077])assert(catalog.find(x=>x.id===id).archived)
+  for(const [id,primary] of [[29036,[6,8]],[29061,[4,1]],[29095,[7,8]]]){
+    const row=catalog.find(x=>x.id===id),spec=coaching.find(x=>x.id===id)
+    const original=media.find(x=>x.file===spec.file)
+    assert.equal(row.hd,'m28-'+original.sha256.slice(0,16))
+    assert([original.sha256,spec.previewHash].includes(row.stream.hash))
+    assert.equal(perSide(id),id===29036)
+    assert.deepEqual(activation(row).primary,primary)
+    assert.equal(row.steps.length,3)
+    assert.equal(englishGuide(row).length,3)
+  }
+})

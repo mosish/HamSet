@@ -111,6 +111,10 @@ export function withPhase(plan:Plan,phase:'before'|'after',on:boolean,p:Policy):
   else if(areas.every(lower))ids.splice(6)
   return phase==='before'?{...base,before:[...base.before,...ids]}:addCooldown(base,ids)
 }
+function overlaps(a:string,b:string){
+  return a===b||dynamicCore(a)&&dynamicCore(b)||
+    (a==='splitSquat'&&b==='lunge')||(a==='lunge'&&b==='splitSquat')
+}
 export function generateSession(s:Settings,c:Context,previous?:Plan){
   const {policy:p,prefs}=c
   const groups=priority.filter(g=>(s.full?whole:s.groups).includes(g))
@@ -188,9 +192,7 @@ export function generateSession(s:Settings,c:Context,previous?:Plan){
     const kinds=primary.map(id=>pattern(id,g,p))
     list.some(({id})=>{
       const kind=pattern(id,g,p)
-      if(fatigued(id)||kinds.includes(kind)||!p.byId.get(id)?.hd)return false
-      // Pair dynamic trunk work with a hold or stabilization, not another curl.
-      if(g===3&&dynamicCore(kind)&&kinds.some(dynamicCore))return false
+      if(fatigued(id)||kinds.some(other=>overlaps(kind,other))||!p.byId.get(id)?.hd)return false
       if(groups.length>=4&&lower(g)&&!['lunge','kick','curl','abduction'].includes(kind))return false
       if((kind==='squat'&&kinds.includes('legPress'))||(kind==='legPress'&&kinds.includes('squat')))return false
       return !ids.includes(id)&&add(id,false)
@@ -223,7 +225,7 @@ export function replacements(plan:Plan,phase:Phase,index:number,s:Settings,p:Pol
       const single={...plan,ids:[k],before:[],after:[]}
       return (phase==='before'?warmups:cooldowns)(single,p).ids
     })
-    const extra=phase==='before'?['marching-on-spot','walking','circles-arm-triceps','shoulder-external-and-internal-rotation','standing-hip-abduction']:
+    const extra=phase==='before'?['marching-on-spot','walking','circles-arm-triceps','shoulder-external-and-internal-rotation','stepback-handraise']:
       ['standing-hamstring-stretch','standing-quadriceps-stretch','kneeling-lat-stretch','above-head-chest-stretch','seated-calf-stretch']
     const groups=plan.ids.map(k=>groupFor(k,p))
     const relevant=extra.filter((_,i)=>phase==='before'?i<2||groups.some(g=>g!==undefined&&(i===4?g>=6&&g<=9:g<=5)):
@@ -240,7 +242,7 @@ export function replacements(plan:Plan,phase:Phase,index:number,s:Settings,p:Pol
   const others=plan.ids.filter((key,i)=>i!==index&&groupFor(key,p)===g)
   return choicesFor(g,s,p).filter(k=>!rule(k)?.optIn&&!used.has(k)&&
     sameAction(canonical(id,p),k)&&
-    (!plan.creator||!others.some(x=>pattern(x,g,p)===pattern(k,g,p)))&&(!plan.foundation||
+    (!plan.creator||!others.some(x=>overlaps(pattern(x,g,p),pattern(k,g,p))))&&(!plan.foundation||
     p.expanded[g]?.some(([key])=>key===k)&&eligibleSlot(k,g,plan.foundation.rest[id]===120))).sort((a,b)=>score(b)-score(a))
 }
 export function replaceExercise(plan:Plan,phase:Phase,index:number,id:Key,s:Settings,c:Context){

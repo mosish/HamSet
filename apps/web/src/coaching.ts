@@ -35,6 +35,8 @@ const actions:Record<string,string>={
   'planfit:barbell-shrug':'shrug',
   'planfit:dumbbell-shrug':'shrug',
   'planfit:cable-shrug':'shrug',
+  29036:'frontElevatedSplit',29095:'smithHinge',
+  29061:'supportedRow','planfit:incline-row':'supportedRow',29065:'supportedRow',
   29069:'forwardLunge','planfit:lunge':'forwardLunge','planfit:dumbbell-lunge':'forwardLunge',
   29072:'reverseLunge',29009:'reverseLunge','planfit:dumbbell-backward-lunge':'reverseLunge','planfit:backward-lunge':'reverseLunge',
   29067:'curl',224:'curl',29029:'curl','planfit:barbell-bicep-curl':'curl','planfit:ez-bar-bicep-curl':'curl',

@@ -111,10 +111,10 @@ test('Smart Coach leg day is independent of tap order and retains calf coverage 
   const {plan,missing}=generateSession(s,c)
   assert.deepEqual(missing,[])
   assert.deepEqual(plan.ids,generateSession({...s,groups:s.groups.toReversed()},c).plan.ids)
-  assert.deepEqual(plan.ids,[424,'planfit:dumbbell-romanian-deadlift','planfit:dumbbell-backward-lunge',305,'planfit:standing-hip-abduction','planfit:back-extension','hamset:floor-calf'])
+  assert.deepEqual(plan.ids,[424,'planfit:dumbbell-romanian-deadlift','planfit:dumbbell-backward-lunge',305,'planfit:back-extension','hamset:floor-calf'])
   assert.deepEqual([plan.before.length,plan.after.length],[5,4])
   assert(!plan.before.some(id=>c.policy.byId.get(id).name.toLowerCase().includes('shoulder')))
-  assert.equal(estimate(plan,c.policy),58)
+  assert.equal(estimate(plan,c.policy),51)
   assert.deepEqual(equipmentFor(plan,c.policy),[32,0,49])
   assert.equal(plan.targetsById['hamset:floor-calf'].reps,18)
   assert.equal(replacements(plan,'ids',1,s,c.policy,c)[0],'planfit:dumbbell-stiff-leg-deadlift')
@@ -283,7 +283,7 @@ test('Reviewed joint actions constrain Studio, Foundation, manual and library sw
   const c=profile([...all,72]),p=c.policy
   for(const [id,g,allowed] of [
     [29024,2,[776]],[29023,3,['planfit:dumbbell-side-bend','planfit:cable-side-bend']],
-    ['planfit:cable-hip-abduction',8,['planfit:standing-hip-abduction','planfit:hip-abduction-machine']],
+    ['planfit:cable-hip-abduction',8,['planfit:hip-abduction-machine']],
     [29074,11,['planfit:barbell-shrug','planfit:dumbbell-shrug','planfit:cable-shrug']]
   ]){
     const s=settings(c,g)
@@ -360,4 +360,37 @@ test('Swaps keep wrist action, curl grip and lunge direction distinct',()=>{
   }
   assert.equal(pattern(29047,10,p),'wristFlexion')
   assert.equal(pattern(29055,10,p),'wristExtension')
+})
+
+test('Batch five respects support, step height equipment and advanced opt-in',()=>{
+  const c=profile([0,7,17,63,70],{like:['29095'],level:['2']}),p=c.policy
+  for(const [id,g,kit,min,home] of [[29036,6,[0,63],1,true],[29061,4,[0,7],1,false],[29095,7,[17],2,false]]){
+    const s={...settings(c,g),level:2,rest:120}
+    const has=(extra={},policy=p)=>choicesFor(g,{...s,...extra},policy).includes(id)
+    assert(has())
+    assert.equal(has({home:true}),home)
+    assert(!has({level:min-1}))
+    for(const n of kit)assert(!has({excluded:[n]}))
+    assert.deepEqual(needs(id,p),kit)
+    const plan={...generateSession(s,c).plan,ids:[id],before:[],after:[]}
+    const swaps=replacements(plan,'ids',0,s,p,c)
+    if(id===29061){
+      assert(swaps.includes('planfit:incline-row'))
+      assert(swaps.every(k=>k===29065||k==='planfit:incline-row'))
+    }
+    if(id===29095){
+      assert(!has({rest:90}))
+      assert(!has({},profile([17],{level:['2']}).policy))
+      assert(!generateSession(s,{...c,tired:[4]}).plan?.ids.includes(id))
+      assert(!p.expanded[7].some(([k])=>k===id))
+    }
+  }
+  const s={...settings(c,6),minutes:90}
+  const plan=generateSession(s,c).plan
+  for(const [i,key] of plan.ids.entries()){
+    for(const ids of [plan.ids,...replacements(plan,'ids',i,s,p,c).map(x=>plan.ids.with(i,x))]){
+      const kinds=ids.map(k=>pattern(k,6,p))
+      assert(!(kinds.includes('lunge')&&kinds.includes('splitSquat')))
+    }
+  }
 })

@@ -140,6 +140,11 @@ for(const [id,spec] of Object.entries(review.prescriptions)){
 }
 assert.equal(rows.filter(x=>active.has(x.id)).length,active.size)
 for(const x of rows){
+  if(review.muscles[x.id]){
+    const [main,assist]=review.muscles[x.id].split('/')
+    x.primary=muscles(main)
+    x.secondary=muscles(assist)
+  }
   if(!active.has(x.id)){x.archived=true;continue}
   x.homeOnly=review.floor.includes(x.id)
   x.kit=review.gear[x.id]
@@ -155,11 +160,6 @@ for(const x of rows){
     x.alias=[x.alias,x.name,x.title].filter(Boolean).join(' ')
     Object.assign(x,change)
     if(change.englishSteps)x.reviewedGuide=true
-  }
-  if(review.muscles[x.id]){
-    const [main,assist]=review.muscles[x.id].split('/')
-    x.primary=muscles(main)
-    x.secondary=muscles(assist)
   }
   assert(x.primary?.length&&[...x.primary,...x.secondary??[]].every(k=>regions.includes(k)),x.name)
 }

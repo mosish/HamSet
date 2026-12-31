@@ -16,7 +16,7 @@ export function placeMill(p:Plan,where:string):Plan{
 }
 export const duration=(p:Plan,id:ExerciseKey)=>isMill(id)?(p.treadmillMinutes??5)*60:30
 
-const march='planfit:marching-on-spot',hip='planfit:standing-hip-abduction'
+const march='planfit:marching-on-spot',hip='planfit:stepback-handraise'
 const rotation='planfit:shoulder-external-and-internal-rotation',elbow='planfit:circles-elbow-arm-biceps'
 const core='planfit:kneeling-upper-back-rotation'
 const routines:ExerciseKey[][]=[
