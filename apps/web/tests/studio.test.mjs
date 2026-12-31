@@ -394,3 +394,46 @@ test('Batch five respects support, step height equipment and advanced opt-in',()
     }
   }
 })
+
+test('Home bridge progression respects profile level, return status and floor restrictions',()=>{
+  const bridge='planfit:hip-bridge',cycle='planfit:bicycle-crunch'
+  for(const home of [false,true])for(const level of [0,1,2])for(const returning of [false,true]){
+    const c=profile([],{home:[String(+home)],level:[String(level)],status:[returning?'2':'0']})
+    const eligible=(id,g)=>choicesFor(g,{...settings(c,g),level:2},c.policy).includes(id)
+    assert.equal(eligible(bridge,8),home)
+    assert.equal(eligible(702,8),home&&level>0&&!returning)
+    assert.equal(eligible(cycle,3),home&&level>0&&!returning)
+    assert(!eligible('planfit:pike-push-up',1))
+    assert.equal(c.policy.expanded[8].filter(([id])=>id===702).length,Number(level>0&&!returning))
+  }
+  const c=profile([],{home:['1']}),s=settings(c,8)
+  const plan={...generateSession(s,c).plan,ids:[702],before:[],after:[]}
+  assert.deepEqual(replacements(plan,'ids',0,s,c.policy,c),[bridge])
+  assert(alternatives(catalog,c.policy.byId.get(702)).some(x=>x.id===bridge))
+})
+test('The thigh-supported row uses one kettlebell, never a bench or a bilateral swap',()=>{
+  const id='planfit:one-arm-kettlebell-row',c=profile([1],{home:['1']}),s=settings(c,4)
+  assert(choicesFor(4,s,c.policy).includes(id))
+  assert(!choicesFor(4,{...s,excluded:[1]},c.policy).includes(id))
+  assert(!choicesFor(4,{...s,level:0},c.policy).includes(id))
+  assert(!choicesFor(4,s,profile([0,6]).policy).includes(id))
+  const p=profile([0,1,6,7]),g=settings(p,4)
+  const plan={...generateSession(g,p).plan,ids:[id],before:[],after:[]}
+  assert.deepEqual(replacements(plan,'ids',0,g,p.policy,p),[495])
+})
+
+test('Repeated floor crunches allow a bicycle variation only after recovery',()=>{
+  const bike='planfit:bicycle-crunch'
+  const c=profile([],{home:['1']}),s={...settings(c,3),minutes:50}
+  const original=generateSession(s,c).plan
+  assert(original.ids.includes(192))
+  c.work.history=['2026-12-18','2026-12-20'].map(date=>({date,done:true,sec:120,total:1,log:[{id:192,j:1,time:0,kg:0,reps:12,rir:2}]}))
+  assert(generateSession(s,c).plan.ids.includes(bike))
+  assert(!generateSession(s,c,original).plan.ids.includes(bike))
+  assert(!generateSession(s,{...c,tired:[3]}).plan.ids.includes(bike))
+  assert(!generateSession(s,{...c,prefs:{...c.prefs,likes:[192]}}).plan.ids.includes(bike))
+  c.work.history[1].log[0].rir=0
+  assert(!generateSession(s,c).plan.ids.includes(bike))
+  c.work.history[1].done=false
+  assert(!generateSession(s,c).plan.ids.includes(bike))
+})

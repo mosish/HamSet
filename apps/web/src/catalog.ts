@@ -46,7 +46,7 @@ export function alternatives(rows:Exercise[],current:Exercise){
   const rank=(x:Exercise)=>4*Number(kind>=0 && family(x)===kind)+2*Number(current.equipment===x.equipment)+Number(typeof x.id==='number')
   return rows.filter(x=>{
     if(x.archived||x.homeOnly&&!current.homeOnly||rule(x.id)?.manual||rule(x.id)?.optIn)return false
-    if(x.extended || x.id===current.id || x.part!==current.part || (x.hd && x.hd===current.hd))return false
+    if((x.extended&&!rule(x.id)) || x.id===current.id || x.part!==current.part || (x.hd && x.hd===current.hd))return false
     if(x.group!==undefined && current.group!==undefined && x.group!==current.group)return false
     if(!sameAction(current.id,x.id))return false
     const other=family(x)

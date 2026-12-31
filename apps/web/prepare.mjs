@@ -135,7 +135,7 @@ const regions=['chest','shoulders','triceps','abdominals','middle back','biceps'
 const muscles=s=>s?s.split(' ').map(n=>regions[n]):[]
 assert.equal(active.size,review.active.length)
 for(const [id,spec] of Object.entries(review.prescriptions)){
-  assert(active.has(id)&&!rules[id]&&[0,1,2].includes(spec.level),id)
+  assert(active.has(/^\d+$/.test(id)?Number(id):id)&&!rules[id]&&[0,1,2].includes(spec.level),id)
   rules[id]={...spec,gear:review.gear[id]}
 }
 assert.equal(rows.filter(x=>active.has(x.id)).length,active.size)

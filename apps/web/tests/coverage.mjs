@@ -72,3 +72,39 @@ for(const [gym,gear] of Object.entries({preset,full:equipmentNames.map((_,i)=>St
 }
 assert.equal(sessions,1560)
 console.log(sessions,'sessions passed')
+
+// Floor-only and home equipment options cannot be measured in the gym matrix.
+const bridge='planfit:hip-bridge',bike='planfit:bicycle-crunch',row='planfit:one-arm-kettlebell-row'
+const homeHits=new Map([bridge,bike,row].map(id=>[id,0]))
+let homeSessions=0,bicycleAfterRepeats=0
+for(const gear of [[],['1'],['54']])for(const level of [0,1,2]){
+  const a={gear,level:[String(level)],goal:['1'],home:['1'],min:['50'],hold:['0'],days:['0','2','4']}
+  const policy=equipmentPolicy(rows,groups,a),{prefs}=preparePlan(policy.expanded,a)
+  for(const g of [3,4,8])for(let goal=0;goal<5;goal++)for(const minutes of [20,50,70,90]){
+    const s={...initialSettings(undefined,policy,prefs),groups:[g],full:false,minutes}
+    const options=choicesFor(g,s,policy)
+    assert.equal(options.includes(bridge),g===8)
+    assert.equal(options.includes(bike),g===3&&level>0)
+    assert.equal(options.includes(row),g===4&&level>0&&gear.includes('1'))
+    const {plan}=generateSession(s,{policy,prefs:{...prefs,goal,min:minutes},work:empty(),date:today,today,tired:[]})
+    assert(plan?.ids.length&&estimate(plan,policy)<=minutes)
+    for(const id of plan.ids){
+      assert(options.includes(id)&&!policy.reason(id))
+      if(homeHits.has(id))homeHits.set(id,homeHits.get(id)+1)
+    }
+    const work=empty()
+    work.history=['2026-12-18','2026-12-20'].map(date=>({
+      date,done:true,total:plan.ids.length,sec:minutes*60,
+      log:plan.ids.map(id=>({id,j:1,time:0,actual:0,kg:0,reps:12,rir:2}))
+    }))
+    const next=generateSession(s,{policy,prefs:{...prefs,goal,min:minutes},work,date:today,today,tired:[]}).plan
+    assert(next?.ids.length&&estimate(next,policy)<=minutes)
+    assert(next.ids.every(id=>options.includes(id)))
+    if(next.ids.includes(bike))bicycleAfterRepeats++
+    homeSessions++
+  }
+}
+assert.equal(homeSessions,540)
+assert(bicycleAfterRepeats>0)
+console.log(bicycleAfterRepeats,'home sessions with bicycle crunches after two repeats')
+console.log(homeSessions,'home sessions passed',Object.fromEntries(homeHits))

@@ -143,11 +143,16 @@ export function generateSession(s:Settings,c:Context,previous?:Plan){
       const kit=needs(id,p)
       const style=[false,kit.some(n=>n<6),kit.some(n=>n>=12&&n<50),!kit.length][prefs.style??0]
       const kind=pattern(id,g,p)
-      const rotate=['rear','lateral','shrug','hammer','fly','triceps','calf','abduction','sideBend','wristFlexion'].includes(kind)&&
+      const rotate=['rear','lateral','shrug','hammer','fly','triceps','calf','abduction','sideBend','wristFlexion','bicycle'].includes(kind)&&
         recent.length===2&&recent.every(h=>h.done&&h.log.some(x=>x.j&&(!x.time||x.actual!==0)&&canonical(x.id,p)===id))&&
         !previous?.ids.includes(id)&&!prefs.likes?.includes(Number(id))&&
         options.some(k=>k!==id&&sameAction(id,k)&&pattern(k,g,p)===kind&&!fatigued(k)&&!rule(k)?.optIn)
-      const technique=kind==='lunge'&&id==='planfit:dumbbell-backward-lunge'?2:
+      // After two successful floor crunch sessions, offer alternating trunk work.
+      const alternate=id==='planfit:bicycle-crunch'&&s.home&&s.minutes>=50&&!previous&&
+        !prefs.likes?.includes(192)&&!c.tired.includes(-1)&&!fatigued(id)&&
+        recent.length===2&&recent.every(h=>h.done&&!h.log.some(x=>x.id===id)&&
+          h.log.some(x=>x.id===192&&x.j&&x.reps&&x.rir!==0)&&!h.log.some(x=>x.id===192&&x.rir===0))
+      const technique=alternate?2.5:kind==='lunge'&&id==='planfit:dumbbell-backward-lunge'?2:
         kind==='hinge'&&s.level>0&&groups.includes(12)?-2:kind==='legPress'?2:0
       const unilateral=s.minutes>=50&&s.level>0&&[1,4,5,8].includes(g)&&perSide(id)?1:0
       const compound=g<=4&&['row','pull','press'].includes(kind)&&g!==2?2:0

@@ -10,7 +10,7 @@ import catalog from '../src/catalog.generated.json' with {type:'json'}
 
 test('primary groups are unique, disjoint from assistants and drawable',()=>{
   const results=catalog.map(activation)
-  assert.equal(results.filter(x=>!x.estimated).length,292)
+  assert.equal(results.filter(x=>!x.estimated).length,296)
   assert.equal(results.filter(x=>x.primary.length).length,1258)
   for(const {primary,secondary} of results){
     const groups=[...primary,...secondary]
@@ -98,4 +98,22 @@ test('Batch five retains old IDs and verifies active original and preview identi
     assert.equal(row.steps.length,3)
     assert.equal(englishGuide(row).length,3)
   }
+})
+
+test('Batch six preserves source identity, anatomy, per-side counting and both guides',()=>{
+  for(const [key,main,assist,each] of [
+    ['hip-bridge',[8],[7,3],false],['bicycle-crunch',[3],[],true],
+    ['one-arm-kettlebell-row',[4],[5,10,3],true],['pike-push-up',[1],[2,0,3],false]
+  ]){
+    const id='planfit:'+key,x=catalog.find(x=>x.id===id)
+    const source=media.find(m=>m.ids.includes(id))
+    assert(!x.archived)
+    assert.equal(x.stream.hash,source.sha256)
+    assert.deepEqual(activation(x),{primary:main,secondary:assist,estimated:false})
+    assert.equal(perSide(id),each)
+    assert.equal(x.steps.length,3)
+    assert.equal(englishGuide(x).length,3)
+    assert.deepEqual(englishGuide(x),x.englishSteps)
+  }
+  for(const id of [29073,'planfit:assisted-pull-up','planfit:hip-thrust'])assert(catalog.find(x=>x.id===id).archived)
 })

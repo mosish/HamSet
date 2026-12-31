@@ -9,13 +9,14 @@ export const priority=[6,0,7,4,8,1,12,2,5,11,10,9,3]
 export const families:Record<string,string>={
   wristFlexion:'خم کردن مچ دست',wristExtension:'باز کردن مچ دست',
   abduction:'دور کردن ران',sideBend:'خم شدن به پهلو',rollout:'رول‌اوت شکم',
-  splitSquat:'اسپلیت اسکوات',stepUp:'بالا رفتن از سکو',kneeRaise:'بالا آوردن زانو',rotation:'چرخش شانه',power:'توان',rear:'نشر خم',hammer:'جلو بازو چکشی',stability:'ثبات متناوب تنه',
+  bicycle:'چرخش متناوب تنه',pike:'پرس با لگن بالا',splitSquat:'اسپلیت اسکوات',stepUp:'بالا رفتن از سکو',kneeRaise:'بالا آوردن زانو',rotation:'چرخش شانه',power:'توان',rear:'نشر خم',hammer:'جلو بازو چکشی',stability:'ثبات متناوب تنه',
   press:'پرس',fly:'فلای',squat:'اسکوات',legPress:'پرس پا',lunge:'لانج',extension:'جلو ران',
   hinge:'خم شدن از لگن',curl:'خم کردن زانو',bridge:'پل باسن',kick:'باز کردن ران',
   calf:'بالا بردن پاشنه',back:'باز کردن تنه',row:'کشش افقی',pull:'کشش عمودی',
   front:'نشر جلو',yRaise:'نشر Y',lateral:'نشر جانب',arm:'خم کردن آرنج',triceps:'باز کردن آرنج',hold:'ثبات تنه',core:'میان‌تنه',shrug:'بالا بردن شانه'
 }
 export function pattern(id:Key,g:number,p:Policy){
+  if(id==='planfit:standing-bicycle')return 'bicycle'
   const action=shoulderAction(id)
   if(action)return action
   const spec=rule(id)
@@ -38,10 +39,10 @@ export function pattern(id:Key,g:number,p:Policy){
   }
 }
 
-export const dynamicCore=(kind:string)=>['core','kneeRaise','sideBend'].includes(kind)
+export const dynamicCore=(kind:string)=>['core','kneeRaise','sideBend','bicycle'].includes(kind)
 
 export function dose(kind:string,level:number,goal:number){
-  const [low,high]=kind==='rollout'?[4,6]:kind==='calf'?[12,18]:kind==='back'?[8,12]:
+  const [low,high]=kind==='bicycle'?[6,10]:kind==='rollout'?[4,6]:kind==='calf'?[12,18]:kind==='back'?[8,12]:
     ['hinge','lunge','splitSquat','stepUp','press','squat','pull','row'].includes(kind)?[8,10]:
     ['legPress','bridge','hold'].includes(kind)?[10,12]:[10,15]
   return {low,high,reps:level===0||goal===4?low:goal===0||goal===3?high:Math.floor((low+high)/2)}

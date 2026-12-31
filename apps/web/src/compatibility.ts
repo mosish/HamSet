@@ -175,12 +175,12 @@ export function equipmentPolicy(rows:Exercise[],groups:Groups,a:Answers){
   }
   for(const row of rows){
     const spec=rule(row.id)
-    if(!spec||!approved(row.id)||spec.focus>=10||spec.optIn)continue
+    if(!spec||!approved(row.id)||spec.focus>=10||spec.optIn||expanded[spec.focus]?.some(([id])=>id===row.id))continue
     expanded[spec.focus]?.push([row.id,row.title,...spec.gear])
   }
   const home=a.home?.[0]==='1'
   expanded.forEach((list,i)=>{
-    expanded[i]=list.filter(([id])=>current(id)).map(([id,title,...gear])=>[id,byId.get(id)?.title??title,...(reviewedGear(id)??gear)] as const)
+    expanded[i]=list.filter(([id])=>current(id)&&approved(id)).map(([id,title,...gear])=>[id,byId.get(id)?.title??title,...(reviewedGear(id)??gear)] as const)
   })
   const avoid=new Set((a.avoid??[]).map(Number))
   function reason(id:ExerciseKey){
