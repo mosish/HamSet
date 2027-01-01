@@ -1,5 +1,5 @@
 import {createHash} from 'node:crypto'
-import {readFileSync,readdirSync,writeFileSync} from 'node:fs'
+import {copyFileSync,readFileSync,readdirSync,writeFileSync} from 'node:fs'
 const rows=JSON.parse(readFileSync('src/catalog.generated.json','utf8'))
 const gear=JSON.parse(readFileSync('src/gearPosters.json','utf8'))
 const files=['index.html','library.webmanifest','icon180.png','icon192.png','icon512.png',
@@ -8,6 +8,8 @@ const files=['index.html','library.webmanifest','icon180.png','icon192.png','ico
 const videos=Object.fromEntries(rows
   .filter(x=>x.stream&&!x.stream.included).map(x=>['hd/'+x.hd+'.mp4',x.stream.hash+'&bytes='+x.stream.bytes]))
 const worker=readFileSync('worker.js','utf8')
+// This alternate entry bypasses the previous worker's cached navigation.
+copyFileSync('dist/index.html','dist/reopen.html')
 const hash=createHash('sha256').update(worker)
 for(const file of files)hash.update(file).update(readFileSync('dist/'+file))
 writeFileSync('dist/library-sw.js','const files='+JSON.stringify(files)+', version="'+hash.digest('hex').slice(0,16)+'";\nconst videos='+JSON.stringify(videos)+';\n'+worker)

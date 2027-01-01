@@ -5,7 +5,22 @@ const downloads='hamset-downloads:'+scope
 const cacheName=prefix+version
 self.addEventListener('install',event=>event.waitUntil((async()=>{
   const cache=await caches.open(cacheName)
-  await cache.addAll(files.map(file=>new Request(new URL(file,scope),{cache:'reload'})))
+  // A static host can redirect index.html to the directory URL. Safari rejects
+  // a redirected Response on a later navigation, even when it came from Cache.
+  const entry=new URL('index.html',scope)
+  const page=await fetch(entry,{cache:'reload'})
+  if(!page.ok||new URL(page.url).origin!==entry.origin||
+    !page.headers.get('content-type')?.includes('text/html'))throw Error('Unexpected app shell')
+  const body=await page.arrayBuffer()
+  const html=new TextDecoder().decode(body)
+  if(!html.includes('id="root"')||!files.some(file=>file.startsWith('assets/index-')&&file.endsWith('.js')&&html.includes(file))){
+    throw Error('Missing app shell')
+  }
+  const headers=new Headers(page.headers)
+  headers.delete('content-encoding')
+  headers.delete('content-length')
+  await cache.put(entry,new Response(body,{headers}))
+  await cache.addAll(files.filter(file=>file!=='index.html').map(file=>new Request(new URL(file,scope),{cache:'reload'})))
   await self.skipWaiting()
 })()))
 self.addEventListener('activate',event=>event.waitUntil((async()=>{
@@ -34,6 +49,7 @@ async function load(file,request){
 self.addEventListener('fetch',event=>{
   const request=event.request
   if(request.method!=='GET'||!request.url.startsWith(scope))return
-  const path=request.url.slice(scope.length).split('?')[0]||'index.html'
+  const relative=request.url.slice(scope.length).split('?')[0]
+  const path=!relative||relative==='reopen.html'?'index.html':relative
   if(files.includes(path)||Object.hasOwn(videos,path))event.respondWith(load(path,request))
 })
