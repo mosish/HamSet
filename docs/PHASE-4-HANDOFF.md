@@ -371,3 +371,21 @@ Each inventory covers 780 sessions. Fewer automatic changes coexist with more di
 Required HD preparation, TypeScript, 129 tests, 7,422 generated sessions, nine expected no-plan cases and 48 repeatability scenarios run twice, and 420 legacy comparisons passed. The isolated build checked 648 joins, 1,116 referenced HD streams and 441 offline files. Pixel 7 and iPhone 13 emulation covered Studio, library, dashboard and the local site shell. Chrome and WebKit checked translation and backup restoration. A synthetic auth and sync service exercised offline changes, reconnect, account switching and a fresh client. The local v30 worker upgrade resumed at set four after an offline restart.
 
 Local checks do not sign off a release. The next gate is physical Android and iPhone testing with disposable profiles, including install, video download, airplane mode, interrupted sets, date changes and restore. Then validate two-device conflicts and account isolation in an authorized test environment. Review substitutions with no suitable match before adding new equivalences. Do not deploy, merge or touch the v30 site without separate authorization.
+
+## Phase 4 · Four-week coaching quality pass
+
+Keep the library fixed at 401 active entries. The Foundation planner now budgets one set per compatible slot in priority order before allocating further rounds. It still charges 90 seconds for unilateral execution, 50 seconds otherwise, 120 or 90 seconds of rest per set and a 120-second session allowance. Upper sessions prefer a row and a vertical pull when both are available. Equipment limits and saved swaps take precedence.
+
+Foundation caps sets for a movement after an incomplete session at the number actually logged. A short log no longer earns the advanced third-week bonus set. Both Foundation and Studio use the lowest reported reserve for an increase and still require an effort report on the final set. Earlier reports are optional, consistent with the player. A recorded zero takes precedence. These are planning rules, not physiological measurements.
+
+Run `node --experimental-strip-types tests/cycle-quality.mjs` from apps/web. The same synthetic inputs were run at a809a14 and after the changes. Five inventories, four weekly schedules, three levels, four durations and two history scenarios produce 480 four-week cycles and 4,800 sessions. The disrupted scenarios include 600 partial logs in week two, 600 fatigue adjustments in week three and 480 dates with temporarily reduced equipment. Checks cover plan duration, eligibility, queue creation, history validation and the four-session preview limit.
+
+| Metric across 1,200 twenty-minute days | Before | After |
+| --- | ---: | ---: |
+| Planned exercise slots | 4,234 | 5,568 |
+| Distinct primary program groups summed across days | 4,122 | 5,400 |
+| Mean primary groups per day | 3.44 | 4.50 |
+
+Broader coverage trades some extra sets of early exercises for later targets. It does not establish better training outcomes. Next compare planned versus elapsed time, skipped movements, fatigue and adherence using consented device trials.
+
+Local checks passed for required HD preparation, TypeScript, 134 tests, the existing coverage matrix, 420 legacy comparisons, isolated media verification, Studio and Dashboard on Pixel 7 and iPhone 13 emulation and both browser language round trips. No physical devices or personal cloud records were used. No deployment or merge.

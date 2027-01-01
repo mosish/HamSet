@@ -144,3 +144,45 @@ test('same-day restart keeps the archived schedule, restore and conflicting clos
   assert(reconcile(edit(closed),edit(change(work,first.id,null,today))).conflicts.length)
   assert.deepEqual(combine(undefined,edit(reopened),0).work.pastCycles,closed.pastCycles)
 })
+
+test('Short days cover each compatible slot before a second round and charge both sides',()=>{
+  for(const level of ['0','1','2']){
+    const c=profile({level:[level],min:['20']}).config
+    const p=plan(work,c)
+    assert.deepEqual(Object.values(p.foundation.positions).sort(),[0,1,2,3,4])
+    const counts=Object.values(p.targetsById).map(t=>t.sets)
+    assert(Math.max(...counts)-Math.min(...counts)<=1)
+    const seconds=p.ids.reduce((n,id)=>n+p.targetsById[id].sets*((perSide(id)?90:50)+p.foundation.rest[id]),120)
+    assert(seconds<=1200)
+  }
+})
+test('Earlier difficult sets override a comfortable last set, while final-only entries still work',()=>{
+  const withEffort=(entry,efforts)=>({...entry,log:entry.log.map((s,i)=>({...s,rir:efforts[i]}))})
+  const finalOnly=withEffort(recent,[undefined,undefined,2])
+  assert.equal(secondWeek([past,finalOnly]).foundation.raise[225],10)
+  for(const effort of [[0,3,2],[3,1,2],[3,3,undefined]]){
+    assert.equal(secondWeek([past,withEffort(recent,effort)]).foundation.raise[225],undefined)
+    assert.equal(secondWeek([withEffort(past,effort),recent]).foundation.raise[225],undefined)
+  }
+  const exhausted=secondWeek([past,withEffort(recent,[0,2,2])])
+  assert(exhausted.foundation.held.includes(225))
+})
+test('A partial workout caps only the affected exercise and a short log cannot unlock a fourth set',()=>{
+  const one={...recent,log:recent.log.slice(0,1)}
+  const p=secondWeek([{...one,done:false}])
+  assert.equal(p.targetsById[225].sets,1)
+  assert.equal(p.targetsById[250].sets,3)
+  assert.equal(p.foundation.raise[225],undefined)
+  const third=entry=>plan({...work,history:[entry]},profile({level:['2']}).config,new Date('2027-01-11T12:00:00'))
+  assert.equal(third(one).targetsById[225].sets,3)
+  assert.equal(third(recent).targetsById[225].sets,4)
+})
+test('Upper days pair rows with pulldowns when available and respect explicit slot choices',()=>{
+  const w=enroll(empty(),today,[2,3,5,6],'foundation')
+  const c=profile({like:['641','86']}).config
+  const back=p=>p.ids.filter(id=>p.foundation.groups[id]===4)
+  assert.deepEqual(back(plan(w,c)),[86,179])
+  const selected=replaceInSlot(w,slots(w.program)[0].id,3,641,today)
+  assert.deepEqual(back(plan(selected,c)),[86,641])
+  assert.equal(back(plan(w,profile({gear:['0']}).config)).length,2)
+})

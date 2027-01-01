@@ -1,4 +1,4 @@
-import {assistance} from './coaching.ts'
+import {assistance,sessionReserve} from './coaching.ts'
 import {summarize,matchedPerformance} from './analytics.ts'
 import type {Exercise,ExerciseKey} from './catalog'
 import type {Plan,Work,Target} from './migration'
@@ -42,10 +42,16 @@ function performance(work:Work,id:ExerciseKey,today:string,from:string){
       if(!sets.length)return []
       const kg=sets[0]!.kg
       return [{date:h.date,done:h.done,count:sets.length,min:Math.min(...sets.map(s=>s.reps??0)),
-        kg:sets.every(x=>x.kg===kg)?kg:undefined,rir:sets.at(-1)?.rir,
+        kg:sets.every(x=>x.kg===kg)?kg:undefined,rir:sessionReserve(sets),
         volume:sets.reduce((n,x)=>n+(x.kg??0)*(x.reps??0),0)}]
     })
   return recent
+}
+function pullDirection(id:ExerciseKey){
+  const kind=rule(id)?.kind
+  if(kind==='row'||kind==='pull')return kind
+  if([641,86,495,'planfit:barbell-row','planfit:band-bent-over-row','planfit:t-bar-row-machine'].includes(id))return 'row'
+  if([881,857,179,'planfit:lying-lat-pulldown'].includes(id))return 'pull'
 }
 export function foundation(work:Work,today:string,row:Slot,rows:Slot[],choices:Groups,p:Preferences):Plan|undefined{
   if(!row.date||p.risk.length)return
@@ -70,17 +76,48 @@ export function foundation(work:Work,today:string,row:Slot,rows:Slot[],choices:G
     Number(!!matches(gear))*4+Number(familiar.has(k))*(returning?4:1)+
     Number(p.goal===4&&!gear.length)*4+Number(p.goal===1&&gear.length>0)*2
   const swaps=work.program?.swaps?.[row.id]
+  const chosen=new Set<ExerciseKey>()
+  const candidates=[]
+  let firstPull:ReturnType<typeof pullDirection>
   for(const {g,preferred,compound,position} of list){
-    const options=(choices[g]??[]).filter(([id,,...gear])=>eligibleSlot(id,g,compound)&&!rule(id)?.optIn&&(levelFor(id)??Infinity)<=(returning?0:p.level)&&!ids.includes(id)&&
+    const options=(choices[g]??[]).filter(([id,,...gear])=>eligibleSlot(id,g,compound)&&!rule(id)?.optIn&&(levelFor(id)??Infinity)<=(returning?0:p.level)&&!chosen.has(id)&&
       gear.every(k=>p.gear.includes(k)&&(!p.home||homeGear(k))))
     const requested=swaps?.[position]
     const picked=options.find(([k])=>k===requested)
     const reserved=new Set(list.filter(s=>s.g===g&&s.position!==position).map(s=>swaps?.[s.position]))
     const ranked=options.sort((a,b)=>rank(b,preferred)-rank(a,preferred))
-    const choice=picked??ranked.find(([k])=>!reserved.has(k))??ranked[0]
+    const available=ranked.filter(([k])=>!reserved.has(k))
+    // Pair horizontal and vertical work when possible without replacing a saved choice.
+    const complementary=kind==='upper'&&g===4&&firstPull
+      ?available.find(([k])=>pullDirection(k)===(firstPull==='row'?'pull':'row')):undefined
+    const choice=picked??complementary??available[0]??ranked[0]
     if(!choice){spec.missing.push(g);continue}
     const [id,,...gear]=choice
     const rest=compound?120:90,base=compound?8:10
+    const cost=(perSide(id)?90:50)+rest
+    if(cost>budget)continue
+    if(g===4)firstPull=pullDirection(id)
+    chosen.add(id)
+    budget-=cost
+    const [last,prior,third]=performance(work,id,today,from)
+    const comparable=last&&prior&&last.date!==prior.date&&third?.date!==prior.date&&last.count===prior.count&&
+      !!last.kg&&last.kg===prior.kg
+    const hold=last&&(!last.done||last.rir===0||last.min<base||comparable&&last.volume<prior.volume)
+    const extra=!assistance(id)&&p.level===2&&week===3&&chosen.size<=2&&compound&&last?.done&&
+      last.count>=sets&&last.min>=base+1&&(last.rir??0)>=2&&!hold
+    const cap=last&&!last.done?Math.min(sets,last.count):sets+Number(!!extra)
+    candidates.push({g,preferred,position,requested,picked,id,gear,rest,base,cost,last,prior,comparable,hold,cap,count:1})
+  }
+
+  // Cover available slots first, then distribute sets in priority order, one round at a time.
+  for(let round=2;round<=sets+1;round++){
+    for(const candidate of candidates){
+      if(candidate.cap<round||candidate.cost>budget)continue
+      candidate.count++
+      budget-=candidate.cost
+    }
+  }
+  for(const {g,preferred,position,requested,picked,id,gear,rest,base,last,prior,comparable,hold,cap,count} of candidates){
     if(id===551&&week>1&&week<4){
       const previous=work.history.filter(h=>h.date>=from&&h.date<=today&&h.log.some(s=>s.id===id&&s.j&&s.time))
         .sort((a,b)=>b.date.localeCompare(a.date))[0]
@@ -89,22 +126,10 @@ export function foundation(work:Work,today:string,row:Slot,rows:Slot[],choices:G
       const baseline=timed.length?Math.min(...timed.map(s=>Number(s.time))):20
       spec.seconds=Math.min(spec.seconds,Math.max(20,baseline+(met?5:0)))
     }
-    const [last,prior,third]=performance(work,id,today,from)
-    const comparable=last&&prior&&last.date!==prior.date&&third?.date!==prior.date&&last.count===prior.count&&
-      !!last.kg&&last.kg===prior.kg
-    const hold=last&&(!last.done||last.rir===0||last.min<base||comparable&&last.volume<prior.volume)
-    const extra=!assistance(id)&&p.level===2&&week===3&&ids.length<2&&compound&&last?.done&&
-      last.min>=base+1&&(last.rir??0)>=2&&!hold
-    const cost=(perSide(id)?90:50)+rest
-    const remainingMain=list.filter(x=>x.compound).length-ids.length-1
-    const reserve=compound?Math.min(Math.max(0,remainingMain)*170,Math.max(0,budget-cost)):0
-    const count=Math.min(sets+Number(!!extra),Math.floor((budget-reserve)/cost))
-    if(count<1)continue
-    budget-=cost*count
-    const goal=base+reps-8-Number(!!extra&&count>sets)
+    const goal=base+reps-8-Number(count>sets)
     const target=!last?base:hold?Math.max(1,Math.min(goal,last.min||base)):week===4?base:Math.min(goal,last.min+1)
     if(hold)spec.held.push(id)
-    if(!assistance(id)&&!rule(id)?.bodyweight&&gear.length&&week>1&&week!==4&&!hold&&!extra&&comparable&&last.done&&prior.done&&last.kg&&
+    if(!assistance(id)&&!rule(id)?.bodyweight&&gear.length&&week>1&&week!==4&&!hold&&count===sets&&comparable&&last?.done&&prior?.done&&last.kg&&
        last.min>=base+2&&prior.min>=base+2&&(last.rir??0)>=2&&(prior.rir??0)>=2&&count===last.count)
       spec.raise[id]=last.kg
     const reasons=[gear.length?'تجهیزات در دسترس':'بدون وسیله']
@@ -119,7 +144,8 @@ export function foundation(work:Work,today:string,row:Slot,rows:Slot[],choices:G
     else if(id!==preferred)reasons.push('جایگزین متناسب با پروفایل')
     spec.positions[id]=position
     spec.groups[id]=g
-    if(count<sets)reasons.push('ست کمتر برای رعایت زمان')
+    if(cap<sets)reasons.push('تعداد ست بر اساس جلسهٔ ناقص قبلی محدود شد')
+    if(count<Math.min(sets,cap))reasons.push('ست کمتر برای رعایت زمان')
     spec.reasons[id]=reasons
     ids.push(id)
     targets[id]={sets:count,reps:target}

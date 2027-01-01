@@ -396,6 +396,7 @@
   "انتخاب تو برای این جلسه": "Your choice for this session",
   "انتخاب قبلی با شرایط فعلی در دسترس نیست": "Previous selection no longer fits",
   "جایگزین متناسب با پروفایل": "Profile-based alternative",
+  "تعداد ست بر اساس جلسهٔ ناقص قبلی محدود شد": "Sets capped at the number completed in your last partial session",
   "ست کمتر برای رعایت زمان": "Fewer sets to fit time",
   "برای پیشنهاد دقیق‌تر، ابتدا تمرین‌های دوره را ثبت کن.": "Log comparable workouts for better suggestions.",
   "دوره را با جلسه‌های کوتاه‌تر یا روزهای کمتر تکرار کن.": "Repeat with shorter sessions.",

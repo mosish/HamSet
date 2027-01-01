@@ -1,4 +1,4 @@
-import {assistance} from './coaching.ts'
+import {assistance,sessionReserve} from './coaching.ts'
 import {rule,shoulderAction} from './coaching.ts'
 import type {ExerciseKey as Key} from './catalog'
 import type {Policy} from './compatibility'
@@ -59,7 +59,7 @@ export function recentSet(work:Work,id:Key,today:string){
   if(!h)return
   const sets=h.log.filter(x=>x.id===id&&x.j)
   const last=sets.at(-1)!
-  return {last,done:h.done,min:Math.min(...sets.map(x=>x.reps??0)),count:sets.length,
+  return {last,reserve:sessionReserve(sets),done:h.done,min:Math.min(...sets.map(x=>x.reps??0)),count:sets.length,
     consistent:sets.every(x=>x.kg===last.kg&&x.rir!==0)}
 }
 

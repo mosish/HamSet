@@ -514,3 +514,15 @@ test('Wide push-ups follow comfortable floor sets only at the ceiling and preser
     assert(!generateSession(s,{...c,work}).plan.ids.includes(wide))
   }
 })
+
+test('Studio respects earlier effort without requiring effort on every set',()=>{
+  const c=profile([1]),s={...settings(c,11),minutes:50,warm:false,cool:false}
+  const id=29074
+  const target=()=>generateSession(s,c).plan.targetsById[id]
+  const base=target().reps
+  for(const [effort,expected] of [[[undefined,2],base+1],[[1,2],base],[[0,3],base],[[3,undefined],base]]){
+    const log=effort.map((rir,i)=>({id,j:i+1,reps:base,kg:8,time:0,rir}))
+    c.work.history=[{date:'2026-12-20',done:true,total:2,sec:80,log}]
+    assert.equal(target().reps,expected)
+  }
+})

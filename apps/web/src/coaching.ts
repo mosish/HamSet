@@ -342,3 +342,11 @@ export const prerequisites:Record<string,string[]>={
   [neckPress]:['neckPress'],'planfit:handstand-push-up':['inversion'],
   29105:['shoulderRange'],29107:['shoulderRange']
 }
+
+// The player asks on the final set. Imported logs can also report effort on earlier sets.
+export function sessionReserve(sets:readonly {rir?:number}[]){
+  const last=sets.at(-1)?.rir
+  const reported=sets.flatMap(s=>s.rir===undefined?[]:[s.rir])
+  if(reported.includes(0))return 0
+  return last===undefined?undefined:Math.min(...reported)
+}
