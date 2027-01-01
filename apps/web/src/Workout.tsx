@@ -4,6 +4,7 @@ import {useEffect,useMemo,useRef,useState} from 'react'
 import type {Exercise,ExerciseKey} from './catalog'
 import type {Work,Run} from './migration'
 import {perSide} from './foundation'
+import {Downloads} from './Downloads'
 import {Media} from './Media'
 import {remaining,seconds,transition,playerClock,checkpointTime,type Action,type SetValues} from './session'
 
@@ -64,6 +65,7 @@ export function Workout({work,run,rows,commit,close,busy,error}:{
     <progress max={run.q.length} value={run.i}/>
     <h2>{run.resting?'بعدی · ':''}{item.title}</h2>
     <Media key={run.i} item={item}/>
+    <Downloads day auto items={run.q.map(step=>lookup(rows,step.id)!)}/>
     {!run.resting&&!x.j&&pressWarmup.includes(x.id)&&run.q.slice(run.i+1).some(step=>step.id===neckPress)&&<small>اگر این گرم‌کردن را رد کنی یا زود تمام کنی، پرس پشت گردن از این جلسه کنار گذاشته می‌شود.</small>}
     {!run.resting&&!x.j&&x.time===30&&<small>اگر حرکت یک‌طرفه است، ۱۵ ثانیه برای هر سمت انجام بده.</small>}
     {error&&<p role="alert">{error}</p>}

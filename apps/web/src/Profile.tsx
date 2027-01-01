@@ -330,6 +330,7 @@ export function Profile({rows,select,playing,setPlaying,owner,setSetup,tab,go:na
       {enabled&&(conflict?<>{(['device','cloud'] as const).map(c=>c==='cloud'&&!conflict.remote?null:<button key={c} disabled={writing} onClick={()=>{if(confirm('انتخابت برای تغییرات ناسازگار اعمال شود؟'))void transfer(c)}}>{c==='cloud'?'اولویت با حساب':'اولویت با دستگاه'}</button>)}</>:<button onClick={()=>tick(n=>n+1)}>همگام‌سازی اکنون</button>)}
     </div>}
     {!saved&&<ImportBackup fields={pages.flatMap(p=>p[1])} ids={ids} save={data=>persist(false,data)}/>}
+    <Downloads items={rows} manage/>
     {backups}
     {record?.work?.source&&<button onClick={()=>downloadBackup(record.work!.source!)}>دریافت فایل اصلی انتقال</button>}
     {saved&&(plan?<><p>{fa(plan.prefs.days.length)} روز در هفته · هر جلسه {fa(plan.prefs.min)} دقیقه</p>

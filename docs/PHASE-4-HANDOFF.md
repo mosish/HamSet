@@ -389,3 +389,11 @@ Run `node --experimental-strip-types tests/cycle-quality.mjs` from apps/web. The
 Broader coverage trades some extra sets of early exercises for later targets. It does not establish better training outcomes. Next compare planned versus elapsed time, skipped movements, fatigue and adherence using consented device trials.
 
 Local checks passed for required HD preparation, TypeScript, 134 tests, the existing coverage matrix, 420 legacy comparisons, isolated media verification, Studio and Dashboard on Pixel 7 and iPhone 13 emulation and both browser language round trips. No physical devices or personal cloud records were used. No deployment or merge.
+
+## Test 31 on-demand video update
+
+The web install manifest now contains 421 shell, catalog and image files (4,573,974 bytes in the verified build) and zero MP4s. Library tiles use local videos or stills. Opening a guide requests the selected clip. Expanding a session, choosing a scheduled date, entering the session preview or starting a workout can queue its unique clips including warm-up and cooldown. Manual controls remain available. Profile and library settings share this browser's video cache, with a 250 MiB application limit. Removing downloads preserves training records.
+
+Automatic session downloads default to on. Wi-Fi only defaults to off. If enabled, an unknown connection type blocks new downloads, including manual ones. Browser storage can be evicted. Check readiness and play a clip in airplane mode before relying on offline use.
+
+Release verification covered 1,116 referenced streams, type checking, 134 unit tests, browser, dashboard, studio, language and smart-downloads suites. The smart-downloads test counts server requests, simulates connection changes and stops the server. Chromium played the cached MP4 offline. Windows WebKit used native playback fallback, which may request the same clip again. Offline byte ranges passed there. Physical iPhone playback remains unverified.

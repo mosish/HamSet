@@ -32,6 +32,7 @@ type Props={error:string,saveStudio:(date:string,p:Plan)=>Promise<boolean>,saveP
   select:(item:Exercise)=>void,start:(plan:Plan)=>void,resume:()=>void,busy:boolean,
   edit:(key:string,plan?:Plan)=>void,tab:Tab,go:(tab:Tab)=>void,signup:()=>void}
 export function Dashboard({error,saveStudio,saveProgram,remove,saveDay,policy,rows,work,config,saved,select,start,resume,busy,tab,go,signup,edit}:Props){
+  const [opened,setOpened]=useState<string>()
   const [now,setNow]=useState(()=>new Date())
   const [studio,open]=useState<'create'|'edit'|'preview'>()
   const [picked,pick]=useState<Date>()
@@ -231,13 +232,13 @@ export function Dashboard({error,saveStudio,saveProgram,remove,saveDay,policy,ro
       {invalid&&<p role="status">برخی حرکات با تجهیزات فعلی سازگار نیستند. پیش از اجرا جایگزین‌ها را بررسی کن.</p>}
       {!!substitutions.length&&<details className="gear-issue"><summary>جایگزین‌های متناسب با تجهیزات من · {fa(substitutions.length)}</summary>
         {substitutions.map(s=><p key={s}>{s}</p>)}</details>}
-      {plan&&ids.length>0?<><details className="session-list" key={current.key}><summary>حرکت‌های جلسه · {fa(ids.length)} حرکت</summary>
+      {plan&&ids.length>0?<><details className="session-list" key={current.key} onToggle={e=>setOpened(e.currentTarget.open?current.key:undefined)}><summary>حرکت‌های جلسه · {fa(ids.length)} حرکت</summary>
         <small>{plan.foundation?'استراحت هر حرکت زیر نام آن آمده است.':'استراحت '+fa(plan.rest)+' ثانیه'}</small>
         {!!plan.before.length&&<details><summary>گرم کردن</summary>{movements(plan.before,true)}</details>}
         {movements(ids)}
         {!!plan.after.length&&<details><summary>سرد کردن</summary>{movements(plan.after,true)}</details>}
         </details>
-        <Downloads day items={[...plan.before,...plan.ids,...plan.after].map(id=>lookup(rows,id)!)}/>
+        <Downloads day auto={opened===current.key||picked!==undefined} items={[...plan.before,...plan.ids,...plan.after].map(id=>lookup(rows,id)!)}/>
       </>:!saved&&<button className="guest-library" onClick={()=>go('library')}>جست‌وجو در کتابخانه حرکات ←</button>}
       {calendar&&!!work.history.length&&<details className="history-dates"><summary>همهٔ سوابق تمرین · {fa(work.history.length)}</summary>
         {[...new Set(work.history.map(h=>h.date))].sort().reverse().map(k=><button key={k} className="text-btn" data-history={k}

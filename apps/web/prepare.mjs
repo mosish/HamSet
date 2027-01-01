@@ -82,7 +82,6 @@ const reviewed=new Map(coaching.map(x=>[x.file,x]))
 assert.equal(reviewed.size,108)
 const partsByFocus=['chest','shoulder','triceps','core','back','biceps','leg','leg','leg','leg','forearm','back']
 const englishName=file=>file.replaceAll('-',' ').replace(/\b\w/g,c=>c.toUpperCase()).replace(/\b(Ez|Rdl|Jm|Kas)\b/g,c=>c.toUpperCase())
-const bundled=new Set(matches.offline)
 const byID=new Map(rows.map(row=>[row.id,row]))
 for(const {file,aliases,ids,sha256,title} of library){
   for(const key of [file,...aliases]){
@@ -120,7 +119,6 @@ for(const {file,aliases,ids,sha256,title} of library){
     const row=byID.get(key)
     assert(row&&!assigned.has(key),file)
     assigned.add(key)
-    if(matches.offline.includes(row.hd))bundled.add(id)
     row.hd=id
     row.alias=[row.alias,...[file,...aliases].map(s=>s.replaceAll('-',' '))].filter(Boolean).join(' ')
   }
@@ -173,7 +171,7 @@ for(const id of streams){
   copyFileSync(movie,'public/hd/'+id+'.mp4')
   copyFileSync(poster,'public/posters/'+id+'.webp')
   const bytes=readFileSync(movie)
-  ready.set(id,{bytes:bytes.length,hash:createHash('sha256').update(bytes).digest('hex'),included:bundled.has(id)})
+  ready.set(id,{bytes:bytes.length,hash:createHash('sha256').update(bytes).digest('hex'),included:false})
 }
 if(ready.size!==streams.size){
   if(process.env.REQUIRE_HD==='1')throw Error('Prepare the HamSet-HD bundle before release')

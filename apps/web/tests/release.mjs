@@ -83,7 +83,7 @@ for(const id of streams){
   assert(movie.equals(read('../../mobile/media/'+(imported.has(id)?'male28/'+id+'.mp4':extraFiles.has(id)?'extended27/'+id+'.mp4':name))),name)
 }
 const manifest=JSON.parse(read('dist/library-sw.js','utf8').split('const files=')[1].split(', version=')[0])
-assert.equal(matches.offline.length,20)
+assert(!rows.some(x=>x.stream?.included))
 assert.deepEqual(manifest.filter(f=>f.endsWith('.mp4')).sort(),[...new Set(rows.filter(x=>x.stream?.included).map(x=>x.hd))].map(id=>'hd/'+id+'.mp4').sort())
 for(const name of manifest)assert(read('dist/'+name).length>0,name)
 console.log('Verified 648 joins including',overrides,'native overrides, all HD posters,',streams.size,'HD streams and',manifest.length,'offline files')

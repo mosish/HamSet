@@ -30,6 +30,8 @@
 .custom-target input::placeholder{color:#dbcac4;opacity:1}
 .templates,.downloads{margin:14px 0;padding:12px;border:1px solid #ff874547;border-radius:14px;overflow-wrap:anywhere}
 .templates input{margin-top:6px}
+.downloads label{display:flex;align-items:center;gap:10px;min-height:44px;font-size:1rem}
+.downloads input[type=checkbox]{width:20px;height:20px;accent-color:#ff8745}
 .downloads progress{width:100%;accent-color:#ff8745}
 .downloads small,.templates small{display:block;margin:8px 0}
 .downloads button{min-height:44px}

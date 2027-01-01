@@ -1,4 +1,12 @@
 {
+  "دانلود خودکار هنگام باز کردن تمرین": "Auto-download when opening a workout",
+  "دانلود ویدیو فقط با Wi-Fi": "Download videos over Wi-Fi only",
+  "اتصال Wi-Fi تأیید نشد. برای دانلود، اتصال یا تنظیمات پروفایل را بررسی کن.": "Wi-Fi could not be confirmed. Check your connection or profile settings.",
+  "این مرورگر نوع اتصال را اعلام نمی‌کند. برای دریافت ویدیوی جدید، گزینهٔ فقط Wi-Fi را خاموش کن.": "This browser cannot identify the connection. Turn off Wi-Fi only to download new videos.",
+  "ویدیو ذخیره نشده و اتصال Wi-Fi تأیید نشد.": "Video not saved. Wi-Fi could not be confirmed.",
+  "دانلود همهٔ ویدیوها ·": "Download all videos ·",
+  "ذخیره تنظیمات ممکن نشد.": "Could not save settings.",
+  "ویدیوهای جلسه آمادهٔ اجرای آفلاین هستند.": "Workout videos are ready offline.",
   "فقط برای تمرین در خانه": "Home workouts only",
   "مشاهدهٔ ویدیوی اصلی در Planfit ↗": "View original demonstration on Planfit ↗",
   "مقایسه با اجرای Stronger ↗": "Compare with Stronger ↗",

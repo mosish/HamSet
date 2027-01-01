@@ -1,6 +1,6 @@
 import {withheldDemo} from './review'
 import {diagram,paint,pose,family} from './motion'
-import {cacheVideo} from './Downloads'
+import {cacheVideo,useSavedPreview,useVideoSettings} from './Downloads'
 import display from '../../../mobile/display.json'
 import {useEffect,useRef,useState} from 'react'
 import type {Exercise} from './catalog'
@@ -118,6 +118,7 @@ export function Media({item}:{item:Exercise}){
   return item.id===154||withheldDemo(item.id)?null:<Player item={item}/>
 }
 function Player({item}:{item:Exercise}){
+  const [native,setNative]=useState(false)
   const [prepared,ready]=useState<string>()
   const [movie,setMovie]=useState(Boolean(item.hd))
   const [playing,setPlaying]=useState(false)
@@ -127,25 +128,25 @@ function Player({item}:{item:Exercise}){
   }
   const [failed,setFailed]=useState(false)
   const player=useRef<HTMLVideoElement>(null)
+  const {restricted}=useVideoSettings()
+  const cached=useSavedPreview(item,movie&&!failed)
   useEffect(()=>{
-    if(!item.stream||item.stream.included||!movie||failed)return
+    if(restricted||!item.stream||!movie||failed)return
     let mounted=true
     const prepare=()=>{
-      if(!navigator.serviceWorker?.controller)return
+      if(!window.caches){ready(item.hd);return}
       // Keep saving even if the user moves to the next exercise.
-      void cacheVideo(item).catch(()=>{}).finally(()=>{if(mounted)ready(item.hd)})
+      void cacheVideo(item).catch(()=>{if(mounted)ready(item.hd)})
     }
-    if(!navigator.serviceWorker?.controller)ready(item.hd)
     prepare()
-    navigator.serviceWorker?.addEventListener('controllerchange',prepare)
     window.addEventListener('online',prepare)
     return ()=>{
       mounted=false
-      navigator.serviceWorker?.removeEventListener('controllerchange',prepare)
       window.removeEventListener('online',prepare)
     }
-  },[item,movie,failed])
-  const playable=!item.stream||item.stream.included||prepared===item.hd
+  },[item,movie,failed,restricted])
+  const local=native?undefined:cached
+  const playable=!!local||(!restricted&&(native||!item.stream||prepared===item.hd))
   useEffect(()=>{
     const video=player.current
     if(video&&playable){
@@ -164,7 +165,7 @@ function Player({item}:{item:Exercise}){
       <button aria-pressed={movie} onClick={()=>setMovie(true)}>انیمیشن هم‌ست HD</button>
     </div>}
     {display.models && !movie && item.model!==undefined && <Model id={item.model}/>}
-    {movie && item.hd && (failed?
+    {movie && item.hd && (restricted&&!local?<small role="status">ویدیو ذخیره نشده و اتصال Wi-Fi تأیید نشد.</small>:failed?
       <div role="alert">دریافت انیمیشن ممکن نشد.<button onClick={()=>{ready(undefined);setFailed(false)}}>تلاش دوباره</button></div>:
       <video ref={player} autoPlay playsInline muted loop role="button" tabIndex={0} aria-pressed={playing}
         onPlaying={()=>setPlaying(true)} onPause={()=>setPlaying(false)}
@@ -175,7 +176,11 @@ function Player({item}:{item:Exercise}){
             if(!e.repeat)toggle(e.currentTarget)
           }
         }} aria-label={item.title}
-        onError={()=>setFailed(true)} poster={base+'posters/'+item.hd+'.webp'} src={playable?base+'hd/'+item.hd+'.mp4':undefined}/>)}
+        onError={()=>{
+          // Some native media stacks reject blob URLs. Keep Wi-Fi restrictions on fallback.
+          if(local&&!restricted)setNative(true)
+          else setFailed(true)
+        }} poster={base+'posters/'+item.hd+'.webp'} data-file={base+'hd/'+item.hd+'.mp4'} src={local||(playable?base+'hd/'+item.hd+'.mp4':undefined)}/>)}
   </>
 }
 
@@ -199,10 +204,11 @@ function Preview({item,play}:{item:Exercise,play:boolean}){
     return ()=>{observer.disconnect();document.removeEventListener('visibilitychange',update);window.removeEventListener('online',retry)}
   },[])
   const poster=imageUrl(item)
+  const cached=useSavedPreview(item,visible&&play&&active&&!broken)
   return <span className="motion-tile" ref={ref} aria-hidden="true">
-    {diagram(item)&&visible?<Illustration item={item} preview={play&&active}/>:!item.hd&&item.id==='hamset:floor-calf'?<CalfRaise play={visible&&play&&active}/>:visible&&play&&active&&!broken&&item.hd?
+    {diagram(item)&&visible?<Illustration item={item} preview={play&&active}/>:!item.hd&&item.id==='hamset:floor-calf'?<CalfRaise play={visible&&play&&active}/>:cached?
       <video muted playsInline loop autoPlay disablePictureInPicture poster={poster} onError={()=>fail(true)}
-        src={import.meta.env.BASE_URL+'hd/'+item.hd+'.mp4'}/>:
+        src={cached}/>:
       poster?<img src={poster} alt="" loading="lazy"/>:<small>راهنما</small>}
     <i>i</i>
   </span>

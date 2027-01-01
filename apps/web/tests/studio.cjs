@@ -69,7 +69,9 @@ async function run(ios){
   await tap(/پرس پا زاویه/)
   await next()
   await modal.locator('.studio-phase').nth(1).scrollIntoViewIfNeeded()
-  await p.waitForFunction(()=>Array.from(document.querySelectorAll('.studio-row video')).some(v=>v.currentTime>0))
+  // Windows WebKit can reject in-memory MP4 URLs. Never fetch a preview to compensate.
+  if(ios)await modal.locator('.studio-row .motion-tile img, .studio-row video').first().waitFor()
+  else await p.waitForFunction(()=>Array.from(document.querySelectorAll('.studio-row video')).some(v=>v.currentTime>0))
   await shot('motion')
   await tap('توقف پخش')
   assert.equal(await modal.locator('.studio-row video').count(),0)

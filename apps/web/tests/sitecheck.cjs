@@ -31,7 +31,7 @@ async function check(engine,device,url){
     assert(await p.locator('dialog video').evaluate(v=>v.paused))
     await p.tap('dialog video')
     await p.waitForFunction(()=>!document.querySelector('dialog video').paused)
-    assert.match(await p.locator('dialog video').getAttribute('src'),/hd\/m28-1b62dbb93b06fad6\.mp4$/)
+    assert.match(await p.locator('dialog video').getAttribute('data-file'),/hd\/m28-1b62dbb93b06fad6\.mp4$/)
     await p.waitForFunction(()=>document.querySelector('dialog video').currentTime>0)
     assert.equal(await p.locator('.option').count(),3)
     await p.getByText('گزینه‌های بیشتر').click()

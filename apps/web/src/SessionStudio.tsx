@@ -305,7 +305,7 @@ export function Studio({manual,mode,initial,policy,config,work,today,date,rows,a
       {dirty&&<small>تغییرات فقط برای همین اجراست. برای ثبت در تقویم، پایین فهرست ذخیره کن.</small>}
       {p.creator&&estimate(p,policy)>settings.minutes&&<small>با این تنظیمات، کل جلسه از زمان انتخابی طولانی‌تر می‌شود.</small>}
       {section(p,'before','گرم کردن')}{section(p,'ids','تمرین اصلی')}{section(p,'after','سرد کردن')}
-      <Downloads day items={all.map(id=>policy.byId.get(id)!)}/>
+      <Downloads day auto items={all.map(id=>policy.byId.get(id)!)}/>
       {dirty&&date===today&&<button disabled={invalid||saving||busy} className="studio-save" onClick={()=>void storeDay(p)}>ذخیره فقط برای {label}</button>}
       {dirty&&(scheduled||initial?.foundation||p.foundation)&&<small>با ذخیرهٔ دستی، این روز از پیشنهاد پویای دوره جدا می‌شود و زمان استراحت انتخابی برای همهٔ ست‌ها یکسان خواهد بود.</small>}
       {invalid&&<p role="alert">وسایل یا محدودیت‌های این جلسه را بررسی کن.</p>}
