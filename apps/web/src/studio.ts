@@ -1,6 +1,6 @@
 import {assistance} from './coaching.ts'
 import {availableAt} from './review.ts'
-import {rule,holdSeconds,homeGear,sameAction} from './coaching.ts'
+import {rule,holdSeconds,homeGear,sameAction,swapAction} from './coaching.ts'
 import type {ExerciseKey as Key} from './catalog'
 import type {Policy} from './compatibility'
 import type {Preferences} from './planner'
@@ -144,7 +144,9 @@ export function generateSession(s:Settings,c:Context,previous?:Plan){
       const kit=needs(id,p)
       const style=[false,kit.some(n=>n<6),kit.some(n=>n>=12&&n<50),!kit.length][prefs.style??0]
       const kind=pattern(id,g,p)
-      const rotate=['rear','lateral','shrug','hammer','fly','triceps','calf','abduction','sideBend','wristFlexion','wristExtension','bicycle'].includes(kind)&&
+      const grip=swapAction(id)
+      const reverseCurl=grip==='reversePreacher'||grip==='reverseCurl'
+      const rotate=(reverseCurl||['front','rear','lateral','shrug','hammer','fly','triceps','calf','abduction','sideBend','wristFlexion','wristExtension','bicycle'].includes(kind))&&
         recent.length===2&&recent.every(h=>h.done&&h.log.some(x=>x.j&&(!x.time||x.actual!==0)&&canonical(x.id,p)===id))&&
         !previous?.ids.includes(id)&&!prefs.likes?.includes(Number(id))&&
         options.some(k=>k!==id&&sameAction(id,k)&&pattern(k,g,p)===kind&&!fatigued(k)&&!rule(k)?.optIn)

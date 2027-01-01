@@ -142,3 +142,36 @@ Reference checks included [ACE standing hip abduction](https://www.acefitness.or
 - 4.5–4.7. Preserve grip and support during swaps. Diamond can swap with 29030. At home, consider wide push-ups after two completed unweighted floor push-up sessions within 14 days at the rep ceiling with at least two reps in reserve on every set. Respect fatigue, preferences and existing plans. Wide appeared in 0 cold and 128 repeated home simulations, step in 48 and diamond in 160 each.
 - 4.8. 231 active and 1,033 archived IDs. 158 of 338 unique supplied sources represent 165 filenames. Of 180 inactive sources, six known holds are 29041, 29078, 29089, assisted-chin-up, assisted-dips and handstand-push-up. At five per batch, the other 174 represent up to 35 review batches, not an activation target. Gym eligibility reached 81/110/113 preset and 107/157/161 full. Cold diversity remained 38/41 and repeated diversity 41/45.
 - Required-HD preparation, TypeScript, 109 tests, 420 historical comparisons and 7,080 simulations passed. Isolated release checks covered 648 joins, 1,117 streams and 274 offline files. Mobile and language emulation passed before the final ranking adjustment. Studio passed again on both engines afterwards. The local v30 upgrade resumed offline at set four. No physical device, live account, original media changes or deployment.
+
+## Phase 4 progress · review batches 10–20
+
+### 4.1 · Source review
+
+Verified SHA-256 hashes for 55 distinct male originals and their catalog streams. Decoded 10,355 original frames plus 4,822 frames from 26 distinct derivatives. Inspected sequential contact sheets, sampled larger positions and checked close-ups for grip and support. The other 29 streams matched the originals byte for byte. No video was edited. Each row represents five reviewed sources. Numeric IDs are stable, and slugs below omit the planfit prefix.
+
+| Batch | Restored | Still archived and why |
+| --- | --- | --- |
+| 10 | 29011, 29094, dumbbell-split-squat, smith-machine-split-squat, smith-machine-bulgarian-split-squat | None |
+| 11 | dumbbell-walking-lunge, smith-machine-lunge | dumbbell-step-up uses a tall bench rather than the catalog step. Defer barbell-walking-lunge pending a clear walking path and rack setup, and pistol-squat pending a single-leg balance prerequisite. |
+| 12 | dumbbell-hip-thrust, smith-machine-hip-thrust | 29006 uses box support. one-leg-hip-thrust and hip-thrust show floor bridges already covered by active entries. |
+| 13 | kettlebell-deadlift, cable-romanian-deadlift, good-morning | trap-bar-deadlift requires a hex bar. nordic-curl uses a fixed wall ladder. Neither setup has an exact profile item. |
+| 14 | standing-leg-curl, one-leg-extension, one-leg-press-4195 | 29077 shows a lever press rather than the specified sled. single-leg-seated-leg-curl shows a kneeling chair-supported curl. |
+| 15 | 29046, 29004, 29100 | 29043 uses a rack rail as a hand support. 29082 needs grip verification on the horizontal handles. |
+| 16 | wide-grip-pull-up, close-grip-chin-up | 29080 shows spaced independent cables, not a close pulldown. Keep 29106 and close-grip-pull-up pending unambiguous palm orientation. |
+| 17 | 29048, 29079, 29081, 29060, plate-front-raise | None |
+| 18 | 29049, 29090, 29085, 29088 | 29086 needs confirmation of the opposite hand support and cable attachment. |
+| 19 | 29012, 29053, 29054, barbell-reverse-curl, ez-bar-reverse-curl | None |
+| 20 | 29098, russian-twist, reverse-plank | 29056 uses a deep GHD sit-up without a readiness check. 29104 anchors the feet under bench rollers absent from the plate-only setup. |
+
+### 4.2–4.7 · Coaching
+
+- Added three-step Persian and English guides. Preserve the exact catalog muscles separately from the shared back region on the body map. Mark incline front raises as anterior shoulder work. Distinguish forearm flexion from elbow flexion and forearm rotation.
+- Beginner options include the wall-supported leg curl, one-kettlebell deadlift and single-leg knee extension. Returning profiles use beginner eligibility. The barbell good morning and standing wheel rollout are manual only, with coaching supervision. The reverse plank uses a 20-second hold. Count seated rotations and unilateral leg and rowing work per side.
+- Separate fixed, elevated, walking and reverse stances. Preserve grip and support in swaps. Use a wall for standing curls, an incline bench for 29046, no bench for standing Zottman curls and a preacher pad for 29090. Consider comparable front raises and reverse curls after two completed sessions while honoring saved selections and preferences.
+- 268 active and 996 archived IDs. 195 of 338 unique supplied sources represent 205 of 353 filenames. Of the 143 inactive sources, 18 here and six earlier holds leave at most 119 other candidates, about 24 five-source reviews. This is a review estimate, not an activation goal.
+
+### 4.8 · Verification
+
+Required-HD preparation, TypeScript, 114 tests, 420 legacy comparisons and 7,440 simulated sessions passed. Gym eligibility by level reached 85/137/145 preset and 113/187/196 full. Cold diversity reached 39/42 and repeated diversity 42/46. History changed 362/370 sessions. Partial completion reduced sets in all 1,560 follow-ups. In 360 additional home sessions, standing curls and kettlebell deadlifts each appeared nine times per pass, plate raises six. Dumbbell split squats, walking lunges, seated rotations and reverse planks had zero selections in that sample. Eligibility does not guarantee selection.
+
+The isolated build verified 648 joins, 1,117 streams and 311 offline files. Studio now checks that removing the flat bench excludes both barbell and dumbbell hip thrusts. The local Chrome upgrade from v30 resumed offline at set four. Pixel 7 and iPhone 13 Studio and browser emulation passed with synthetic profiles, as did Chrome and WebKit language round trips. No physical devices, live accounts or deployment.

@@ -116,3 +116,37 @@ assert(homeHits.get(hands)>0&&homeHits.get(diamond)>0)
 assert(repeatedHits.get(wide)>homeHits.get(wide))
 console.log('Home after two repeats',Object.fromEntries(repeatedHits))
 console.log(homeSessions,'home sessions passed',Object.fromEntries(homeHits))
+
+// Isolate home equipment gaps without requiring a plan when the requested target has no option.
+const tracked=new Map(['standing-leg-curl','kettlebell-deadlift','dumbbell-split-squat','dumbbell-walking-lunge',
+  'plate-front-raise','russian-twist','reverse-plank'].map(slug=>['planfit:'+slug,[0,0]]))
+let trials=0
+for(const gear of [['52'],['1'],['0'],['2'],[]])for(const level of [0,1,2]){
+  const answers={gear,level:[String(level)],goal:['1'],home:['1'],min:['50'],hold:['0'],days:['0','2','4']}
+  const policy=equipmentPolicy(rows,groups,answers),{prefs}=preparePlan(policy.expanded,answers)
+  for(const g of [1,3,6,7])for(const minutes of [20,50,90]){
+    const s={...initialSettings(undefined,policy,prefs),groups:[g],full:false,minutes}
+    const candidates=choicesFor(g,s,policy)
+    assert.equal(candidates.includes('planfit:standing-leg-curl'),g===7&&gear.includes('52'))
+    assert.equal(candidates.includes('planfit:kettlebell-deadlift'),g===7&&gear.includes('1'))
+    assert.equal(candidates.includes('planfit:dumbbell-split-squat'),g===6&&level>0&&gear.includes('0'))
+    assert.equal(candidates.includes('planfit:plate-front-raise'),g===1&&level>0&&gear.includes('2'))
+    assert.equal(candidates.includes('planfit:reverse-plank'),g===3&&level>0)
+    const work=empty()
+    for(const pass of [0,1]){
+      const {plan}=generateSession(s,{policy,prefs:{...prefs,min:minutes},work,date:today,today,tired:[]})
+      if(!candidates.length){assert(!plan);break}
+      assert(plan?.ids.length&&estimate(plan,policy)<=minutes)
+      for(const id of plan.ids){
+        assert(candidates.includes(id)&&!policy.reason(id))
+        if(tracked.has(id))tracked.get(id)[pass]++
+      }
+      trials++
+      if(!pass)work.history=['2026-12-18','2026-12-20'].map(date=>({
+        date,done:true,total:plan.ids.length,sec:minutes*60,
+        log:plan.ids.map(id=>id==='planfit:reverse-plank'?{id,j:1,time:20,actual:20}:{id,j:1,time:0,kg:0,reps:10,rir:2})
+      }))
+    }
+  }
+}
+console.log(trials,'additional home sessions (initial, repeated)',Object.fromEntries(tracked))
