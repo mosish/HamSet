@@ -1,7 +1,7 @@
 import {holdSeconds,neckPress,prerequisites} from './coaching'
 import {DayExtras} from './DayExtras'
 import {first,isMill,placeMill} from './extras'
-import {swap,type Policy} from './compatibility'
+import {swap,type Policy,type SwapGuard} from './compatibility'
 import {useEffect,useRef,useState} from 'react'
 import {filterCatalog,type Exercise} from './catalog'
 import {Downloads} from './Downloads'
@@ -12,9 +12,9 @@ import {imageUrl} from './Media'
 import './builder.css'
 
 const phases:[Phase,string][]=[['before','گرم کردن'],['ids','تمرین اصلی'],['after','سرد کردن']]
-type Props={policy:Policy,libraryId?:string,templates:Template[],change:(name:string,plan:Plan,id?:string)=>void,remove:(id:string)=>void,date:string,rows:Exercise[],initial?:Plan,add?:Exercise,custom:boolean,
+type Props={policy:Policy,allowed:SwapGuard,libraryId?:string,templates:Template[],change:(name:string,plan:Plan,id?:string)=>void,remove:(id:string)=>void,date:string,rows:Exercise[],initial?:Plan,add?:Exercise,custom:boolean,
   close:()=>void,busy:boolean,error:string,save:(plan?:Plan)=>void}
-export function Builder({policy,libraryId,templates,change,remove,date,rows,initial,add,custom,close,busy,error,save}:Props){
+export function Builder({policy,allowed,libraryId,templates,change,remove,date,rows,initial,add,custom,close,busy,error,save}:Props){
   const [draft,set]=useState<Plan>(()=>{
     const {creator:_,...plan}=initial??{before:[],ids:[],after:[],sets:3,reps:10,rest:60}
     if(add&&isMill(add.id)&&!plan.ids.some(isMill))return placeMill(plan,add.id===first?'first':'last')
@@ -34,8 +34,11 @@ export function Builder({policy,libraryId,templates,change,remove,date,rows,init
     return ()=>d.close()
   },[])
   const label=new Date(date+'T12:00:00').toLocaleDateString('fa-IR-u-ca-persian',{weekday:'long',month:'long',day:'numeric'})
-  const invalid=policy.blocked(draft)
-  const matches=phase?filterCatalog(rows,query,{part:'',equipment:''}).filter(x=>(phase==='ids'||!prerequisites[x.id])&&(!x.homeOnly||policy.home||initial?.creator?.home)&&!isMill(x.id)&&!policy.reason(x.id)):[]
+  // A manual edit drops generator metadata but must respect this day's equipment.
+  const session=initial?.creator
+  const scoped=session?{...draft,creator:session}:draft
+  const invalid=policy.blocked(scoped)
+  const matches=phase?filterCatalog(rows,query,{part:'',equipment:''}).filter(x=>(phase==='ids'||!prerequisites[x.id])&&(!x.homeOnly||policy.home||initial?.creator?.home)&&!isMill(x.id)&&!policy.reason(x.id,session)):[]
   const duplicate=add&&initial&&contains(initial.ids,add)
   function show(next?:Phase){search('');more(12);pick(next);dialog.current!.scrollTo(0,0)}
   return <dialog className="builder" ref={dialog} aria-labelledby="builder-title" onCancel={e=>{
@@ -88,8 +91,8 @@ export function Builder({policy,libraryId,templates,change,remove,date,rows,init
           {draft[key].map((id,i)=>{
             const item=lookup(rows,id)!
             const timed=!!holdSeconds(id)||id===551||['cardio','sports'].includes(item.part)
-            const issue=policy.reason(id)
-            const alternative=issue&&key==='ids'?policy.replacement(id,draft):undefined
+            const issue=policy.reason(id,session)
+            const alternative=issue&&key==='ids'?policy.replacement(id,scoped,allowed):undefined
             const target=draft.targetsById?.[id]
             return <div key={i}><div className="builder-row"><img src={imageUrl(item)} alt=""/>
               <div>{item.title}{key!=='ids'&&<small>{isMill(id)?(draft.treadmillMinutes??5).toLocaleString('fa-IR')+' دقیقه':'۳۰ ثانیه'}</small>}</div>

@@ -121,3 +121,12 @@ export function workload(entries:Work['history'],policy:Policy){
 export function movementGroups(plan:Plan,policy:Policy){
   return [...new Set(plan.ids.flatMap(id=>involved(policy,id)))]
 }
+
+// Do not add work for a recovering muscle that the original movement spared.
+// Shared fatigue is handled by the existing set and load adjustments.
+export function recoveryGuard(p:Policy,states:State[],tired:number[]=[]){
+  return (from:ExerciseKey,to:ExerciseKey)=>{
+    const original=involved(p,from)
+    return involved(p,to).every(g=>original.includes(g)||(!states[g]?.remaining&&!tired.includes(g)&&!tired.includes(-1)))
+  }
+}

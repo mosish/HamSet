@@ -1,5 +1,5 @@
 import {retired,availableAt,current,reviewedGear} from './review.ts'
-import {neckPress,pressWarmup,prerequisites,rule,homeGear,sameAction} from './coaching.ts'
+import {levelFor,neckPress,pressWarmup,prerequisites,rule,homeGear,sameAction} from './coaching.ts'
 import type {Exercise,ExerciseKey} from './catalog'
 import type {Plan} from './migration'
 import type {Answers} from './profileStore'
@@ -171,7 +171,7 @@ export function equipmentPolicy(rows:Exercise[],groups:Groups,a:Answers){
   const level=a.status?.[0]==='2'?0:Number(a.level?.[0]??0)
   const approved=(key:ExerciseKey)=>{
     const spec=rule(key)
-    return !spec||(!spec.manual&&spec.level<=level&&(!spec.optIn||a.like?.includes(String(key))))
+    return (levelFor(key)??Infinity)<=level&&!spec?.manual&&(!spec?.optIn||!!a.like?.includes(String(key)))
   }
   for(const row of rows){
     const spec=rule(row.id)
@@ -183,7 +183,7 @@ export function equipmentPolicy(rows:Exercise[],groups:Groups,a:Answers){
     expanded[i]=list.filter(([id])=>current(id)&&approved(id)).map(([id,title,...gear])=>[id,byId.get(id)?.title??title,...(reviewedGear(id)??gear)] as const)
   })
   const avoid=new Set((a.avoid??[]).map(Number))
-  function reason(id:ExerciseKey){
+  function reason(id:ExerciseKey,session?:Plan['creator']){
     const row=byId.get(id)
     if(row&&retired.has(row.id))return 'در فهرست حرکات حذف‌شده'
     const checks=row&&prerequisites[row.id]
@@ -193,14 +193,16 @@ export function equipmentPolicy(rows:Exercise[],groups:Groups,a:Answers){
       return 'نیاز به بررسی آمادگی در بخش محدودیت‌های حرکتی'
     const items=row&&needs.get(row.id)
     if(!items)return 'تجهیزات این حرکت هنوز تأیید نشده است'
+    if(session&&row.homeOnly&&!home&&!session.home)return 'فقط برای تمرین در خانه'
+    if(items.some(k=>session?.excluded?.includes(k)))return 'وسیلهٔ لازم در این جلسه کنار گذاشته شده است'
     const missing=items.filter(k=>!gear.has(k))
     if(missing.length)return 'نیاز به '+missing.map(k=>equipmentNames[k]).join('، ')
-    if(a.home?.[0]==='1'&&items.some(k=>!homeGear(k)))return 'خارج از امکانات حالت خانه'
+    if((home||session?.home)&&items.some(k=>!homeGear(k)))return 'خارج از امکانات حالت خانه'
     if(avoid.has(Number(row.id)))return 'در فهرست حرکات حذف‌شده'
     return ''
   }
-  const blocked=(p:Plan)=>[...p.before,...p.after].some(id=>!!prerequisites[id])||[...p.before,...p.ids,...p.after].some(id=>reason(id))
-  function replacement(id:ExerciseKey,p:Plan){
+  const blocked=(p:Plan)=>[...p.before,...p.after].some(id=>!!prerequisites[id])||[...p.before,...p.ids,...p.after].some(id=>reason(id,p.creator))
+  function replacement(id:ExerciseKey,p:Plan,allowed?:SwapGuard){
     if(a.hold?.[0]!=='0'||a.risk?.length)return
     const from=byId.get(id)
     if(!from)return
@@ -212,12 +214,12 @@ export function equipmentPolicy(rows:Exercise[],groups:Groups,a:Answers){
       Number(typeof x.id==='number')*2+Number(!needs.get(x.id)?.length)
     const atHome=home||!!p.creator?.home
     return (expanded[group]??[]).map(([k])=>byId.get(k)!).filter(x=>x&&availableAt(x.id,atHome)&&
-      sameAction(from.id,x.id)&&approved(x.id)&&!rule(x.id)?.optIn&&!used.has(x.id)&&!reason(x.id)&&
-      (!atHome||needs.get(x.id)?.every(homeGear)))
+      (!allowed||allowed(from.id,x.id))&&sameAction(from.id,x.id)&&approved(x.id)&&!rule(x.id)?.optIn&&!used.has(x.id)&&!reason(x.id,p.creator))
       .sort((x,y)=>rank(y)-rank(x))[0]
   }
   return {home,approved,needs,reason,blocked,replacement,expanded,byId,muscles,suggest:a.hold?.[0]==='0'&&!a.risk?.length}
 }
+export type SwapGuard=(from:ExerciseKey,to:ExerciseKey)=>boolean
 export type Policy=ReturnType<typeof equipmentPolicy>
 export function swap(p:Plan,phase:'ids'|'before'|'after',index:number,to:ExerciseKey):Plan{
   const list=[...p[phase]],old=list[index]!

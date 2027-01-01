@@ -1,13 +1,13 @@
 import {assistance} from './coaching.ts'
 import {availableAt} from './review.ts'
-import {rule,holdSeconds,homeGear,sameAction,swapAction} from './coaching.ts'
+import {levelFor,rule,holdSeconds,homeGear,sameAction,swapAction} from './coaching.ts'
 import type {ExerciseKey as Key} from './catalog'
 import type {Policy} from './compatibility'
 import type {Preferences} from './planner'
 import type {Work,Plan,Target} from './migration'
 import {labels,warmups,cooldowns,isMill,duration,addCooldown} from './extras.ts'
 import {eligibleSlot,perSide} from './foundation.ts'
-import {moderate,readiness,easeToday,workload,movementGroups} from './readiness.ts'
+import {moderate,recoveryGuard,readiness,easeToday,workload,movementGroups} from './readiness.ts'
 import {floorCalf,priority,lower,lowerExtras,pattern,dynamicCore,dose,recentSet} from './coach.ts'
 
 export type Settings={home:boolean,groups:number[],full:boolean,minutes:number,level:number,rest:number,excluded:number[],warm:boolean,cool:boolean}
@@ -45,7 +45,13 @@ export function choicesFor(g:number,s:Settings,p:Policy,profileOnly=false){
     if(id===row.id&&r?.focus===g&&r.level<=s.level&&p.approved(id))native.push(id)
   }
   const more=(additions[g]??[]).map(slug=>('planfit:'+slug) as Key)
-  return [...new Set([...native,...more,...(g===9?[floorCalf as Key]:[])].map(id=>canonical(id,p)))].filter(id=>(rule(id)?.level??0)<=s.level&&(!rule(id)?.optIn||s.rest>=120)&&eligibleSlot(id,g,false)&&fits(id,s,p,profileOnly))
+  return [...new Set([...native,...more,...(g===9?[floorCalf as Key]:[])].map(id=>canonical(id,p)))].filter(id=>(levelFor(id)??Infinity)<=s.level&&p.approved(id)&&(!rule(id)?.optIn||s.rest>=120)&&eligibleSlot(id,g,false)&&fits(id,s,p,profileOnly))
+}
+export function hamstringHint(s:Settings,p:Policy){
+  const curl='planfit:standing-leg-curl'
+  if(!s.home||!p.suggest||!p.approved(curl)||choicesFor(7,s,p).length)return
+  if(p.reason(curl))return 'برای پشت ران، اگر به دیوار دسترسی داری آن را در تجهیزات پروفایل انتخاب کن تا پشت پا ایستاده با تکیه به دیوار در دسترس باشد.'
+  if(s.excluded.includes(52))return 'برای پشت پا ایستاده، دیوار را در وسایل این جلسه دوباره انتخاب کن.'
 }
 export function activeGear(s:Settings,p:Policy){
   // A candidate contributes gear only if its entire kit is in the profile.
@@ -107,7 +113,7 @@ export function withPhase(plan:Plan,phase:'before'|'after',on:boolean,p:Policy):
     if(i<legs.length)candidates.push(legs[i]!)
     if(i<torso.length)candidates.push(torso[i]!)
   }
-  const ids=[...new Set(candidates.map(id=>canonical(id,p)))].filter(id=>p.suggest&&availableAt(id,plan.creator?.home??p.home)&&!used.has(id)&&!p.reason(id))
+  const ids=[...new Set(candidates.map(id=>canonical(id,p)))].filter(id=>p.suggest&&p.approved(id)&&availableAt(id,plan.creator?.home??p.home)&&!used.has(id)&&!p.reason(id,plan.creator))
   if(plan.creator)ids.splice(Math.min(6,Math.floor(plan.creator.minutes/5)))
   else if(areas.every(lower))ids.splice(6)
   return phase==='before'?{...base,before:[...base.before,...ids]}:addCooldown(base,ids)
@@ -129,7 +135,7 @@ export function generateSession(s:Settings,c:Context,previous?:Plan){
   const limit=s.minutes*60+s.rest
   let budget=limit-overhead(seed),remainingSets=[14,22,24][s.level]??14
   const states=readiness(c.work,p,c.date)
-  const weekly=workload(c.work.history.filter(h=>h.date<=c.today&&Date.parse(c.date)-Date.parse(h.date)<7*86400000),p)
+  const weekly=workload(c.work.history.filter(h=>h.date<=c.today&&h.date<c.date&&Date.parse(c.date)-Date.parse(h.date)<7*86400000),p)
   const fatigued=(id:Key)=>movementGroups({...seed,ids:[id]},p).some(g=>{
     const v=weekly[g]!
     return c.tired.includes(g)||states[g]!.remaining>0||v.direct+v.assists*0.5>=8
@@ -142,13 +148,17 @@ export function generateSession(s:Settings,c:Context,previous?:Plan){
     const options=choicesFor(g,s,p)
     const rank=(id:Key)=>{
       const kit=needs(id,p)
-      const style=[false,kit.some(n=>n<6),kit.some(n=>n>=12&&n<50),!kit.length][prefs.style??0]
+      const row=p.byId.get(id)!
+      const style=[false,['barbell','dumbbell','plate','kettlebell'].includes(row.equipment),
+        ['machine','cable'].includes(row.equipment),!kit.length||!!rule(id)?.bodyweight][prefs.style??0]
       const kind=pattern(id,g,p)
       const grip=swapAction(id)
       const reverseCurl=grip==='reversePreacher'||grip==='reverseCurl'
-      const rotate=(reverseCurl||['straightPull','front','rear','lateral','shrug','hammer','fly','triceps','calf','abduction','sideBend','wristFlexion','wristExtension','bicycle'].includes(kind))&&
+      const rotate=!previous?.ids.includes(id)&&!c.tired.includes(-1)&&!fatigued(id)&&
+        !rule(id)?.compound&&(reverseCurl||['uprightRow','pullover','straightPull','front','rear','lateral','shrug','hammer','fly','triceps','calf','abduction','sideBend','wristFlexion','wristExtension','bicycle'].includes(kind))&&
         recent.length===2&&recent.every(h=>h.done&&h.log.some(x=>x.j&&(!x.time||x.actual!==0)&&canonical(x.id,p)===id))&&
-        !previous?.ids.includes(id)&&!prefs.likes?.includes(Number(id))&&
+        recent.every(h=>!h.log.some(x=>x.j&&canonical(x.id,p)===id&&x.rir===0))&&
+        !prefs.likes?.includes(Number(id))&&
         options.some(k=>k!==id&&sameAction(id,k)&&pattern(k,g,p)===kind&&!fatigued(k)&&!rule(k)?.optIn)
       // After two successful floor crunch sessions, offer alternating trunk work.
       const alternate=id==='planfit:bicycle-crunch'&&s.home&&s.minutes>=50&&!previous&&
@@ -167,7 +177,14 @@ export function generateSession(s:Settings,c:Context,previous?:Plan){
         kind==='hinge'&&s.level>0&&groups.includes(12)?-2:kind==='legPress'?2:0
       const unilateral=s.minutes>=50&&s.level>0&&[1,4,5,8].includes(g)&&perSide(id)?1:0
       const compound=g<=4&&['row','pull','press'].includes(kind)&&g!==2?2:0
-      return technique-Number(rotate)*2.5+unilateral+compound-Number(kind==='rotation')*3-Number(fatigued(id))*5+Number(!!p.byId.get(id)?.hd)*2+Number(kit.length>0&&prefs.goal!==4)+Number(prefs.likes?.includes(Number(id))??false)*12+Number(previous?.ids.includes(id)??false)*6+
+      // Break ties on fresh sessions without displacing a preference or a progressing lift.
+      const fresh=!previous&&!recent.length&&!prefs.returning&&!c.tired.length&&!fatigued(id)
+      const guided=prefs.goal===2&&row.equipment==='machine'&&rule(id)?.level!==2
+      const coordination=prefs.goal===3&&s.minutes>=50&&s.level>0&&
+        (perSide(id)||['stepUp','stability','lunge'].includes(kind))
+      const simple=prefs.goal===4&&(!kit.length||kit.every(k=>k===54))
+      const fitBonus=fresh&&(guided||coordination||simple)?0.75:0
+      return technique+fitBonus-Number(rotate)*2.5+unilateral+compound-Number(kind==='rotation')*3-Number(fatigued(id))*5+Number(!!p.byId.get(id)?.hd)*2+Number(kit.length>0&&prefs.goal!==4)+Number(prefs.likes?.includes(Number(id))??false)*12+Number(previous?.ids.includes(id)??false)*6+
         Number(style??false)*4+Number(lastSet(c.work,id,c.today)?.done??false)*2+Number(!!p.byId.get(id)?.hd)+
         Number(prefs.goal===4&&!kit.length||prefs.goal===1&&kit.length>0)*2
     }
@@ -206,7 +223,10 @@ export function generateSession(s:Settings,c:Context,previous?:Plan){
     if(!primary.length||states[p.muscles.get(primary[0]!)??g]?.remaining||c.tired.includes(g))continue
     if(primary.some(fatigued))continue
     const kinds=primary.map(id=>pattern(id,g,p))
-    list.some(({id})=>{
+    const complementary=g===3&&kinds.some(dynamicCore)
+      ?[...list].sort((a,b)=>Number(['stability','hold'].includes(pattern(b.id,g,p)))-Number(['stability','hold'].includes(pattern(a.id,g,p))))
+      :list
+    complementary.some(({id})=>{
       const kind=pattern(id,g,p)
       if(fatigued(id)||kinds.some(other=>overlaps(kind,other))||!p.byId.get(id)?.hd)return false
       if(groups.length>=4&&lower(g)&&!['lunge','kick','curl','abduction'].includes(kind))return false
@@ -236,7 +256,7 @@ export function replacements(plan:Plan,phase:Phase,index:number,s:Settings,p:Pol
   const used=new Set([...plan.before,...plan.ids,...plan.after].map(x=>canonical(x,p)))
   if(phase!=='ids'){
     const areas=plan.ids.map(k=>groupFor(k,p)??-1)
-    if(areas.every(lower))return lowerExtras(areas,phase==='before').map(k=>canonical(k,p)).filter(k=>!rule(k)?.optIn&&!used.has(k)&&fits(k,s,p))
+    if(areas.every(lower))return lowerExtras(areas,phase==='before').map(k=>canonical(k,p)).filter(k=>p.approved(k)&&!rule(k)?.optIn&&!used.has(k)&&fits(k,s,p))
     const related=plan.ids.flatMap(k=>{
       const single={...plan,ids:[k],before:[],after:[]}
       return (phase==='before'?warmups:cooldowns)(single,p).ids
@@ -246,23 +266,24 @@ export function replacements(plan:Plan,phase:Phase,index:number,s:Settings,p:Pol
     const groups=plan.ids.map(k=>groupFor(k,p))
     const relevant=extra.filter((_,i)=>phase==='before'?i<2||groups.some(g=>g!==undefined&&(i===4?g>=6&&g<=9:g<=5)):
       groups.includes([7,6,4,0,9][i]!)).map(k=>('planfit:'+k) as Key)
-    return [...new Set([...related,...relevant].map(k=>canonical(k,p)))].filter(k=>!rule(k)?.optIn&&!used.has(k)&&fits(k,s,p))
+    return [...new Set([...related,...relevant].map(k=>canonical(k,p)))].filter(k=>p.approved(k)&&!rule(k)?.optIn&&!used.has(k)&&fits(k,s,p))
   }
   const g=plan.foundation?.groups[id]??groupFor(id,p)
   if(g===undefined)return []
   const recovery=c&&readiness(c.work,p,c.date)
+  const allowed=recovery&&recoveryGuard(p,recovery,c?.tired)
   const original=pattern(id,g,p)
   const score=(k:Key)=>Number(original===pattern(k,g,p))*10+
     Number(needs(k,p).some(n=>needs(id,p).includes(n)))*3+Number(!!p.byId.get(k)?.hd)+
     Number(perSide(id)===perSide(k))-Number(!!c&&movementGroups({...plan,ids:[k]},p).some(i=>recovery?.[i]?.remaining||c.tired.includes(i)))*4+Number(!!c&&!!lastSet(c.work,k,c.today)?.done)*2
   const others=plan.ids.filter((key,i)=>i!==index&&groupFor(key,p)===g)
   return choicesFor(g,s,p).filter(k=>!rule(k)?.optIn&&!used.has(k)&&
-    sameAction(canonical(id,p),k)&&
+    sameAction(canonical(id,p),k)&&(!allowed||allowed(id,k))&&
     (!plan.creator||!others.some(x=>overlaps(pattern(x,g,p),pattern(k,g,p))))&&(!plan.foundation||
     p.expanded[g]?.some(([key])=>key===k)&&eligibleSlot(k,g,plan.foundation.rest[id]===120))).sort((a,b)=>score(b)-score(a))
 }
 export function replaceExercise(plan:Plan,phase:Phase,index:number,id:Key,s:Settings,c:Context){
-  if(!replacements(plan,phase,index,s,c.policy).includes(id))return plan
+  if(!replacements(plan,phase,index,s,c.policy,c).includes(id))return plan
   const list=[...plan[phase]],old=list[index]!
   list[index]=id
   if(phase!=='ids')return {...plan,[phase]:list}

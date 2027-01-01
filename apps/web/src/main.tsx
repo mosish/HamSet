@@ -31,7 +31,7 @@ function Library({rows,owner,exit}:{rows:Exercise[],owner:string,exit:()=>void})
   return <main className={playing||setup?undefined:"with-dock"}>
     <header><Brand/>{!setup&&!playing&&<Language/>}{!playing&&<button className="account" onClick={exit}>{owner==='local'?'ورود یا ثبت‌نام':'خروج از حساب'}</button>}</header>
     {!playing&&!setup&&<Navigation tab={tab} go={go}/>}
-    <Profile tab={tab} go={go} owner={owner} setSetup={setSetup} playing={playing} setPlaying={setPlaying} rows={rows} select={select} library={(add,home)=><div>
+    <Profile tab={tab} go={go} owner={owner} setSetup={setSetup} playing={playing} setPlaying={setPlaying} rows={rows} select={select} library={(add,home,policy,allowed)=><div>
     <h1>تمرین‌ها</h1>
     <section onChange={()=>setLimit(24)}>
       <input type="search" aria-label="جستجوی تمرین" placeholder="نام فارسی یا انگلیسی حرکت" value={query} onChange={event=>setQuery(event.target.value)}/>
@@ -48,9 +48,10 @@ function Library({rows,owner,exit}:{rows:Exercise[],owner:string,exit:()=>void})
       <div>{x.title}{!english&&<small dir="ltr">{x.name}</small>}</div>
     </button>{add&&(!x.homeOnly||home)&&<button className="quick-add" onClick={()=>add(x)} aria-label={'افزودن به امروز · '+x.title}>＋ افزودن به امروز</button>}</div>)}
     {results.length>limit && <button onClick={()=>setLimit(limit+24)}>نمایش بیشتر</button>}
+    {item&&<Guide item={item} policy={policy} allowed={allowed} rows={rows} onClose={()=>select(undefined)}/>}
     </div>
     }/>
-    {item&&<Guide item={item} rows={rows} onClose={()=>select(undefined)}/>}
+    {tab!=='library'&&item&&<Guide session item={item} rows={rows} onClose={()=>select(undefined)}/>}
   </main>
 }
 const root=createRoot(document.getElementById('root')!)

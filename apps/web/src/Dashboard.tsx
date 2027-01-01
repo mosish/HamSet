@@ -1,3 +1,4 @@
+import {sameAction} from './coaching'
 import {holdSeconds,rule} from './coaching'
 import {names,groupFor} from './studio'
 import {Studio,Pencil} from './SessionStudio'
@@ -7,7 +8,7 @@ import {replaceInSlot} from './program'
 import {ProgramPanel,CycleHistory} from './ProgramPanel'
 import {Month} from './Month'
 import {Muscles} from './Muscles'
-import {moderate,readiness,movementGroups,easeToday} from './readiness'
+import {moderate,recoveryGuard,readiness,movementGroups,easeToday} from './readiness'
 import {DayExtras} from './DayExtras'
 import {isMill} from './extras'
 import type {Policy} from './compatibility'
@@ -51,7 +52,8 @@ export function Dashboard({error,saveStudio,saveProgram,remove,saveDay,policy,ro
   const current=week[index]!,stats=totals(week)
   const [draft,stage]=useState<{key:string,plan:Plan}>()
   const states=readiness(work,policy,today)
-  const adjustment=current.plan&&moderate(current.plan,current.key===today?states:readiness(work,policy,current.key),policy)
+  const dayStates=current.key===today?states:readiness(work,policy,current.key)
+  const adjustment=current.plan&&moderate(current.plan,dayStates,policy)
   const base=current.custom||current.key<today?current.plan:adjustment?.plan
   const key=current.key+JSON.stringify(base)
   const modified=draft?.key===key&&JSON.stringify(base)!==JSON.stringify(draft.plan)
@@ -59,6 +61,7 @@ export function Dashboard({error,saveStudio,saveProgram,remove,saveDay,policy,ro
   const [fatigue,setFatigue]=useState<{key:string,groups:number[]}>()
   const checkIn=current.key===today&&!current.custom&&!work.run&&policy.suggest&&source&&current.plan
   const tired=checkIn&&fatigue?.key===key?fatigue.groups:[]
+  const allowed=recoveryGuard(policy,dayStates,tired)
   const eased=checkIn&&source&&tired.length?easeToday(checkIn,source,policy,tired):undefined
   const plan=eased??source
   const groupOptions=checkIn?movementGroups(checkIn,policy):[]
@@ -177,7 +180,7 @@ export function Dashboard({error,saveStudio,saveProgram,remove,saveDay,policy,ro
         {plan.ids.map(id=>{
           const spec=plan.foundation!,position=spec.positions[id]!,group=spec.groups[id]!
           const requested=work.program?.swaps?.[spec.slot]?.[position]
-          const options=(config.choices[group]??[]).filter(([k])=>eligibleSlot(k,group,spec.rest[id]===120)&&!policy.reason(k)&&
+          const options=(config.choices[group]??[]).filter(([k])=>sameAction(id,k)&&allowed(id,k)&&eligibleSlot(k,group,spec.rest[id]===120)&&!policy.reason(k)&&
             !plan.ids.includes(k)&&![...plan.before,...plan.after].includes(k))
           return <div key={id}><label>{lookup(rows,id)?.title}
             <select value="" disabled={busy||modified||!options.length} onChange={event=>{

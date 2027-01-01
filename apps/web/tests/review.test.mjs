@@ -19,7 +19,7 @@ test('current library has unique non-treadmill clips, complete guides and recove
   assert.equal(other.length,398)
   assert.equal(new Set(other.map(x=>x.stream.hash)).size,398)
   assert.equal(new Set(active.map(x=>x.stream.hash)).size,400)
-  assert.equal(active.filter(x=>x.homeOnly).length,14)
+  assert.equal(active.filter(x=>x.homeOnly).length,15)
   const policy=equipmentPolicy(rows,groups,{gear})
   for(const x of rows){
     assert.equal(policy.byId.get(x.id),x)

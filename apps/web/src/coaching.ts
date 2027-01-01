@@ -1,3 +1,4 @@
+import review from './review.json' with {type:'json'}
 import type {ExerciseKey} from './catalog'
 import rules from './rules.generated.json' with {type:'json'}
 
@@ -15,6 +16,11 @@ interface Prescription {
 }
 const index:Record<string,Prescription>=rules
 export const rule=(id:ExerciseKey)=>index[id]
+const legacyLevels=new Map<string|number,number>()
+for(const [level,ids] of Object.entries(review.legacyLevels)){
+  for(const id of ids)legacyLevels.set(id,Number(level))
+}
+export const levelFor=(id:ExerciseKey)=>rule(id)?.level??legacyLevels.get(id)
 export const holdSeconds=(id:ExerciseKey)=>rule(id)?.seconds
 export function homeGear(id:number){
   return id<6 || (id>=50 && id<=65) || [66,72,74,75].includes(id)
@@ -34,6 +40,76 @@ export function shoulderAction(id:ExerciseKey){
 
 // Compare joint actions independently of Studio group and body-map indices.
 const actions:Record<string,string>={
+  'planfit:side-plank':'sidePlank',
+  'planfit:dumbbell-famers-walk':'farmerCarry',29068:'farmerCarry',
+  60:'overheadPress',
+  247:'seatedPress',
+  432:'seatedPress',
+  'planfit:standing-dumbbell-shoulder-press':'overheadPress',
+  'planfit:band-overhead-press':'overheadPress',
+  'planfit:bodyweight-overhead-press':'overheadPress',
+  238:'oneArmOverhead',
+  29070:'oneArmOverhead',
+  86:'bentRow',
+  'planfit:barbell-row':'bentRow',
+  'planfit:band-bent-over-row':'bentRow',
+  641:'parallelRow',
+  'planfit:seated-row-machine':'parallelRow',
+  881:'widePulldown',
+  'planfit:lat-pulldown-machine':'widePulldown',
+  857:'underhandPulldown',
+  179:'closePulldown',
+  29064:'closePulldown',
+  424:'sledLegPress',
+  'planfit:seated-leg-press':'horizontalLegPress',
+  820:'backExtension',
+  'planfit:back-extension':'backExtension',
+  'planfit:back-extension-machine':'backExtension',
+  96:'bilateralSquat',
+  250:'bilateralSquat',
+  306:'bilateralSquat',
+  'planfit:band-squat':'bilateralSquat',
+  'planfit:kettlebell-goblet-squat':'bilateralSquat',
+  729:'backSquat',
+  'planfit:barbell-squat':'backSquat',
+  'planfit:romanian-deadlift':'hipHinge',
+  'planfit:dumbbell-romanian-deadlift':'hipHinge',
+  'planfit:dumbbell-stiff-leg-deadlift':'hipHinge',
+  29071:'hipHinge',
+  'planfit:deadlift':'deadlift',
+  'planfit:dumbbell-deadlift':'deadlift',
+  'planfit:band-deadlift':'deadlift',
+  'planfit:one-leg-deadlift':'singleHinge',
+  'planfit:one-leg-dumbbell-deadlift':'singleHinge',
+  718:'calfStep',
+  772:'calfStep',
+  29057:'calfStep',
+  770:'standingCalf',
+  'planfit:calf-raise':'standingCalf',
+  'hamset:floor-calf':'standingCalf',
+  'planfit:dumbbell-hammer-curl':'hammer',
+  'planfit:band-hammer-curl':'hammer',
+  460:'lyingLegCurl',
+  659:'seatedLegCurl',
+  305:'hipKick',
+  29020:'hipKick',
+  847:'pushdown',
+  'planfit:cable-rope-tricep-extension':'pushdown',
+  'planfit:cable-crossover':'horizontalFly',
+  50:'bridge',
+  29037:'bridge',
+  29008:'pushPress',
+  29045:'pushPress',
+  29018:'declineFly',
+  29019:'inclineFly',
+  'planfit:haining-knee-raise':'hangingKnee',
+  29028:'supportedKnee',
+  643:'seatedCalf',
+  29099:'standingCrunch',
+  551:'plank',
+  'planfit:dead-bug':'crossStability',
+  'planfit:bird-dog':'crossStability',
+  97:'walkingLunge',
   'planfit:archer-pull-up':'archerPull',
   'planfit:arnold-press':'arnoldPress',
   'planfit:assisted-chin-up':'benchChin',
@@ -61,7 +137,7 @@ const actions:Record<string,string>={
   'planfit:hammer-strength-plate-loaded-iso-lateral-shoulder-press':'independentPress',
   29066:'katana',
   29073:'kettlebellBentRow',
-  'planfit:calf-raise-on-seated-leg-press-machine':'seatedLegPress',
+  'planfit:calf-raise-on-seated-leg-press-machine':'horizontalLegPress',
   29077:'leverLegPress',
   'planfit:rear-kick-machine':'machineKick',
   29078:'kelsoShrug',
@@ -239,12 +315,14 @@ export function swapAction(id:ExerciseKey){
 }
 // Describes the emphasis of reviewed variants, without adding new recovery groups.
 export const emphasisLabels={
+  scapular:'جمع کردن کتف‌ها',
   wristExtension:'بازکننده‌های مچ',wristFlexion:'خم‌کننده‌های مچ',
   lowerChest:'پایین سینه',upperChest:'بالای سینه',midChest:'میانهٔ سینه',
   front:'جلوی سرشانه',lateral:'بخش جانبی سرشانه',rear:'پشت سرشانه'
 }
 export function emphasis(id:ExerciseKey):keyof typeof emphasisLabels|undefined{
   switch(swapAction(id)){
+    case 'kelsoShrug':case 'inclineBackShrug':return 'scapular'
     case 'wristExtension':return 'wristExtension'
     case 'wristFlexion':return 'wristFlexion'
     case 'declinePress':case 'declineFly':case 'declineMachine':return 'lowerChest'
@@ -255,7 +333,7 @@ export function emphasis(id:ExerciseKey):keyof typeof emphasisLabels|undefined{
     case 'rear':return 'rear'
   }
 }
-export const sameAction=(a:ExerciseKey,b:ExerciseKey)=>swapAction(a)===swapAction(b)
+export const sameAction=(a:ExerciseKey,b:ExerciseKey)=>swapAction(a)!==undefined&&swapAction(a)===swapAction(b)
 
 export const neckPress='planfit:behind-neck-press'
 export const pressWarmup:ExerciseKey[]=[25,'planfit:shoulder-external-and-internal-rotation','planfit:circles-elbow-arm-biceps']

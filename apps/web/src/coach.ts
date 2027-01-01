@@ -18,6 +18,8 @@ export const families:Record<string,string>={
   front:'نشر جلو',yRaise:'نشر Y',lateral:'نشر جانب',arm:'خم کردن آرنج',triceps:'باز کردن آرنج',hold:'ثبات تنه',core:'میان‌تنه',shrug:'بالا بردن شانه'
 }
 export function pattern(id:Key,g:number,p:Policy){
+  if(id==='planfit:band-lateral-walk')return 'abduction'
+  if(id==='planfit:bird-dog'||id==='planfit:dead-bug')return 'stability'
   if(id==='planfit:standing-bicycle')return 'bicycle'
   const action=shoulderAction(id)
   if(action)return action
@@ -28,7 +30,7 @@ export function pattern(id:Key,g:number,p:Policy){
     case 0:return /fly|deck|crossover/.test(n)?'fly':'press'
     case 1:return /bent.over|rear/.test(n)?'rear':/raise/.test(n)?'lateral':'press'
     case 2:return /press|push.up|dip/.test(n)?'press':'triceps'
-    case 3:return /dead.bug|bird.dog/.test(n)?'stability':id===551?'hold':'core'
+    case 3:return id===551?'hold':'core'
     case 4:return /row/.test(n)?'row':'pull'
     case 5:return /hammer/.test(n)?'hammer':'arm'
     case 10:return 'arm'

@@ -18,7 +18,7 @@ import type {Exercise,ExerciseKey as Key} from './catalog'
 import type {Plan,Work} from './migration'
 import type {Policy} from './compatibility'
 import type {preparePlan} from './profileStore'
-import {activeGear,adapt,groupFor,choicesFor,equipmentFor,estimate,generateSession,initialSettings,lastSet,names,needs,
+import {hamstringHint,activeGear,adapt,groupFor,choicesFor,equipmentFor,estimate,generateSession,initialSettings,lastSet,names,needs,
   replacements,replaceExercise,whole,withPhase,type Phase,type Settings} from './studio'
 import './studio.css'
 
@@ -100,6 +100,8 @@ export function Studio({manual,mode,initial,policy,config,work,today,date,rows,a
     return generateSession(draft,context,mill)
   }
   const result=proposal()
+  const wallHint=result?.missing.includes(7)?hamstringHint(draft,policy):undefined
+  const unfilled=result?.missing.filter(g=>g!==7||!wallHint)??[]
   const targets=settings.full?whole:settings.groups
   const change=(patch:Partial<Settings>)=>setDraft({...draft,...patch})
   const states=readiness(work,policy,date)
@@ -170,8 +172,9 @@ export function Studio({manual,mode,initial,policy,config,work,today,date,rows,a
         <div className="studio-pair">گرم کردن<Switch label="گرم کردن" on={draft.warm} change={()=>change({warm:!draft.warm})}/></div>
         <div className="studio-pair">سرد کردن<Switch label="سرد کردن" on={draft.cool} change={()=>change({cool:!draft.cool})}/></div>
       </>}
-      {!!result?.missing.length&&<p role="status">زمان یا تجهیزات کافی نیست · {result.missing.map(i=>names[i]).join('، ')}</p>}
-      {!result?.plan?<p role="status">{groups.length?'حرکت سازگار پیدا نشد. زمان، وسایل یا عضلات انتخابی را بررسی کن.':'حداقل یک عضله انتخاب کن.'}</p>:
+      {wallHint&&<p role="status">{wallHint}</p>}
+      {!!unfilled.length&&<p role="status">زمان یا تجهیزات کافی نیست · {unfilled.map(i=>names[i]).join('، ')}</p>}
+      {!result?.plan?wallHint?null:<p role="status">{groups.length?'حرکت سازگار پیدا نشد. زمان، وسایل یا عضلات انتخابی را بررسی کن.':'حداقل یک عضله انتخاب کن.'}</p>:
         <small>بازسازی تمرین، حرکات این پیش‌نمایش را از نو انتخاب می‌کند. تا ذخیره نکنی، تقویم تغییری نمی‌کند.</small>}
       <div className="studio-footer"><button className="studio-cta" disabled={busy||!result?.plan||page!=='create'&&!millChanged&&same(settings,draft)} onClick={build}>
         {kitOnly?'اعمال برای این جلسه':page==='create'?'ساخت تمرین':'مشاهدهٔ تغییرات'}{result?.plan?' · '+fa(result.plan.ids.length)+' حرکت اصلی':''}</button></div>

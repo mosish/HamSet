@@ -1,6 +1,7 @@
+import type {Policy,SwapGuard} from './compatibility'
 import {ClipMuscles} from './ExtraClips'
 import {equipmentNames} from './questionnaire'
-import {rule,prerequisites,neckPress} from './coaching'
+import {levelFor,rule,prerequisites,neckPress} from './coaching'
 import {ExerciseMap} from './BodyMap'
 import {useEffect,useRef,useState} from 'react'
 import {alternatives,type Exercise} from './catalog'
@@ -10,13 +11,14 @@ import {technique} from './technique'
 import {englishGuide} from './englishGuide'
 import {Media} from './Media'
 
-export function Guide({item,rows,onClose,session=false}:{session?:boolean;item:Exercise;rows:Exercise[];onClose:()=>void}){
+export function Guide({item,rows,onClose,policy,allowed,session=false}:{policy?:Policy;allowed?:SwapGuard;session?:boolean;item:Exercise;rows:Exercise[];onClose:()=>void}){
   const dialog=useRef<HTMLDialogElement>(null)
   const [history,navigate]=useState([item])
   const [expanded,expand]=useState(false)
   const current=history.at(-1)!
   const spec=rule(current.id)
-  const choices=session?[]:alternatives(rows,current)
+  const level=levelFor(current.id)
+  const choices=session?[]:alternatives(rows,current,policy).filter(x=>!allowed||allowed(current.id,x.id))
   useEffect(()=>{
     const node=dialog.current!
     node.showModal()
@@ -40,7 +42,7 @@ export function Guide({item,rows,onClose,session=false}:{session?:boolean;item:E
       href="https://www.strongermobileapp.com/exercises/barbell-glute-bridge">مقایسه با اجرای Stronger ↗</a>}
     {current.homeOnly&&<p>{english?'Home workouts only':'فقط برای تمرین در خانه'}</p>}
     {!spec&&current.kit&&<section className="recovery-note">
-      <strong>{current.kit.map(n=>equipmentNames[n]).join('، ')||'وزن بدن'}</strong>
+      <strong>{level!==undefined&&['مبتدی','متوسط','پیشرفته'][level]+' · '}{current.kit.map(n=>equipmentNames[n]).join('، ')||'وزن بدن'}</strong>
       <ClipMuscles item={current}/>
     </section>}
     {spec&&<section className="recovery-note">
@@ -67,6 +69,7 @@ export function Guide({item,rows,onClose,session=false}:{session?:boolean;item:E
         /back extension/i.test(current.name)?'هنگام بازگشت از قوس دادن بیش از حد کمر پرهیز کن.':
         'حرکت را با کنترل انجام بده. اگر درد داری توقف کن.'}</p></div>}
     <ExerciseMap key={current.id} item={current}/>
+    {policy&&!choices.length&&<small>با توجه به الگوی حرکت، سطح، تجهیزات و ریکاوری جایگزینی پیدا نشد.</small>}
     {choices.length>0&&<section aria-label="جایگزین‌ها">
       <h3>جایگزین‌ها</h3>
       {(expanded?choices:choices.slice(0,3)).map(x=>

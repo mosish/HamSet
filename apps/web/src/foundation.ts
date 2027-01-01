@@ -11,7 +11,7 @@ export type Prescription={slot:string,date:string,week:number,title:string,rir:s
   positions:Record<string,number>,groups:Record<string,number>,reasons:Record<string,string[]>,rest:Record<string,number>,seconds:number,raise:Record<string,number>,held:ExerciseKey[]}
 // The same muscle group alone is insufficient for a compound slot.
 // Exclude ambiguous variants from automated selection, including switches.
-import {rule,homeGear} from './coaching.ts'
+import {levelFor,rule,homeGear} from './coaching.ts'
 export function eligibleSlot(id:ExerciseKey,group:number,compound:boolean){
   const recipe=rule(id)
   if(recipe)return !recipe.manual&&(!compound||!!recipe.compound)
@@ -71,7 +71,7 @@ export function foundation(work:Work,today:string,row:Slot,rows:Slot[],choices:G
     Number(p.goal===4&&!gear.length)*4+Number(p.goal===1&&gear.length>0)*2
   const swaps=work.program?.swaps?.[row.id]
   for(const {g,preferred,compound,position} of list){
-    const options=(choices[g]??[]).filter(([id,,...gear])=>eligibleSlot(id,g,compound)&&(!rule(id)||(!rule(id)?.optIn&&(rule(id)?.level??0)<=(returning?0:p.level)))&&!ids.includes(id)&&
+    const options=(choices[g]??[]).filter(([id,,...gear])=>eligibleSlot(id,g,compound)&&!rule(id)?.optIn&&(levelFor(id)??Infinity)<=(returning?0:p.level)&&!ids.includes(id)&&
       gear.every(k=>p.gear.includes(k)&&(!p.home||homeGear(k))))
     const requested=swaps?.[position]
     const picked=options.find(([k])=>k===requested)

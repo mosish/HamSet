@@ -326,3 +326,48 @@ The original source joins remain verifiable through originalHd. The displayed st
 ### 4.8 · Verification
 
 Required-HD preparation, TypeScript, 123 tests, 420 legacy comparisons and 7,440 simulated sessions passed. Eligible movements by level reached 96/190/210 with the gym preset and 136/282/306 with all equipment. The isolated build checked 648 joins, 1,116 referenced HD streams and 441 offline files. Local v30 upgrade and offline restart at set four passed. Pixel 7 and iPhone 13 browser and Studio emulation passed, as did language switching in Chrome and WebKit. No physical-device or live-account checks. No deployment.
+
+## Phase 4 · Coach integration and local acceptance after the owner review
+
+### 4.1 · Library baseline
+
+The 353 filenames map to 338 distinct sources. The previous owner review closed the source backlog with 51 activations, five display redirects and five retirements. Keep 401 active exercises and 863 archived entries addressable under the 1,264 existing IDs. No source file, account, release tag or schema changed in this pass.
+
+### 4.2 · Anatomy
+
+The scapular retraction filter distinguishes the supported shrug variants from ordinary shrugs and presses. High-to-low and low-to-high cable flies use the lower and upper chest filters respectively. Keep primary-muscle filters for lats, middle back, traps and inner/outer thigh. Body-map indices 10–13 are forearms, neck, adductors and abductors. Studio targets 10–12 remain forearms, traps and lower back. No ID or atlas renumbering.
+
+### 4.3 · Difficulty
+
+All 401 entries have explicit levels (166 beginner, 189 intermediate, 46 advanced). Of these, 250 have prescriptions and 151 have reviewed legacy levels. Unknown eligibility fails closed in automatic selection. Retain Phase 0 draft compatibility, beginner-only returning suggestions, supervised manual checks and opt-in requirements. Level is a product classification, not medical clearance. The guide shows the level even for legacy entries.
+
+### 4.4 · Patterns and time
+
+Treat captain's chair work as a supported knee raise and band walks as hip abduction. Distinguish timed support from dynamic trunk work. Prefer complementary stabilization when adding a second core movement. A side plank uses one home-only 30-second interval split evenly across sides. The dumbbell farmer carry uses 20 seconds. Manual, Studio and player timing share the prescriptions.
+
+### 4.5 · Selection and history
+
+Use a deterministic 0.75 tie break on fresh sessions for guided machine work, coordination or low-equipment mobility according to goal. Preserve stronger preferences and existing edits. Rotation checks comparable actions, the last two sessions in 14 days, fatigue, incomplete work and zero reserve. Exclude later sessions from the weekly workload when planning a past day.
+
+| Gym matrix | Before this pass | After this pass |
+| --- | --- | --- |
+| Preset eligibility, levels 0/1/2 | 96/190/210 | 76/191/211 |
+| Full eligibility, levels 0/1/2 | 136/282/306 | 114/283/307 |
+| Distinct cold starts, preset/full | 42/45 | 58/67 |
+| Distinct after two repeats, preset/full | 46/47 | 59/67 |
+| Sessions changing after repeats, preset/full | 362/340 | 214/242 |
+| Fewer sets after a recent partial session, preset/full | 780/780 | 780/780 |
+
+Each inventory covers 780 sessions. Fewer automatic changes coexist with more distinct exercises across goals. Beginner pools narrowed under explicit level checks. Nine home cases now return no plan for a beginner targeting only hamstrings with no equipment, just dumbbells or just a plate, at three durations. No repeated session is generated in these cases. The UI explains how to enable the wall-supported curl when a wall is actually available. A session-level exclusion can be reversed separately. These are scenario counts, not user outcome measurements.
+
+### 4.6–4.7 · Substitutions and location
+
+- Require known compatible actions. A pair of unknown actions no longer passes. Protect direction, grip and support, including seated versus lying leg curls. Preserve selected date, course slot and saved alternatives.
+- Profile-aware library, manual, course and Studio suggestions screen additional recovering muscles. Existing load reductions handle shared fatigue. Respect missing equipment and one-session exclusions when entering manual editing. The kettlebell in the Studio fixture enables a legitimate reverse-lunge swap. Separate tests cover the no-kettlebell case and beginner restrictions.
+- Checked upper, lower and mixed days using the reference workflow from target selection through equipment, preview, substitution, save and resume. Retained HamSet media and visual identity. The acceptance matrix also covers no equipment, dumbbells, bands and full gear across 20/50/70/90 minutes.
+
+### 4.8 · Local verification and next gate
+
+Required HD preparation, TypeScript, 129 tests, 7,422 generated sessions, nine expected no-plan cases and 48 repeatability scenarios run twice, and 420 legacy comparisons passed. The isolated build checked 648 joins, 1,116 referenced HD streams and 441 offline files. Pixel 7 and iPhone 13 emulation covered Studio, library, dashboard and the local site shell. Chrome and WebKit checked translation and backup restoration. A synthetic auth and sync service exercised offline changes, reconnect, account switching and a fresh client. The local v30 worker upgrade resumed at set four after an offline restart.
+
+Local checks do not sign off a release. The next gate is physical Android and iPhone testing with disposable profiles, including install, video download, airplane mode, interrupted sets, date changes and restore. Then validate two-device conflicts and account isolation in an authorized test environment. Review substitutions with no suitable match before adding new equivalences. Do not deploy, merge or touch the v30 site without separate authorization.

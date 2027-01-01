@@ -27,7 +27,7 @@ async function run(ios){
   await click('ادامه به‌عنوان مهمان')
   await click('پروفایل')
   await p.getByText('انتقال از نسخه قبلی').click()
-  const profile={name:'آرمان',days:[0,2,4],gear:[0,5,6,32,39,63],goal:1,level:1,rest:75,min:45,home:0,risk:[],focus:[],intake:{hold:0}}
+  const profile={name:'آرمان',days:[0,2,4],gear:[0,1,5,6,32,39,63],goal:1,level:1,rest:75,min:45,home:0,risk:[],focus:[],intake:{hold:0}}
   const raw=JSON.stringify({p:profile,plans:{},history:[]})
   await p.getByLabel(/فایل پشتیبان تا/).setInputFiles({name:'sample.json',mimeType:'application/json',buffer:Buffer.from(raw)})
   await click('تأیید انتقال')

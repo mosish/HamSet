@@ -1,4 +1,5 @@
-import {rule,sameAction,emphasis} from './coaching.ts'
+import type {Policy} from './compatibility'
+import {levelFor,rule,sameAction,emphasis} from './coaching.ts'
 export type ExerciseKey = number | `planfit:${string}` | 'hamset:floor-calf'
 export interface Exercise {
   id: ExerciseKey
@@ -40,14 +41,16 @@ function family(x:Exercise){
     /press|push.up|pushup/, /row/, /pull.down|pulldown|pull.up|chin.up/, /fly|flye|crossover/, /curl/]
     .findIndex(pattern=>pattern.test(x.name.toLowerCase()))
 }
-export function alternatives(rows:Exercise[],current:Exercise){
+export function alternatives(rows:Exercise[],current:Exercise,policy?:Policy){
   const kind=family(current)
   const used=new Set<string>()
   const rank=(x:Exercise)=>4*Number(kind>=0 && family(x)===kind)+2*Number(current.equipment===x.equipment)+Number(typeof x.id==='number')
   return rows.filter(x=>{
-    if(x.archived||x.homeOnly&&!current.homeOnly||rule(x.id)?.manual||rule(x.id)?.optIn)return false
+    if(policy&&(!policy.suggest||!policy.approved(x.id)||policy.reason(x.id)))return false
+    if(x.archived||x.homeOnly&&!(policy?.home??current.homeOnly)||rule(x.id)?.manual||rule(x.id)?.optIn)return false
     if((x.extended&&!rule(x.id)) || x.id===current.id || x.part!==current.part || (x.hd && x.hd===current.hd))return false
     if(x.group!==undefined && current.group!==undefined && x.group!==current.group)return false
+    if(!policy&&(levelFor(x.id)??Infinity)>(levelFor(current.id)??0))return false
     if(!sameAction(current.id,x.id))return false
     const other=family(x)
     if(kind===0 || other===0 || (current.part==='leg' && kind>=0))return kind===other

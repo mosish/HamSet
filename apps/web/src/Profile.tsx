@@ -1,6 +1,6 @@
 import {Icon,sections,Question} from './ProfileFields'
 import {Portrait} from './Portrait'
-import {moderate,readiness} from './readiness'
+import {moderate,readiness,recoveryGuard} from './readiness'
 import {equipmentPolicy} from './compatibility'
 import {Equipment} from './Equipment'
 import {Backups} from './Backups'
@@ -30,7 +30,7 @@ import {imageUrl} from './Media'
 
 const fa=(n:number)=>n.toLocaleString('fa-IR')
 const failure='ذخیره انجام نشد. دسترسی مرورگر به حافظه را بررسی کنید و دوباره تلاش کنید.'
-export function Profile({rows,select,playing,setPlaying,owner,setSetup,tab,go:navigate,library}:{library:(add?: (x:Exercise)=>void,home?:boolean)=>ReactNode,tab:Tab,go:(tab:Tab)=>void,owner:string,setSetup:(v:boolean)=>void,playing:boolean,setPlaying:(b:boolean)=>void,rows:Exercise[],select:(x:Exercise)=>void}){
+export function Profile({rows,select,playing,setPlaying,owner,setSetup,tab,go:navigate,library}:{library:(add?: (x:Exercise)=>void,home?:boolean,policy?:ReturnType<typeof equipmentPolicy>,allowed?:ReturnType<typeof recoveryGuard>)=>ReactNode,tab:Tab,go:(tab:Tab)=>void,owner:string,setSetup:(v:boolean)=>void,playing:boolean,setPlaying:(b:boolean)=>void,rows:Exercise[],select:(x:Exercise)=>void}){
   const pages=useMemo(()=>questionnaire(Object.fromEntries(rows.filter(r=>typeof r.id==='number'&&r.group!==10).map(r=>[r.id,r.title]))),[rows])
   const [record,setRecord]=useState<RecordV1>()
   const [cloud,allow]=useState(false)
@@ -255,7 +255,7 @@ export function Profile({rows,select,playing,setPlaying,owner,setSetup,tab,go:na
     const base=slot.plan&&!slot.custom?moderate(slot.plan,readiness(work,policy,slot.key),policy).plan:slot.plan
     openEditor(slot.key,base,item)
   }
-  const builder=editor&&<Builder policy={policy} libraryId={editor.libraryId} templates={work.templates??[]}
+  const builder=editor&&<Builder policy={policy} allowed={recoveryGuard(policy,readiness(work,policy,editor.key))} libraryId={editor.libraryId} templates={work.templates??[]}
     change={(name,plan,id)=>void changeTemplates(()=>saveTemplate(work,name,plan,id))}
     remove={id=>void changeTemplates(()=>({...work,templates:work.templates?.filter(t=>t.id!==id)}))} date={editor.key} initial={editor.plan} add={editor.add} rows={rows}
     busy={writing} error={error} custom={!!work.plans[editor.key]} close={()=>{warn('');edit(undefined)}}
@@ -267,7 +267,7 @@ export function Profile({rows,select,playing,setPlaying,owner,setSetup,tab,go:na
     {!saved?<button onClick={()=>navigate('profile')}>برای افزودن حرکت، پروفایل بساز</button>:
       work.run?<small>برای ویرایش برنامه ابتدا جلسه فعال را به پایان برسان.</small>:null}
     {notice&&<p role="status">{notice}</p>}
-    {library(saved&&!work.run?quickAdd:undefined,policy.home)}{builder}
+    {library(saved&&!work.run?quickAdd:undefined,policy.home,saved?policy:undefined,saved?recoveryGuard(policy,readiness(work,policy,dateKey(new Date()))):undefined)}{builder}
     <Downloads items={rows} manage/>
   </>
   if(tab!=='profile')return <>{!editor&&alert}{(conflict||record?.cloud&&!enabled)&&<button onClick={()=>navigate('profile')}>بررسی همگام‌سازی در پروفایل</button>}{builder}<Dashboard error={error} saveStudio={async(key,p)=>!!await commit(updatePlan(work,key,p),false,true)} saveProgram={next=>void commit(next,true,false,true)} remove={eraseSession} saveDay={(key,p)=>void commit(updatePlan(work,key,p),false,true)} policy={policy} edit={openEditor} rows={rows} tab={tab} go={navigate} work={work} config={plan} saved={saved}
