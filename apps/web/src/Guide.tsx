@@ -48,7 +48,7 @@ export function Guide({item,rows,onClose,session=false}:{session?:boolean;item:E
       <ClipMuscles item={current}/>
       {spec.side&&<p>تکرارها برای هر سمت است.</p>}
       {spec.seconds&&<p>{spec.seconds.toLocaleString(english?'en':'fa-IR')} ثانیه</p>}
-      {spec.manual&&<p>فقط با انتخاب دستی و نظارت مربی</p>}
+      {spec.manual&&<p>{spec.kind==='cardio'?'فقط با انتخاب دستی':'فقط با انتخاب دستی و نظارت مربی'}</p>}
       {spec.optIn&&<p>پیشنهاد فقط برای سطح پیشرفته پس از افزودن به علاقه‌مندی‌ها و با تسلط قبلی</p>}
     </section>}
     <h3>راهنمای اجرا</h3>

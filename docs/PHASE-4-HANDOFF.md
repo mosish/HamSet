@@ -211,3 +211,34 @@ Verified the original and stream hashes for 70 distinct male demonstrations. Dec
 Required-HD preparation, TypeScript, 117 tests, 420 historical comparisons and 7,440 simulated sessions passed. Gym eligibility reached 93/165/182 preset and 123/225/244 full. Cold diversity reached 41/45 and repeated diversity 44/47. History changed 362/340 sessions, with fewer changes in the full gym than the previous 370. All 1,560 partial-work follow-ups reduced sets. Counts describe simulations, not individual outcomes.
 
 The isolated build verified 648 joins, 1,117 streams and 360 offline files. Pixel 7 and iPhone 13 browser and Studio emulation, Chrome and WebKit language switching and the local v30 offline resume at set four passed. No physical device or live account testing. Original media and release branches remain unchanged. No deployment.
+
+## Phase 4 progress · review batches 35–44
+
+### 4.1 · Source review
+
+Checked the final 50 unclassified male originals by digest. Decoded 8,612 original frames and 2,850 frames from 16 distinct previews. The other 34 streams matched their originals. Reviewed sequential frame sheets and enlarged key positions against names, equipment, muscle targets and both guides. Slugs below omit the planfit prefix.
+
+| Batch | Activated | Held | Review notes |
+| --- | --- | --- | --- |
+| 35 | 227, 646, dumbbell-seated-hammer-curl | 29016, barbell-wrist-curl | 29016 shows two arms instead of one and overlaps 29088. Wrist curl duplicates 29108. |
+| 36 | barbell-pullover, 29051, pullover-machine-back-target, 29014 | 29101 | Chest support and grip remain uncertain on 29101. |
+| 37 | dips | archer-pull-up, muscle-up, weighted-pull-up, weighted-dips | Archer shift incomplete. Rings and loading belts are not modeled. |
+| 38 | jm-press, 29096, bench-dips | 29103, reverse-grip-bench-press | Two benches differ from the listed step. Reverse grip is unclear. |
+| 39 | cabel-y-raise, 29031, 29035, 29040 | 29034 | Standing rotation conflicts with the lying guide and load direction. |
+| 40 | barbell-upright-row, cable-upright-row, dumbbell-upright-row, 29075, 29102 | — | All five have distinct equipment. |
+| 41 | 29001, 29093 | hammer-strength-plate-loaded-iso-lateral-shoulder-press, shoulder-press-machine, reverse-pec-deck-fly-back-target | Stack differs from plate-loaded label. Press and rear fly overlap existing clips. |
+| 42 | belt-squat, leg-raise, 704 | 29003, behind-neck-press | Guillotine and behind-neck presses lack suitable screening. |
+| 43 | barbell-clean-and-press, 29097, ski-erg, assault-bike | squat-clean | Shallow catch does not demonstrate a squat clean. |
+| 44 | elliptical-machine, stationary-bike, rowing-machine, step-machine | assault-run | Conventional treadmill walking does not match the runner label. |
+
+The library now has 350 active and 914 archived IDs. Of 338 unique originals behind 353 filenames, 277 are active (292 filenames) and 61 remain on hold. No source remains unclassified. A hold may represent duplicate footage, an equipment gap or an unresolved demonstration. Preserve all originals and historical IDs.
+
+### 4.2–4.7 · Coaching
+
+- Added 33 three-step guides in both languages. Separate supported curls, behind-the-back shrugs, grip, pullovers and upright rows in substitutions. Require a cuff and incline bench for 29031 and a Smith machine for 29102.
+- Appended equipment indices 77–85 with posters. Existing profiles keep their selections. Backups validate exclusions against the current equipment list.
+- Keep both JM presses and the clean and press manual with supervision. Require explicit preference, advanced experience, appropriate gear and at least 120 seconds of rest for the power snatch in Studio. Six cardio machines use manual 30-second intervals. Floor leg raises and sit-ups stay home-only. Preserve the old sit-up level for Phase 0 drafts only.
+
+### 4.8 · Verification
+
+Required-HD preparation, TypeScript, 119 tests, 420 legacy comparisons and 7,440 simulated sessions passed. Gym eligibility by level reached 94/179/196 with preset equipment and 127/246/265 with all gear. The isolated build verified 648 joins, 1,117 HD streams and 391 offline files. Local upgrade from v30 restored set four offline after a browser restart. Pixel 7 and iPhone 13 browser and Studio emulation passed, as did the Chrome and WebKit language round trips. No physical device or live account testing. No deployment or changes to the original media.

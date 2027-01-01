@@ -38,8 +38,8 @@ export function planDay(groups:Groups,p:Preferences,weekday:number):SessionDraft
   const base=p.days.length<3?fullBody:split[Math.max(0,slot)%3]!
   const targets=[...base].sort((a,b)=>Number(p.focus.includes(b))-Number(p.focus.includes(a)))
   // Phase 0 profiles predate the returning flag and included the single-leg
-  // bridge at every level. Modern preparePlan always supplies a boolean.
-  const minimumLevel=(id:Movement[0])=>id===702&&p.returning===undefined?0:rule(id)?.level??0
+  // bridge and sit-up at every level. Modern preparePlan always supplies a boolean.
+  const minimumLevel=(id:Movement[0])=>(id===702||id===704)&&p.returning===undefined?0:rule(id)?.level??0
   const options=targets.map(group=>{
     if(p.risk.some(r=>restrictions[r]?.includes(String(group))??true))return []
     return (groups[group]??[]).filter(([id,,...needs])=>minimumLevel(id)<=(p.returning?0:p.level)&&needs.every(k=>

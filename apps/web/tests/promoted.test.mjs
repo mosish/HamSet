@@ -63,3 +63,32 @@ test('holds and carries use duration instead of a rep counter',()=>{
   const p={before:[],after:[],ids:[29032,29068,29076],sets:1,reps:10,rest:60}
   assert.deepEqual(begin(empty(),p,()=>false,Date.now()).run.q.map(x=>x.time),[20,20,10])
 })
+
+test('Snatch requires explicit preference, advanced experience, a platform and long rest',()=>{
+  const c=scenario({like:['29097']})
+  const s=setup(c,6)
+  assert(choicesFor(6,s,c.policy).includes(29097))
+  for(const change of [{rest:90},{level:1},{excluded:[75]},{excluded:[76]}])
+    assert(!choicesFor(6,{...s,...change},c.policy).includes(29097))
+})
+
+test('New equipment keeps stable indices across backups and cardio stays manual and timed',()=>{
+  const c=scenario()
+  assert.equal(new Set(equipmentNames).size,86)
+  const cardio=['ski-erg','assault-bike','elliptical-machine','stationary-bike','rowing-machine','step-machine'].map(x=>'planfit:'+x)
+  const missing=scenario({gear:all.slice(0,77)})
+  cardio.forEach((id,i)=>{
+    assert.deepEqual(c.policy.byId.get(id).kit,[80+i])
+    assert(!c.policy.reason(id)&&missing.policy.reason(id))
+    for(const g of [4,6])assert(!choicesFor(g,setup(c,g),c.policy).includes(id))
+  })
+  const {plan}=generateSession({...setup(c,6),excluded:[77,85]},c)
+  assert.deepEqual(plan.creator.excluded,[77,85])
+  const keys=new Set(c.policy.byId.keys())
+  c.work.plans[date]=plan
+  validateWork(structuredClone(c.work),keys)
+  plan.creator.excluded.push(86)
+  assert.throws(()=>validateWork(c.work,keys))
+  const timed={before:[],after:[],ids:cardio,sets:1,reps:10,rest:60}
+  assert.deepEqual(begin(empty(),timed,()=>false,Date.now()).run.q.map(x=>x.time),Array(6).fill(30))
+})

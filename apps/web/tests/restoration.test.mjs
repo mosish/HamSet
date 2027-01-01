@@ -16,6 +16,39 @@ import {initialSettings,choicesFor,generateSession,replacements,exerciseSeconds}
 
 // ID, kit, Studio target, pattern, minimum level, per side, primary and secondary catalog muscle indices.
 const reviewed=[
+  [227,[0],5,"arm",0,false,[5],[10]],
+  [646,[0,77],5,"arm",0,false,[5],[10]],
+  ["planfit:dumbbell-seated-hammer-curl",[0,77],5,"hammer",0,false,[5,10],[]],
+  ["planfit:barbell-pullover",[5,6],0,"pullover",1,false,[0,14],[2,3]],
+  [29051,[3,6],4,"pullover",1,false,[14,0],[2,3]],
+  ["planfit:pullover-machine-back-target",[78],4,"pullover",0,false,[14],[0,2]],
+  [29014,[48],4,"row",1,false,[14,4],[5,16]],
+  ["planfit:dips",[12],0,"press",1,false,[0,2],[1]],
+  ["planfit:jm-press",[5,6,10],2,"triceps",2,false,[2],[0,1]],
+  [29096,[17,6],2,"triceps",2,false,[2],[0,1]],
+  ["planfit:bench-dips",[6],2,"press",1,false,[2],[0,1]],
+  ["planfit:cabel-y-raise",[14],1,"yRaise",1,false,[1,15],[4]],
+  [29031,[14,66,7],1,"yRaise",1,false,[1,15],[4]],
+  [29035,[0],1,"rear",1,false,[1,4],[5,15]],
+  [29040,[0,6],1,"rotation",1,true,[1],[0]],
+  ["planfit:barbell-upright-row",[5],1,"uprightRow",1,false,[1,15],[5,10]],
+  ["planfit:cable-upright-row",[16],1,"uprightRow",1,false,[1,15],[5,10]],
+  ["planfit:dumbbell-upright-row",[0],1,"uprightRow",1,false,[1,15],[5,10]],
+  [29075,[1],1,"uprightRow",1,false,[1,15],[5,10]],
+  [29102,[17],1,"uprightRow",1,false,[1,15],[5,10]],
+  [29001,[5,10],11,"shrug",1,false,[15],[10]],
+  [29093,[17],11,"shrug",1,false,[15],[10]],
+  ["planfit:belt-squat",[79],6,"squat",1,false,[6,8],[7,12]],
+  ["planfit:leg-raise",[],3,"legRaise",1,false,[3],[6]],
+  [704,[],3,"core",1,false,[3],[6]],
+  ["planfit:barbell-clean-and-press",[5,75,76],1,"power",2,false,[6,8,1],[7,15,2]],
+  [29097,[5,75,76],6,"power",2,false,[6,8],[7,15,1]],
+  ["planfit:ski-erg",[80],4,"cardio",1,false,[14,3],[2,8]],
+  ["planfit:assault-bike",[81],6,"cardio",0,false,[6,8],[7,0,4]],
+  ["planfit:elliptical-machine",[82],6,"cardio",0,false,[6,8],[7,9]],
+  ["planfit:stationary-bike",[83],6,"cardio",0,false,[6,8],[7,9]],
+  ["planfit:rowing-machine",[84],4,"cardio",1,false,[6,8,4],[7,14,5]],
+  ["planfit:step-machine",[85],6,"cardio",0,false,[6,8],[9,7]],
   ["planfit:decline-bench-press",[5,8,10],0,"press",2,false,[0],[2,1]],
   ["planfit:decline-smith-machine-bench-press",[17,8],0,"press",1,false,[0],[2,1]],
   ["planfit:incline-cable-bench-press",[14,7],0,"press",1,false,[0],[1,2]],
@@ -103,6 +136,7 @@ const reviewed=[
   ["planfit:russian-twist",[],3,"twist",1,true,[3],[]],
   ["planfit:reverse-plank",[],3,"hold",1,false,[3,8],[7,1,2]]]
 const withheld=[
+  29016,"barbell-wrist-curl",29101,"archer-pull-up","muscle-up","weighted-pull-up","weighted-dips",29103,"reverse-grip-bench-press",29034,"hammer-strength-plate-loaded-iso-lateral-shoulder-press","shoulder-press-machine","reverse-pec-deck-fly-back-target",29003,"behind-neck-press","squat-clean","assault-run",
   'dumbbell-step-up','barbell-walking-lunge','pistol-squat',29006,'one-leg-hip-thrust','hip-thrust',
   'trap-bar-deadlift','nordic-curl',29077,'single-leg-seated-leg-curl',29043,29082,29080,29106,
   'close-grip-pull-up',29086,29056,29104,
@@ -128,14 +162,14 @@ const withheld=[
   "box-barbell-squat",
   "rear-kick-machine",
 ].map(id=>typeof id==='number'?id:'planfit:'+id)
-const manual=["planfit:glute-ham-raise","planfit:zercher-squat",'planfit:good-morning',29098]
+const manual=["planfit:jm-press",29096,"planfit:barbell-clean-and-press","planfit:ski-erg","planfit:assault-bike","planfit:elliptical-machine","planfit:stationary-bike","planfit:rowing-machine","planfit:step-machine","planfit:glute-ham-raise","planfit:zercher-squat",'planfit:good-morning',29098]
 const today='2026-12-28'
 function profile(level=2,returning=false){
-  const a={gear:Array.from({length:77},(_,i)=>String(i)),level:[String(level)],home:['0'],goal:['1'],min:['50'],hold:['0'],days:['0'],status:[returning?'2':'0']}
+  const a={gear:Array.from({length:86},(_,i)=>String(i)),level:[String(level)],home:['0'],goal:['1'],min:['50'],hold:['0'],days:['0'],status:[returning?'2':'0']}
   const policy=equipmentPolicy(rows,groups,a)
   return {policy,prefs:preparePlan(policy.expanded,a).prefs,work:empty(),today,date:today,tired:[]}
 }
-test('Batches 10–34 retain 125 distinct male sources, reviewed guides and the archive boundary',()=>{
+test('Batches 10–44 retain 175 distinct male sources, reviewed guides and the archive boundary',()=>{
   const ids=[...reviewed.map(([id])=>id),...withheld],sources=new Set()
   for(const id of ids){
     const x=rows.find(row=>row.id===id)
@@ -151,7 +185,7 @@ test('Batches 10–34 retain 125 distinct male sources, reviewed guides and the 
     assert(x.steps.every(s=>/[آ-ی]/.test(s))&&x.englishSteps.every(s=>/[a-z]/i.test(s)))
     assert(swapAction(id),String(id))
   }
-  assert.equal(sources.size,125)
+  assert.equal(sources.size,175)
 })
 test('Anatomy, timers and unilateral set durations follow the demonstrations',()=>{
   const p=profile().policy
@@ -170,9 +204,9 @@ test('Anatomy, timers and unilateral set durations follow the demonstrations',()
     const plan={ids:[id],before:[],after:[],sets:1,reps:8,rest:0}
     const step=begin(empty(),plan,()=>false,Date.now()).run.q[0]
     assert.equal(!!step.eachSide,side,String(id))
-    const hold=id==='planfit:reverse-plank'
-    assert.equal(step.time,hold?20:0)
-    assert.equal(exerciseSeconds(id,plan,p),hold?20:side?64:32)
+    const duration=rule(id).seconds??0
+    assert.equal(step.time,duration)
+    assert.equal(exerciseSeconds(id,plan,p),duration||(side?64:32))
   }
 })
 test('Levels, returning profiles, home setups and unavailable items constrain the reviewed choices',()=>{
@@ -180,8 +214,8 @@ test('Levels, returning profiles, home setups and unavailable items constrain th
     const p=c.policy
     for(const [id,kit,g,,level] of reviewed){
       const s={...initialSettings(undefined,p,c.prefs),full:false,groups:[g]}
-      const ok=!manual.includes(id)&&level<=(c.prefs.returning?0:s.level)
-      assert.equal(choicesFor(g,s,p).includes(id),ok,String(id))
+      const ok=!rule(id).optIn&&!manual.includes(id)&&level<=(c.prefs.returning?0:s.level)
+      assert.equal(choicesFor(g,s,p).includes(id),ok&&!rows.find(x=>x.id===id).homeOnly,String(id))
       assert.equal(choicesFor(g,{...s,home:true},p).includes(id),ok&&kit.every(k=>k<6||k===52||k===63),String(id))
       for(const k of kit)assert(!choicesFor(g,{...s,excluded:[k]},p).includes(id))
     }
@@ -267,8 +301,8 @@ test('Review backlog counts original sources once even when an archived ID share
   }
   const candidates=[...originals].filter(hd=>!active.has(hd)&&!pending.has(hd))
   assert.equal(originals.size,338)
-  assert.equal(active.size,244)
-  assert.equal(pending.size,44)
-  assert.equal(candidates.length,50)
+  assert.equal(active.size,277)
+  assert.equal(pending.size,61)
+  assert.equal(candidates.length,0)
   assert(candidates.every(hd=>rows.some(x=>x.hd===hd&&x.archived)))
 })

@@ -11,15 +11,15 @@ import {choicesFor,generateSession,initialSettings,replacements} from '../src/st
 import {empty} from '../src/migration.ts'
 
 const active=filterCatalog(rows,'',{part:'',equipment:''})
-const gear=Array.from({length:77},(_,i)=>String(i))
+const gear=Array.from({length:86},(_,i)=>String(i))
 test('current library has unique non-treadmill clips, complete guides and recoverable historical IDs',()=>{
   assert.equal(rows.length,1264)
-  assert.equal(active.length,317)
+  assert.equal(active.length,350)
   const other=active.filter(x=>!x.kit.includes(65))
-  assert.equal(other.length,315)
-  assert.equal(new Set(other.map(x=>x.stream.hash)).size,315)
-  assert.equal(new Set(active.map(x=>x.stream.hash)).size,316)
-  assert.equal(active.filter(x=>x.homeOnly).length,12)
+  assert.equal(other.length,348)
+  assert.equal(new Set(other.map(x=>x.stream.hash)).size,348)
+  assert.equal(new Set(active.map(x=>x.stream.hash)).size,349)
+  assert.equal(active.filter(x=>x.homeOnly).length,14)
   const policy=equipmentPolicy(rows,groups,{gear})
   for(const x of rows){
     assert.equal(policy.byId.get(x.id),x)
