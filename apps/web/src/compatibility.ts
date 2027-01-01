@@ -140,7 +140,7 @@ export function equipmentPolicy(rows:Exercise[],groups:Groups,a:Answers){
     const recipe=rule(row.id)
     if(recipe){
       needs.set(row.id,recipe.gear)
-      muscles.set(row.id,recipe.focus===10?5:recipe.focus===11?4:recipe.focus)
+      muscles.set(row.id,recipe.focus===10?5:[11,12].includes(recipe.focus)?4:recipe.focus)
       continue
     }
     const key=String(row.id).replace('planfit:','')

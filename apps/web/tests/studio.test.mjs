@@ -284,7 +284,7 @@ test('Reviewed joint actions constrain Studio, Foundation, manual and library sw
   for(const [id,g,allowed] of [
     [29024,2,[776]],[29023,3,['planfit:dumbbell-side-bend','planfit:cable-side-bend']],
     ['planfit:cable-hip-abduction',8,['planfit:hip-abduction-machine']],
-    [29074,11,['planfit:barbell-shrug','planfit:dumbbell-shrug','planfit:cable-shrug']]
+    [29074,11,['planfit:smith-machine-shrug','planfit:barbell-shrug','planfit:dumbbell-shrug','planfit:cable-shrug']]
   ]){
     const s=settings(c,g)
     const plan={...generateSession(s,c).plan,ids:[id],before:[],after:[]}

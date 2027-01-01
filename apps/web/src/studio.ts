@@ -146,7 +146,7 @@ export function generateSession(s:Settings,c:Context,previous?:Plan){
       const kind=pattern(id,g,p)
       const grip=swapAction(id)
       const reverseCurl=grip==='reversePreacher'||grip==='reverseCurl'
-      const rotate=(reverseCurl||['front','rear','lateral','shrug','hammer','fly','triceps','calf','abduction','sideBend','wristFlexion','wristExtension','bicycle'].includes(kind))&&
+      const rotate=(reverseCurl||['straightPull','front','rear','lateral','shrug','hammer','fly','triceps','calf','abduction','sideBend','wristFlexion','wristExtension','bicycle'].includes(kind))&&
         recent.length===2&&recent.every(h=>h.done&&h.log.some(x=>x.j&&(!x.time||x.actual!==0)&&canonical(x.id,p)===id))&&
         !previous?.ids.includes(id)&&!prefs.likes?.includes(Number(id))&&
         options.some(k=>k!==id&&sameAction(id,k)&&pattern(k,g,p)===kind&&!fatigued(k)&&!rule(k)?.optIn)

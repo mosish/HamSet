@@ -34,6 +34,56 @@ export function shoulderAction(id:ExerciseKey){
 
 // Compare joint actions independently of Studio group and body-map indices.
 const actions:Record<string,string>={
+  174:'flatClose',
+  'planfit:decline-bench-press':'declinePress',
+  'planfit:decline-smith-machine-bench-press':'declinePress',
+  'planfit:incline-cable-bench-press':'inclinePress',
+  'planfit:decline-dumbbell-fly':'declineFly',
+  'planfit:hammer-decline-chest-press':'declineMachine',
+  29007:'larsen',
+  29042:'larsen',
+  719:'flatClose',
+  'planfit:close-grip-incline-bench-press':'inclineClose',
+  29059:'inclineClose',
+  'planfit:barbell-tricep-extension':'seatedOverhead',
+  'planfit:one-arm-dumbbell-kickback':'singleKickback',
+  'planfit:one-arm-cable-kickback':'singleKickback',
+  'planfit:lying-barbell-tricep-extension':'lyingExtension',
+  'planfit:overhead-cable-tricep-extension-i':'lowRopeExtension',
+  'planfit:overhead-cable-tricep-extension-ii':'highRopeExtension',
+  'planfit:overhead-tricep-extension-machine':'machineOverhead',
+  29027:'lowBarExtension',
+  'planfit:concentration-curl':'concentration',
+  'planfit:cable-hammer-curl':'ropeHammer',
+  'planfit:ezbar-preacher-curl':'preacher',
+  'planfit:incline-dumbbell-curl':'alternatingIncline',
+  'planfit:cable-reverse-curl':'reverseCurl',
+  'planfit:barbell-drag-curl':'dragCurl',
+  'planfit:one-arm-dumbbell-preacher-curl':'singlePreacher',
+  'planfit:spider-dumbbell-curl':'spider',
+  'planfit:bayesian-curl':'bayesian',
+  'planfit:t-bar-row':'freeTBar',
+  'planfit:pendlay-row':'floorRow',
+  'planfit:rack-pull':'rackPull',
+  'planfit:smith-machine-bent-over-row':'smithRow',
+  'planfit:one-arm-cable-lat-pulldown':'supportedSinglePull',
+  'planfit:neutral-grip-seated-cable-row':'parallelCableRow',
+  'planfit:close-grip-cable-lat-pulldown':'benchClosePull',
+  'planfit:neutral-grip-lat-pulldown':'neutralLat',
+  'planfit:rope-arm-pulldown':'straightArmPull','planfit:arm-pulldown':'straightArmPull',
+  'planfit:hammer-strength-plate-loaded-iso-lateral-wide-pulldown':'wideLeverLat',
+  'planfit:seated-overhead-press':'seatedBarPress',
+  'planfit:barbell-front-raise':'front',
+  'planfit:cable-front-raise':'front',
+  'planfit:cable-shoulder-press':'standingCablePress',
+  'planfit:smith-machine-shrug':'shrug',
+  'planfit:landmine-press':'twoLandmine',
+  'planfit:one-arm-landmine-press':'oneLandmine',
+  'planfit:cable-external-rotation':'externalRotation',
+  'planfit:barbell-calf-raise':'floorBarCalf',
+  'planfit:barbell-stiff-leg-deadlift':'stiffHinge',
+  'planfit:glute-ham-raise':'gluteHam',
+  'planfit:zercher-squat':'zercher',
   'planfit:barbell-hip-thrust':'benchThrust',29058:'benchThrust',
   'planfit:dumbbell-reverse-curl':'reverseCurl',
   29002:'rearElevatedSplit',29015:'rearElevatedSplit','planfit:dumbbell-bulgarian-split-squat':'rearElevatedSplit',
@@ -106,13 +156,14 @@ export function swapAction(id:ExerciseKey){
 // Describes the emphasis of reviewed variants, without adding new recovery groups.
 export const emphasisLabels={
   wristExtension:'بازکننده‌های مچ',wristFlexion:'خم‌کننده‌های مچ',
-  upperChest:'بالای سینه',midChest:'میانهٔ سینه',
+  lowerChest:'پایین سینه',upperChest:'بالای سینه',midChest:'میانهٔ سینه',
   front:'جلوی سرشانه',lateral:'بخش جانبی سرشانه',rear:'پشت سرشانه'
 }
 export function emphasis(id:ExerciseKey):keyof typeof emphasisLabels|undefined{
   switch(swapAction(id)){
     case 'wristExtension':return 'wristExtension'
     case 'wristFlexion':return 'wristFlexion'
+    case 'declinePress':case 'declineFly':case 'declineMachine':return 'lowerChest'
     case 'feetElevated':case 'inclinePress':case 'inclineFly':return 'upperChest'
     case 'widePushUp':case 'horizontalPress':case 'horizontalFly':return 'midChest'
     case 'front':return 'front'

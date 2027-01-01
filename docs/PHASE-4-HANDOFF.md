@@ -175,3 +175,39 @@ Verified SHA-256 hashes for 55 distinct male originals and their catalog streams
 Required-HD preparation, TypeScript, 114 tests, 420 legacy comparisons and 7,440 simulated sessions passed. Gym eligibility by level reached 85/137/145 preset and 113/187/196 full. Cold diversity reached 39/42 and repeated diversity 42/46. History changed 362/370 sessions. Partial completion reduced sets in all 1,560 follow-ups. In 360 additional home sessions, standing curls and kettlebell deadlifts each appeared nine times per pass, plate raises six. Dumbbell split squats, walking lunges, seated rotations and reverse planks had zero selections in that sample. Eligibility does not guarantee selection.
 
 The isolated build verified 648 joins, 1,117 streams and 311 offline files. Studio now checks that removing the flat bench excludes both barbell and dumbbell hip thrusts. The local Chrome upgrade from v30 resumed offline at set four. Pixel 7 and iPhone 13 Studio and browser emulation passed with synthetic profiles, as did Chrome and WebKit language round trips. No physical devices, live accounts or deployment.
+
+## Phase 4 progress · review batches 21–34
+
+### 4.1 · Source review
+
+Verified the original and stream hashes for 70 distinct male demonstrations. Decoded 12,553 original frames plus 1,615 frames from nine distinct derivatives. Inspected full sequences in contact sheets, enlarged key positions and checked grip, support and pulley details. The remaining 61 streams matched the original bytes. Each row covers five sources. Slugs omit the planfit prefix.
+
+| Batch | Restored | Withheld | Review note |
+| --- | --- | --- | --- |
+| 21 | decline-bench-press, decline-smith-machine-bench-press, incline-cable-bench-press, decline-dumbbell-fly | 29087 | 29087 uses an upright backrest rather than a flat bench. |
+| 22 | hammer-decline-chest-press, 29007, 29042 | hammer-strength-plate-loaded-iso-lateral-bench-press, hammer-strength-plate-loaded-iso-lateral-incline-press | The two iso-lateral press labels do not establish that the depicted machines are independent plate-loaded models. |
+| 23 | 719, close-grip-incline-bench-press, 29059 | 29105, 29107 | 29105 and 29107 use extreme grip widths without a matching shoulder-range prerequisite. |
+| 24 | barbell-tricep-extension, one-arm-dumbbell-kickback, one-arm-cable-kickback, lying-barbell-tricep-extension | 29066 | 29066 needs clearer attachment and crossover routing. |
+| 25 | overhead-cable-tricep-extension-i, overhead-cable-tricep-extension-ii, overhead-tricep-extension-machine, 29027 | v-bar-cable-pushdown | The profile does not specify a V attachment. |
+| 26 | concentration-curl, cable-hammer-curl, ezbar-preacher-curl, incline-dumbbell-curl | incline-dumbbell-hammer-curl | The incline hammer curl duplicates the setup of 29062. |
+| 27 | cable-reverse-curl, barbell-drag-curl, one-arm-dumbbell-preacher-curl, spider-dumbbell-curl, bayesian-curl | — | None. |
+| 28 | t-bar-row, pendlay-row, rack-pull, smith-machine-bent-over-row | underhand-barbell-row | The underhand grip remains obscured. |
+| 29 | one-arm-cable-lat-pulldown, neutral-grip-seated-cable-row, close-grip-cable-lat-pulldown | low-row-machine, one-arm-seated-cable-row | The low-row machine shows a high lever path. The seated one-arm row starts at a high pulley with angled bench support. |
+| 30 | neutral-grip-lat-pulldown, rope-arm-pulldown, hammer-strength-plate-loaded-iso-lateral-wide-pulldown | hammer-strength-plate-loaded-iso-front-lat-pulldown, hammer-strength-plate-loaded-iso-high-row | The front pulldown shows a weight stack. The high row needs confirmation of its independent lever setup. |
+| 31 | seated-overhead-press, barbell-front-raise, cable-front-raise | arnold-press, smith-machine-overhead-press | Arnold and Smith presses need confirmation of the upright backrest and corresponding equipment. |
+| 32 | cable-shoulder-press, smith-machine-shrug, landmine-press, one-arm-landmine-press, cable-external-rotation | — | None. |
+| 33 | barbell-calf-raise | 29050, pendulum-squat, sissy-squat, calf-raise-on-seated-leg-press-machine | 29050 overlaps 718. Pendulum hardware and sissy squat readiness are unspecified. The seated press shows knee travel without a clear isolated calf repetition. |
+| 34 | barbell-stiff-leg-deadlift, glute-ham-raise, zercher-squat | box-barbell-squat, rear-kick-machine | The box and rear-kick machine are absent from profile equipment. |
+
+### 4.2–4.7 · Coaching
+
+- Added three-step Persian and English instructions to 49 movements. Decline work has a distinct lower-chest filter. Close-grip presses target triceps. The Smith bent-over row targets the back. The rack pull uses Studio target 12 and back recovery group 4.
+- Keep the glute-ham raise and Zercher squat manual only with coaching supervision. Preserve per-side timing for alternating curls, unilateral kickbacks, supported pulls, external rotation and single-arm landmine presses. Require a low pulley for 29027, a preacher pad for preacher curls and a supported incline bench for the single-arm pulldown.
+- Preserve angle, grip and support in replacements. Distinguish the low and high rope extensions. Treat straight-arm pulldowns as an accessory distinct from bent-elbow vertical pulling. Allow rotation between bar and rope after repeated sessions when both setups are available.
+- 317 active and 947 archived IDs. 244 unique supplied sources represent 258 of 353 filenames. A source-level regression test now accounts for shared footage. Two archived hip-thrust IDs reuse active bridge sources, and 29073 is an earlier hold. Of 338 originals, 44 inactive sources are on hold and 50 remain outside the active and held sets. This supersedes the earlier ID-based backlog estimate.
+
+### 4.8 · Verification
+
+Required-HD preparation, TypeScript, 117 tests, 420 historical comparisons and 7,440 simulated sessions passed. Gym eligibility reached 93/165/182 preset and 123/225/244 full. Cold diversity reached 41/45 and repeated diversity 44/47. History changed 362/340 sessions, with fewer changes in the full gym than the previous 370. All 1,560 partial-work follow-ups reduced sets. Counts describe simulations, not individual outcomes.
+
+The isolated build verified 648 joins, 1,117 streams and 360 offline files. Pixel 7 and iPhone 13 browser and Studio emulation, Chrome and WebKit language switching and the local v30 offline resume at set four passed. No physical device or live account testing. Original media and release branches remain unchanged. No deployment.
