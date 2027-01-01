@@ -1,5 +1,5 @@
-import {availableAt,current,reviewedGear} from './review.ts'
-import {rule,homeGear,sameAction} from './coaching.ts'
+import {retired,availableAt,current,reviewedGear} from './review.ts'
+import {neckPress,pressWarmup,prerequisites,rule,homeGear,sameAction} from './coaching.ts'
 import type {Exercise,ExerciseKey} from './catalog'
 import type {Plan} from './migration'
 import type {Answers} from './profileStore'
@@ -185,6 +185,12 @@ export function equipmentPolicy(rows:Exercise[],groups:Groups,a:Answers){
   const avoid=new Set((a.avoid??[]).map(Number))
   function reason(id:ExerciseKey){
     const row=byId.get(id)
+    if(row&&retired.has(row.id))return 'در فهرست حرکات حذف‌شده'
+    const checks=row&&prerequisites[row.id]
+    if(checks&&(level!==2||a.status?.[0]==='0'||a.hold?.[0]!=='0'||a.risk?.length||
+      ['pain','injuries','limits','mobility'].some(k=>a[k]?.some(v=>v.trim()))||
+      checks.some(k=>a[k]?.[0]!=='1')||(row.id===neckPress&&pressWarmup.some(k=>avoid.has(Number(k))))))
+      return 'نیاز به بررسی آمادگی در بخش محدودیت‌های حرکتی'
     const items=row&&needs.get(row.id)
     if(!items)return 'تجهیزات این حرکت هنوز تأیید نشده است'
     const missing=items.filter(k=>!gear.has(k))
@@ -193,7 +199,7 @@ export function equipmentPolicy(rows:Exercise[],groups:Groups,a:Answers){
     if(avoid.has(Number(row.id)))return 'در فهرست حرکات حذف‌شده'
     return ''
   }
-  const blocked=(p:Plan)=>[...p.before,...p.ids,...p.after].some(id=>reason(id))
+  const blocked=(p:Plan)=>[...p.before,...p.after].some(id=>!!prerequisites[id])||[...p.before,...p.ids,...p.after].some(id=>reason(id))
   function replacement(id:ExerciseKey,p:Plan){
     if(a.hold?.[0]!=='0'||a.risk?.length)return
     const from=byId.get(id)

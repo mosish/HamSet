@@ -238,7 +238,7 @@ async function run(ios=false){
   await p.locator('.weekly-chart button').first().click()
   assert.equal(await p.locator('.month-grid [aria-pressed=true]').getAttribute('aria-pressed'),'true')
   await click('حرکات')
-  await p.getByText('۳۵۰ حرکت').waitFor()
+  await p.getByText('۴۰۱ حرکت').waitFor()
   await shot('explore')
   await click('پروفایل')
   await p.evaluate(()=>window.scrollTo(0,0))

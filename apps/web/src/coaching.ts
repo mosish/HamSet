@@ -20,11 +20,11 @@ export function homeGear(id:number){
   return id<6 || (id>=50 && id<=65) || [66,72,74,75].includes(id)
 }
 export function assistance(id:ExerciseKey){
-  if(id==='planfit:assisted-pull-up')return 'machine'
+  if(id==='planfit:assisted-pull-up'||id==='planfit:assisted-dips')return 'machine'
   if(id==='planfit:band-assisted-pull-up'||id==='planfit:band-assisted-chin-up')return 'band'
 }
 export function shoulderAction(id:ExerciseKey){
-  if(id==='planfit:dumbbell-front-raise')return 'front'
+  if(id===29089||id==='planfit:dumbbell-front-raise')return 'front'
   if(id===29039)return 'yRaise'
   if(id==='planfit:dumbbell-bent-over-lateral-raise')return 'rear'
   if([667,682,'planfit:band-lateral-raise','planfit:air-lateral-raise','planfit:seated-lateral-raise-machine'].includes(id))return 'lateral'
@@ -34,6 +34,57 @@ export function shoulderAction(id:ExerciseKey){
 
 // Compare joint actions independently of Studio group and body-map indices.
 const actions:Record<string,string>={
+  'planfit:archer-pull-up':'archerPull',
+  'planfit:arnold-press':'arnoldPress',
+  'planfit:assisted-chin-up':'benchChin',
+  'planfit:assisted-dips':'assistedDip',
+  'planfit:box-barbell-squat':'boxSquat',
+  29003:'guillotine',
+  29006:'kasBridge',
+  'planfit:barbell-walking-lunge':'singleStepLunge',
+  'planfit:behind-neck-press':'behindNeck',
+  29016:'seatedCableCurl',
+  'planfit:v-bar-cable-pushdown':'vPushdown',
+  'planfit:squat-clean':'powerClean',
+  'planfit:close-grip-pull-up':'closeOverhand',
+  29034:'standingRotation',
+  29041:'inclineBackShrug',
+  29043:'bracedRow',
+  'planfit:dumbbell-step-up':'stepUp',
+  29056:'ghdSitUp',
+  'planfit:handstand-push-up':'invertedPress',
+  'planfit:hammer-strength-plate-loaded-iso-lateral-bench-press':'horizontalPress',
+  'planfit:hammer-strength-plate-loaded-iso-high-row':'highLeverRow',
+  'planfit:hammer-strength-plate-loaded-iso-lateral-incline-press':'inclinePress',
+  'planfit:low-row-machine':'highLeverRow',
+  'planfit:hammer-strength-plate-loaded-iso-front-lat-pulldown':'dualFrontPull',
+  'planfit:hammer-strength-plate-loaded-iso-lateral-shoulder-press':'independentPress',
+  29066:'katana',
+  29073:'kettlebellBentRow',
+  'planfit:calf-raise-on-seated-leg-press-machine':'seatedLegPress',
+  29077:'leverLegPress',
+  'planfit:rear-kick-machine':'machineKick',
+  29078:'kelsoShrug',
+  29080:'neutralDualPull',
+  29082:'horizontalHandleRow',
+  'planfit:pendulum-squat':'pendulumSquat',
+  'planfit:reverse-grip-bench-press':'reverseBench',
+  'planfit:underhand-barbell-row':'reverseBarRow',
+  29086:'bracedReverseCurl',
+  29087:'uprightCablePress',
+  29089:'front',
+  'planfit:one-arm-seated-cable-row':'highBracedRow',
+  'planfit:smith-machine-overhead-press':'uprightSmithPress',
+  'planfit:trap-bar-deadlift':'trapDeadlift',
+  'planfit:assault-run':'treadmillWalk',
+  29101:'supportedUnderhandTBar',
+  29103:'twoBenchDip',
+  'planfit:weighted-dips':'beltDip',
+  'planfit:weighted-pull-up':'beltPull',
+  29104:'anchoredTwist',
+  29105:'wideBench',
+  29106:'wideChin',
+  29107:'wideSmith',
   227:'bilateralCurl',
   646:'supportedCurl',
   'planfit:dumbbell-seated-hammer-curl':'supportedHammer',
@@ -205,3 +256,11 @@ export function emphasis(id:ExerciseKey):keyof typeof emphasisLabels|undefined{
   }
 }
 export const sameAction=(a:ExerciseKey,b:ExerciseKey)=>swapAction(a)===swapAction(b)
+
+export const neckPress='planfit:behind-neck-press'
+export const pressWarmup:ExerciseKey[]=[25,'planfit:shoulder-external-and-internal-rotation','planfit:circles-elbow-arm-biceps']
+export const prerequisites:Record<string,string[]>={
+  29003:['shoulderRange','guardedPress'],29056:['trunkControl'],
+  [neckPress]:['neckPress'],'planfit:handstand-push-up':['inversion'],
+  29105:['shoulderRange'],29107:['shoulderRange']
+}

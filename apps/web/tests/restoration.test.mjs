@@ -135,7 +135,7 @@ const reviewed=[
   [29098,[18],3,"rollout",2,false,[3],[14,1,8]],
   ["planfit:russian-twist",[],3,"twist",1,true,[3],[]],
   ["planfit:reverse-plank",[],3,"hold",1,false,[3,8],[7,1,2]]]
-const withheld=[
+const previouslyHeld=[
   29016,"barbell-wrist-curl",29101,"archer-pull-up","muscle-up","weighted-pull-up","weighted-dips",29103,"reverse-grip-bench-press",29034,"hammer-strength-plate-loaded-iso-lateral-shoulder-press","shoulder-press-machine","reverse-pec-deck-fly-back-target",29003,"behind-neck-press","squat-clean","assault-run",
   'dumbbell-step-up','barbell-walking-lunge','pistol-squat',29006,'one-leg-hip-thrust','hip-thrust',
   'trap-bar-deadlift','nordic-curl',29077,'single-leg-seated-leg-curl',29043,29082,29080,29106,
@@ -162,23 +162,26 @@ const withheld=[
   "box-barbell-squat",
   "rear-kick-machine",
 ].map(id=>typeof id==='number'?id:'planfit:'+id)
+const retired=["planfit:pistol-squat","planfit:muscle-up","planfit:nordic-curl","planfit:single-leg-seated-leg-curl","planfit:sissy-squat"]
+const replaced=["planfit:barbell-wrist-curl","planfit:incline-dumbbell-hammer-curl",29050,"planfit:reverse-pec-deck-fly-back-target","planfit:shoulder-press-machine"]
 const manual=["planfit:jm-press",29096,"planfit:barbell-clean-and-press","planfit:ski-erg","planfit:assault-bike","planfit:elliptical-machine","planfit:stationary-bike","planfit:rowing-machine","planfit:step-machine","planfit:glute-ham-raise","planfit:zercher-squat",'planfit:good-morning',29098]
 const today='2026-12-28'
 function profile(level=2,returning=false){
-  const a={gear:Array.from({length:86},(_,i)=>String(i)),level:[String(level)],home:['0'],goal:['1'],min:['50'],hold:['0'],days:['0'],status:[returning?'2':'0']}
+  const a={gear:Array.from({length:102},(_,i)=>String(i)),level:[String(level)],home:['0'],goal:['1'],min:['50'],hold:['0'],days:['0'],status:[returning?'2':'0']}
   const policy=equipmentPolicy(rows,groups,a)
   return {policy,prefs:preparePlan(policy.expanded,a).prefs,work:empty(),today,date:today,tired:[]}
 }
 test('Batches 10–44 retain 175 distinct male sources, reviewed guides and the archive boundary',()=>{
-  const ids=[...reviewed.map(([id])=>id),...withheld],sources=new Set()
+  const ids=[...reviewed.map(([id])=>id),...previouslyHeld],sources=new Set()
   for(const id of ids){
     const x=rows.find(row=>row.id===id)
-    const source=media.find(m=>'m28-'+m.sha256.slice(0,16)===x.hd)
+    const source=media.find(m=>'m28-'+m.sha256.slice(0,16)===(x.originalHd??x.hd))
     assert(source,String(id))
     sources.add(source.sha256)
-    assert.equal(!!x.archived,withheld.includes(id),String(id))
+    assert.equal(!!x.archived,retired.includes(id)||replaced.includes(id)||['planfit:one-leg-hip-thrust','planfit:hip-thrust'].includes(id),String(id))
     if(x.archived)continue
-    assert([source.sha256,coaching.find(t=>t.id===id)?.previewHash].includes(x.stream.hash))
+    if(x.originalHd)assert(replaced.some(key=>rows.find(row=>row.id===key).hd===x.hd))
+    else assert([source.sha256,coaching.find(t=>t.id===id)?.previewHash].includes(x.stream.hash))
     assert.equal(x.steps.length,3)
     assert.deepEqual(englishGuide(x),x.englishSteps)
     assert.equal(x.englishSteps.length,3)
@@ -292,8 +295,8 @@ test('A low pulley, high pulley and rope are independent profile requirements',(
 test('Review backlog counts original sources once even when an archived ID shares an active clip',()=>{
   const originals=new Set(media.map(x=>'m28-'+x.sha256.slice(0,16)))
   const active=new Set(rows.filter(x=>!x.archived&&originals.has(x.hd)).map(x=>x.hd))
-  const holds=[...withheld,29041,29073,29078,29089,'planfit:assisted-chin-up','planfit:assisted-dips','planfit:handstand-push-up']
-  const pending=new Set()
+  const holds=retired
+  const pending=new Set(rows.map(x=>x.originalHd).filter(hd=>originals.has(hd)))
   for(const id of holds){
     const row=rows.find(x=>x.id===id)
     assert(row.archived&&originals.has(row.hd),String(id))
@@ -301,8 +304,8 @@ test('Review backlog counts original sources once even when an archived ID share
   }
   const candidates=[...originals].filter(hd=>!active.has(hd)&&!pending.has(hd))
   assert.equal(originals.size,338)
-  assert.equal(active.size,277)
-  assert.equal(pending.size,61)
+  assert.equal(active.size,329)
+  assert.equal(pending.size,9)
   assert.equal(candidates.length,0)
-  assert(candidates.every(hd=>rows.some(x=>x.hd===hd&&x.archived)))
+  assert.equal(rows.filter(x=>x.originalHd).length,5)
 })

@@ -1,6 +1,6 @@
 import {ClipMuscles} from './ExtraClips'
 import {equipmentNames} from './questionnaire'
-import {rule} from './coaching'
+import {rule,prerequisites,neckPress} from './coaching'
 import {ExerciseMap} from './BodyMap'
 import {useEffect,useRef,useState} from 'react'
 import {alternatives,type Exercise} from './catalog'
@@ -49,6 +49,8 @@ export function Guide({item,rows,onClose,session=false}:{session?:boolean;item:E
       {spec.side&&<p>تکرارها برای هر سمت است.</p>}
       {spec.seconds&&<p>{spec.seconds.toLocaleString(english?'en':'fa-IR')} ثانیه</p>}
       {spec.manual&&<p>{spec.kind==='cardio'?'فقط با انتخاب دستی':'فقط با انتخاب دستی و نظارت مربی'}</p>}
+      {prerequisites[current.id]&&<p>نیاز به بررسی آمادگی در بخش محدودیت‌های حرکتی</p>}
+      {current.id===neckPress&&<p>گرم‌کردن سرشانه پیش از پرس پشت گردن خودکار اضافه می‌شود.</p>}
       {spec.optIn&&<p>پیشنهاد فقط برای سطح پیشرفته پس از افزودن به علاقه‌مندی‌ها و با تسلط قبلی</p>}
     </section>}
     <h3>راهنمای اجرا</h3>

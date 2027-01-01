@@ -242,3 +242,87 @@ The library now has 350 active and 914 archived IDs. Of 338 unique originals beh
 ### 4.8 · Verification
 
 Required-HD preparation, TypeScript, 119 tests, 420 legacy comparisons and 7,440 simulated sessions passed. Gym eligibility by level reached 94/179/196 with preset equipment and 127/246/265 with all gear. The isolated build verified 648 joins, 1,117 HD streams and 391 offline files. Local upgrade from v30 restored set four offline after a browser restart. Pixel 7 and iPhone 13 browser and Studio emulation passed, as did the Chrome and WebKit language round trips. No physical device or live account testing. No deployment or changes to the original media.
+
+## Phase 4 progress · owner decisions on 61 reviewed sources
+
+### 4.1 · Library and source identity
+
+The numbers below refer to the alphabetical list of held source files reviewed by the owner. Activated 51 exercises and changed the display video on five existing IDs. Retired five exercises from selection and playback while preserving backups, log keys and original media. The library now has 401 active and 863 archived records. Of 338 unique supplied sources, 329 are displayed (344 filenames). Five are retired and four are superseded. The fifth replacement supersedes a legacy clip outside the supplied set. No unclassified sources remain.
+
+The original source joins remain verifiable through originalHd. The displayed stream, poster and download hash follow the owner's selection. In particular, 41 replaces the active reverse pec deck. Existing releases are unchanged.
+
+| No. | Reviewed source ID | Decision or new title | Required gear indices |
+| --- | --- | --- | --- |
+| 1 | planfit:archer-pull-up | Archer Pull-Up | 13 |
+| 2 | planfit:arnold-press | Seated Arnold Press | 0 77 |
+| 3 | planfit:assisted-chin-up | Bench-Assisted Chin-Up | 13 6 |
+| 4 | planfit:assisted-dips | Machine-Assisted Dip | 94 |
+| 5 | planfit:box-barbell-squat | Barbell Box Squat | 5 10 86 |
+| 6 | 29003 | Barbell Guillotine Press | 5 6 10 |
+| 7 | 29006 | Barbell Kas Glute Bridge on Box | 5 86 |
+| 8 | planfit:barbell-walking-lunge | Single-Step Forward Barbell Lunge | 5 10 |
+| 9 | planfit:barbell-wrist-curl | Display on 29108 | — |
+| 10 | planfit:behind-neck-press | Standing Behind-the-Neck Press | 5 10 |
+| 11 | planfit:pistol-squat | Retired | — |
+| 12 | 29016 | Seated Two-Hand Cable Concentration Curl | 16 6 |
+| 13 | planfit:v-bar-cable-pushdown | V-Bar Pushdown | 15 87 |
+| 14 | planfit:squat-clean | Barbell Power Clean | 5 75 76 |
+| 15 | planfit:close-grip-pull-up | Close-Grip Overhand Pull-Up | 13 |
+| 16 | 29034 | Standing Dumbbell External Rotation | 0 |
+| 17 | planfit:incline-dumbbell-hammer-curl | Display on 29062 | — |
+| 18 | 29041 | Back-Supported Incline Dumbbell Shrug | 0 7 |
+| 19 | 29043 | Supported One-Arm Dumbbell Row | 0 |
+| 20 | planfit:dumbbell-step-up | Dumbbell Step-Up | 0 63 |
+| 21 | 29050 | Display on 718 | — |
+| 22 | 29056 | GHD Sit-Up | 68 |
+| 23 | planfit:handstand-push-up | Freestanding Handstand Push-Up | Bodyweight |
+| 24 | planfit:hammer-strength-plate-loaded-iso-lateral-bench-press | Independent-Arm Chest Press | 98 |
+| 25 | planfit:hammer-strength-plate-loaded-iso-high-row | Independent High Row | 70 |
+| 26 | planfit:hammer-strength-plate-loaded-iso-lateral-incline-press | Independent Incline Chest Press | 99 |
+| 27 | planfit:low-row-machine | High-Lever Machine Row | 70 |
+| 28 | planfit:hammer-strength-plate-loaded-iso-front-lat-pulldown | Dual-Handle Front Pulldown | 100 |
+| 29 | planfit:hammer-strength-plate-loaded-iso-lateral-shoulder-press | Dual-Handle Shoulder Press | 101 |
+| 30 | 29066 | Crossed Cable Katana Extension | 14 |
+| 31 | 29073 | Bent-Over Kettlebell Row | 1 |
+| 32 | planfit:calf-raise-on-seated-leg-press-machine | Seated Horizontal Leg Press | 38 |
+| 33 | 29077 | Pivoting Lever Leg Press | 93 |
+| 34 | planfit:rear-kick-machine | Machine Glute Kickback | 88 |
+| 35 | 29078 | Chest-Supported Machine Kelso Shrug | 89 |
+| 36 | planfit:muscle-up | Retired | — |
+| 37 | 29080 | Dual-Cable Neutral Pulldown | 100 |
+| 38 | 29082 | Seated Horizontal-Handle Machine Row | 46 |
+| 39 | planfit:nordic-curl | Retired | — |
+| 40 | planfit:pendulum-squat | Pendulum Squat | 90 |
+| 41 | planfit:reverse-pec-deck-fly-back-target | Display on planfit:pec-deck-rear-delt | — |
+| 42 | planfit:reverse-grip-bench-press | Reverse-Grip Bench Press | 5 6 10 |
+| 43 | planfit:underhand-barbell-row | Underhand Barbell Row | 5 |
+| 44 | 29086 | Supported Single-Arm Reverse Cable Curl | 16 |
+| 45 | 29087 | Upright Seated Cable Chest Press | 14 77 |
+| 46 | 29089 | Upright Seated Dumbbell Front Raise | 0 77 |
+| 47 | planfit:single-leg-seated-leg-curl | Retired | — |
+| 48 | planfit:shoulder-press-machine | Display on 29079 | — |
+| 49 | planfit:one-arm-seated-cable-row | Incline-Braced Single-Arm High Cable Row | 15 7 |
+| 50 | planfit:sissy-squat | Retired | — |
+| 51 | planfit:smith-machine-overhead-press | Upright Seated Smith Press | 17 77 |
+| 52 | planfit:trap-bar-deadlift | Trap Bar Deadlift | 91 |
+| 53 | planfit:assault-run | Motorized Treadmill Walk | 65 |
+| 54 | 29101 | Chest-Supported Underhand T-Bar Row | 97 |
+| 55 | 29103 | Weighted Two-Bench Dip | 95 2 |
+| 56 | planfit:weighted-dips | Weighted Belt Dip | 12 92 2 |
+| 57 | planfit:weighted-pull-up | Weighted Belt Pull-Up | 13 92 2 |
+| 58 | 29104 | Anchored Plate Russian Twist | 2 96 |
+| 59 | 29105 | Wide-Grip Barbell Bench Press | 5 6 10 |
+| 60 | 29106 | Wide-Grip Chin-Up | 13 |
+| 61 | 29107 | Wide-Grip Smith Bench Press | 17 6 |
+
+### 4.2–4.7 · Guides, equipment and readiness
+
+- Wrote three-step guides in both languages. Use the demonstrated movement for search and instruction while retaining old lookup keys. Examples include the single-step lunge (8), bilateral curl (12), power clean (14), standing rotation (16), back-supported shrug (18), seated horizontal press (32) and motorized treadmill walk (53).
+- Item 33 has a pivoting lever and an arcing footplate. Require equipment 93 separately from sled 32. Items 45, 46 and 51 use upright backrest 77. Keep Smith 17 and step 63. Append 16 items at indices 86–101, including the box, V-bar, belt, trap bar and dedicated machines. Log machine assistance on 4 separately from resistance.
+- Added optional initial questions for pain-free shoulder range, coach checks for the guillotine and behind-the-neck lifts, unsupported inversion and GHD trunk control. Older records without the questions remain readable with no affirmative answers inferred. These answers are self-reported, not clinical assessments.
+- Items 6, 10, 22, 23, 59 and 61 are supervised manual choices for advanced profiles only. Require their specific answers and block reported restrictions, a training hold and starting or returning status. Nonempty pain, injury, restriction and mobility notes conservatively block these movements. Existing plans are checked at start.
+- For 10, include arm circles, shoulder rotation and elbow circles before the main work. Reuse scheduled warm-ups. Skipping or ending a required interval early omits the press from the current queue only. Preserve the stored template.
+
+### 4.8 · Verification
+
+Required-HD preparation, TypeScript, 123 tests, 420 legacy comparisons and 7,440 simulated sessions passed. Eligible movements by level reached 96/190/210 with the gym preset and 136/282/306 with all equipment. The isolated build checked 648 joins, 1,116 referenced HD streams and 441 offline files. Local v30 upgrade and offline restart at set four passed. Pixel 7 and iPhone 13 browser and Studio emulation passed, as did language switching in Chrome and WebKit. No physical-device or live-account checks. No deployment.

@@ -1,4 +1,4 @@
-import {holdSeconds} from './coaching'
+import {holdSeconds,neckPress,prerequisites} from './coaching'
 import {DayExtras} from './DayExtras'
 import {first,isMill,placeMill} from './extras'
 import {swap,type Policy} from './compatibility'
@@ -35,7 +35,7 @@ export function Builder({policy,libraryId,templates,change,remove,date,rows,init
   },[])
   const label=new Date(date+'T12:00:00').toLocaleDateString('fa-IR-u-ca-persian',{weekday:'long',month:'long',day:'numeric'})
   const invalid=policy.blocked(draft)
-  const matches=phase?filterCatalog(rows,query,{part:'',equipment:''}).filter(x=>(!x.homeOnly||policy.home||initial?.creator?.home)&&!isMill(x.id)&&!policy.reason(x.id)):[]
+  const matches=phase?filterCatalog(rows,query,{part:'',equipment:''}).filter(x=>(phase==='ids'||!prerequisites[x.id])&&(!x.homeOnly||policy.home||initial?.creator?.home)&&!isMill(x.id)&&!policy.reason(x.id)):[]
   const duplicate=add&&initial&&contains(initial.ids,add)
   function show(next?:Phase){search('');more(12);pick(next);dialog.current!.scrollTo(0,0)}
   return <dialog className="builder" ref={dialog} aria-labelledby="builder-title" onCancel={e=>{
@@ -123,6 +123,7 @@ export function Builder({policy,libraryId,templates,change,remove,date,rows,init
           <div className="controls"><button type="button" onClick={()=>save()}>تأیید بازنشانی</button><button type="button" onClick={()=>ask(false)}>لغو</button></div></>:
           <button type="button" className="text-btn" onClick={()=>ask(true)}>بازنشانی برنامه این روز</button>)}
       </fieldset>
+      {draft.ids.includes(neckPress)&&<p>گرم‌کردن سرشانه پیش از پرس پشت گردن خودکار اضافه می‌شود.</p>}
       <div className="builder-save">
         {error&&<p role="alert">{error}</p>}
         {invalid&&<small role="alert">حرکت ناسازگار را جایگزین یا حذف کن.</small>}

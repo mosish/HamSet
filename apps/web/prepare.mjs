@@ -182,6 +182,17 @@ if(ready.size!==streams.size){
 for(const row of rows) if(!ready.has(row.hd))delete row.hd
 else row.stream=ready.get(row.hd)
 console.log(ready.size+' HD files, '+rows.length+' exercises including extended guides')
+// Resolve display media after source checks. Keep historical record keys and source joins.
+for(const [key,source] of Object.entries(review.videos)){
+  const target=rows.find(x=>String(x.id)===key)
+  const clip=rows.find(x=>x.id===source)
+  assert(target&&!target.archived&&clip?.archived,key)
+  if(!clip.stream)continue
+  assert(maleFiles.has(clip.hd))
+  target.originalHd=target.hd
+  target.hd=clip.hd
+  target.stream=clip.stream
+}
 writeFileSync('src/catalog.generated.json',JSON.stringify(rows))
 
 // Reuse the original motion equations and mesh renderer, without inline handlers or eval.

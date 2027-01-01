@@ -9,6 +9,8 @@ export type Answers=Record<string,string[]>
 export const mandatory=['level','goal','min','days','home','hold']
 export function valid(fields:Field[],a:Answers){
   return fields.every(([key,,choices,multi])=>{
+    // Older backups predate these optional checks. Absence never grants clearance.
+    if(!Object.hasOwn(a,key)&&['shoulderRange','neckPress','guardedPress','inversion','trunkControl'].includes(key))return true
     const values=a[key]
     if(!Array.isArray(values)||values.some(v=>typeof v!=='string'||!v.trim()||v.length>300))return false
     if(!values.length)return !mandatory.includes(key)

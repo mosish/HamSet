@@ -74,7 +74,7 @@ test('Snatch requires explicit preference, advanced experience, a platform and l
 
 test('New equipment keeps stable indices across backups and cardio stays manual and timed',()=>{
   const c=scenario()
-  assert.equal(new Set(equipmentNames).size,86)
+  assert.equal(new Set(equipmentNames).size,102)
   const cardio=['ski-erg','assault-bike','elliptical-machine','stationary-bike','rowing-machine','step-machine'].map(x=>'planfit:'+x)
   const missing=scenario({gear:all.slice(0,77)})
   cardio.forEach((id,i)=>{
@@ -87,7 +87,7 @@ test('New equipment keeps stable indices across backups and cardio stays manual 
   const keys=new Set(c.policy.byId.keys())
   c.work.plans[date]=plan
   validateWork(structuredClone(c.work),keys)
-  plan.creator.excluded.push(86)
+  plan.creator.excluded.push(102)
   assert.throws(()=>validateWork(c.work,keys))
   const timed={before:[],after:[],ids:cardio,sets:1,reps:10,rest:60}
   assert.deepEqual(begin(empty(),timed,()=>false,Date.now()).run.q.map(x=>x.time),Array(6).fill(30))

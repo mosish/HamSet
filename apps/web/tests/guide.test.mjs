@@ -10,7 +10,7 @@ import catalog from '../src/catalog.generated.json' with {type:'json'}
 
 test('primary groups are unique, disjoint from assistants and drawable',()=>{
   const results=catalog.map(activation)
-  assert.equal(results.filter(x=>!x.estimated).length,389)
+  assert.equal(results.filter(x=>!x.estimated).length,418)
   assert.equal(results.filter(x=>x.primary.length).length,1258)
   for(const {primary,secondary} of results){
     const groups=[...primary,...secondary]
@@ -40,7 +40,7 @@ test('Restored variants retain reviewed anatomy, limb timing and media identity'
     const spec=coaching.find(x=>x.id===id)
     assert([spec.previewHash,media.find(x=>x.file===spec.file).sha256].includes(row.stream.hash))
   }
-  for(const id of [29041,29078])assert(catalog.find(x=>x.id===id).archived)
+  for(const id of [29041,29078])assert(!catalog.find(x=>x.id===id).archived)
 })
 
 test('Batch three videos, anatomy and guides match the reviewed setup',()=>{
@@ -60,7 +60,7 @@ test('Batch three videos, anatomy and guides match the reviewed setup',()=>{
     assert.deepEqual(englishGuide(x),x.englishSteps)
     assert.equal(x.englishSteps.length,3)
   }
-  assert(catalog.find(x=>x.id===29073).archived)
+  assert(!catalog.find(x=>x.id===29073).archived)
   const overhead=catalog.find(x=>x.id===29024)
   assert.match(overhead.steps[0],/قرقرهٔ پایین/)
   assert.match(englishGuide(overhead)[0],/low pulley/)
@@ -78,7 +78,7 @@ test('Home variants retain per-leg timing, primary muscles and reviewed video ha
     assert.equal(x.steps.length,3)
     assert.deepEqual(englishGuide(x),spec.englishSteps)
   }
-  assert(catalog.find(x=>x.id===29089).archived)
+  assert(!catalog.find(x=>x.id===29089).archived)
   for(const id of [29047,29055,29108])assert.deepEqual(catalog.find(x=>x.id===id).secondary,[])
 })
 import {withheldDemo} from '../src/review.ts'
@@ -87,7 +87,7 @@ test('Batch five retains old IDs and verifies active original and preview identi
     const row=catalog.find(x=>x.id===id)
     assert(row.archived&&withheldDemo(row.id)&&!activation(row).estimated)
   }
-  for(const id of [29082,29077])assert(catalog.find(x=>x.id===id).archived)
+  for(const id of [29082,29077])assert(!catalog.find(x=>x.id===id).archived)
   for(const [id,primary] of [[29036,[6,8]],[29061,[4,1]],[29095,[7,8]]]){
     const row=catalog.find(x=>x.id===id),spec=coaching.find(x=>x.id===id)
     const original=media.find(x=>x.file===spec.file)
@@ -115,7 +115,8 @@ test('Batch six preserves source identity, anatomy, per-side counting and both g
     assert.equal(englishGuide(x).length,3)
     assert.deepEqual(englishGuide(x),x.englishSteps)
   }
-  for(const id of [29073,'planfit:assisted-chin-up','planfit:assisted-dips','planfit:hip-thrust'])assert(catalog.find(x=>x.id===id).archived)
+  assert(catalog.find(x=>x.id==='planfit:hip-thrust').archived)
+  for(const id of [29073,'planfit:assisted-chin-up','planfit:assisted-dips'])assert(!catalog.find(x=>x.id===id).archived)
 })
 
 import {emphasis} from '../src/coaching.ts'
@@ -160,5 +161,5 @@ test('Push-up guides match the male source, support height, hand position and ta
     assert.equal(perSide(row.id),false)
   }
   assert.equal(emphasis('planfit:decline-push-up'),'upperChest')
-  assert(catalog.find(x=>x.id==='planfit:handstand-push-up').archived)
+  assert(!catalog.find(x=>x.id==='planfit:handstand-push-up').archived)
 })

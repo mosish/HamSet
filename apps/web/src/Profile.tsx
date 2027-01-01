@@ -195,7 +195,7 @@ export function Profile({rows,select,playing,setPlaying,owner,setSetup,tab,go:na
     const page=pages[step]
     const primary=[
       ['name','sex','age','height','weight','target'],['level','status'],['lift0','lift1','lift2','cardio'],['goal','timeframe'],
-      ['days','min','home','gear'],['risk','hold'],['sleep','quality','stress'],['balance','protein'],['style','like','avoid']
+      ['days','min','home','gear'],["risk","hold","shoulderRange","neckPress","guardedPress","inversion","trunkControl"],['sleep','quality','stress'],['balance','protein'],['style','like','avoid']
     ][step]??[]
     const visible=page?.[1].filter(([key])=>primary.includes(key)).sort(([a],[b])=>primary.indexOf(a)-primary.indexOf(b))??[]
     const extra=page?.[1].filter(([key])=>!primary.includes(key))??[]

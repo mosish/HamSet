@@ -1,4 +1,4 @@
-import {assistance} from './coaching.ts'
+import {assistance,neckPress,pressWarmup} from './coaching.ts'
 import {loadHint} from './coach.ts'
 import {perSide} from './foundation.ts'
 import {duration} from './extras.ts'
@@ -15,6 +15,7 @@ export function begin(w:Work,p:Plan,timed:(id:ExerciseKey)=>boolean,now:number):
   const spec=p.foundation?.date===date&&w.program?.id==='foundation'?p.foundation:undefined
   const stretch=(id:ExerciseKey)=>q.push({id,time:duration(p,id)})
   p.before.forEach(stretch)
+  if(p.ids.includes(neckPress))for(const id of pressWarmup)if(!p.before.includes(id))stretch(id)
   for(const id of p.ids){
     const target=p.targetsById?.[id]
     let kg=0
@@ -69,6 +70,9 @@ export function transition(w:Work,action:Action,now:number,values?:SetValues):Wo
     }
     r.log.push(entry)
   }
+  // Skipping a prerequisite skips the press, without touching other exercises or saved plans.
+  if(!x.j&&pressWarmup.includes(x.id)&&(action==='skip'||remaining(r,now)>0))
+    r.q=r.q.filter((step,i)=>i<=r.i||step.id!==neckPress)
   if(++r.i===r.q.length)return finish()
   const next=r.q[r.i]!
   if(values&&action==='complete'&&x.id===next.id&&next.j)r.q[r.i]={...next,kg:values.kg,...(values.assistKg!==undefined?{assistKg:values.assistKg}:{})}

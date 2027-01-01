@@ -1,4 +1,5 @@
 // Run from apps/web after a full media build.
+import {createHash} from 'node:crypto'
 import {readFileSync as read,readdirSync as ls} from 'node:fs'
 import assert from 'node:assert/strict'
 const json=f=>JSON.parse(read(f,'utf8'))
@@ -10,6 +11,16 @@ assert.deepEqual(rows,catalog)
 const ids=new Map(rows.flatMap(r=>r.legacyId?[[r.legacyId,r],[r.id,r]]:[[r.id,r]]))
 assert.equal(Object.keys(clips).length,648)
 const male=json('src/maleMedia.json')
+const redirects=json('src/review.json').videos
+for(const [key,source] of Object.entries(redirects)){
+  const target=rows.find(x=>String(x.id)===key),clip=ids.get(source)
+  assert(target.originalHd&&clip.archived&&!target.archived)
+  assert.equal(target.hd,clip.hd)
+  assert.deepEqual(target.stream,clip.stream)
+}
+const originalHash=row=>row.originalHd
+  ?createHash('sha256').update(read('dist/hd/'+row.originalHd+'.mp4')).digest('hex')
+  :row.stream.hash
 const replacements=new Map()
 const imported=new Set()
 const names=new Set()
@@ -24,8 +35,8 @@ for(const {file,aliases,ids,sha256} of male){
     assert(!replacements.has(key))
     replacements.set(key,id)
     const row=rows.find(x=>x.id===key)
-    assert.equal(row.hd,id)
-    assert.equal(row.stream.hash,sha256)
+    assert.equal(row.originalHd??row.hd,id)
+    assert.equal(originalHash(row),sha256)
   }
   assert(read('dist/posters/'+id+'.webp').toString('ascii',8,12)==='WEBP')
 }
@@ -37,8 +48,8 @@ assert.equal(promoted.length,108)
 for(const spec of promoted){
   const clip=male.find(x=>x.file===spec.file)
   const row=ids.get(spec.id)
-  assert.equal(row.hd,'m28-'+clip.sha256.slice(0,16))
-  assert([clip.sha256,spec.previewHash].includes(row.stream.hash))
+  assert.equal(row.originalHd??row.hd,'m28-'+clip.sha256.slice(0,16))
+  assert([clip.sha256,spec.previewHash].includes(originalHash(row)))
 }
 let overrides=0
 for(const [slug,asset] of Object.entries(clips)){
@@ -46,13 +57,13 @@ for(const [slug,asset] of Object.entries(clips)){
   assert(item,slug)
   const expected=matches.native[item.id]??asset
   if(expected!==asset)overrides++
-  assert.equal(item.hd,replacements.get(item.id)??expected,slug)
+  assert.equal(item.originalHd??item.hd,replacements.get(item.id)??expected,slug)
 }
 const additions=json('src/extraMedia.json')
 const extraFiles=new Set(Object.values(additions))
 for(const [key,asset] of Object.entries(additions)){
   const row=rows.find(x=>String(x.id)===key)
-  assert.equal(row.hd,replacements.get(row.id)??asset)
+  assert.equal(row.originalHd??row.hd,replacements.get(row.id)??asset)
 }
 assert.equal(rows.filter(x=>x.hd).length,1142)
 const main=rows.filter(x=>!x.extended)
