@@ -10,6 +10,17 @@ export function Brand(){
   </div>
 }
 type Mode='welcome'|'login'|'signup'
+function accessError(error:unknown,signup:boolean){
+  const {status,code,name,message}=(error??{}) as {status?:number,code?:string,name?:string,message?:string}
+  if(status===429)return 'تعداد تلاش‌ها زیاد است. کمی بعد دوباره امتحان کن.'
+  // Supabase also labels some gateway responses as retryable fetch errors.
+  if(status&&status>=500)return 'سرویس ورود و ثبت‌نام موقتاً دچار مشکل شده است. کمی بعد دوباره تلاش کن.'
+  if(status===0||status===408||name==='AuthRetryableFetchError'||name==='TimeoutError'||name==='AbortError')
+    return 'ارتباط با سرویس ورود برقرار نشد. اینترنت و اتصال VPN را بررسی کن و دوباره تلاش کن.'
+  if(!signup&&(code==='invalid_credentials'||(!code&&status===400&&message==='Invalid login credentials')))
+    return 'ایمیل یا رمز عبور درست نیست. هر دو را بررسی کن.'
+  return signup?'ثبت‌نام انجام نشد. ایمیل و رمز را بررسی کن یا وارد حساب قبلی شو.':'ورود کامل نشد. دوباره تلاش کن.'
+}
 function Access({guest}:{guest:()=>void}){
   const [mode,change]=useState<Mode>('welcome')
   const [email,setEmail]=useState('')
@@ -28,8 +39,8 @@ function Access({guest}:{guest:()=>void}){
       if(signup&&password!==repeat){warn('تکرار رمز عبور یکسان نیست.');return}
       const credentials={email:email.trim(),password}
       const {data,error}=signup?await auth.signUp(credentials):await auth.signInWithPassword(credentials)
-      if(error||!data.session)warn(error?.status===429?'تعداد تلاش‌ها زیاد است. کمی بعد دوباره امتحان کن.':signup?'ثبت‌نام انجام نشد. ایمیل و رمز را بررسی کن یا وارد حساب قبلی شو.':'ورود انجام نشد. ایمیل و رمز عبور را بررسی کن.')
-    }catch{warn('ارتباط برقرار نشد. دوباره تلاش کنید.')}finally{lock(false)}
+      if(error||!data.session)warn(accessError(error,signup))
+    }catch(error){warn(accessError(error,signup))}finally{lock(false)}
   }
   const welcome=mode==='welcome'
   return <main className={'access '+(welcome?'welcome':'enter')}>

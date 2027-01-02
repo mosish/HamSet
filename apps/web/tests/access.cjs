@@ -11,12 +11,14 @@ async function check(browserType,device,url){
   const errors=[]
   p.on('pageerror',e=>errors.push(e.message))
   p.setDefaultTimeout(10000)
-  let current
+  let current,failure
   await context.route(api+'/**',async route=>{
     const req=route.request(),endpoint=new URL(req.url()).pathname
     const reply=(json,status=200)=>route.fulfill({status,json,headers:{'Access-Control-Allow-Origin':'*'}})
     if(endpoint.endsWith('/hamset_profiles'))return reply([])
     if(endpoint.endsWith('/signup')||endpoint.endsWith('/token')){
+      if(failure==='network')return route.abort('failed')
+      if(failure)return reply({error_code:failure===400?'invalid_credentials':'unexpected',message:'fixture'},failure)
       const {email,password}=req.postDataJSON()
       if(password!=='fixture-pass')return reply({message:'Invalid credentials'},400)
       current={id:email.startsWith('a')?'user-a':'user-b',email,aud:'authenticated',role:'authenticated'}
@@ -46,6 +48,27 @@ async function check(browserType,device,url){
   await p.goto(url)
   await p.locator('.welcome').waitFor()
   await shot('welcome')
+  for(const english of [true,false]){
+    await click(english?'English':'فارسی')
+    const login=english?'Sign in':'ورود'
+    await click(english?login:'ورود به حساب')
+    await p.fill('input[type=email]','fixture@example.test')
+    await p.fill('input[type=password]','fixture-pass')
+    for(const [kind,fa,en] of [
+      ['network','ارتباط با سرویس ورود برقرار نشد','Could not connect'],
+      [503,'سرویس ورود و ثبت‌نام موقتاً','Sign-in and registration are temporarily unavailable'],
+      [400,'ایمیل یا رمز عبور درست نیست','Incorrect email or password'],
+      [429,'تعداد تلاش‌ها زیاد است','Too many attempts'],
+      [403,'ورود کامل نشد','Sign-in did not finish']
+    ]){
+      failure=kind
+      await click(login)
+      await p.locator('[role=alert]').filter({hasText:english?en:fa}).waitFor()
+      assert(await p.getByRole('button',{name:login,exact:true}).isEnabled())
+    }
+    failure=undefined
+    await p.locator('button.back').click()
+  }
   await click('ورود به حساب')
   await shot('login')
   await click('حساب نداری؟ ثبت‌نام')
