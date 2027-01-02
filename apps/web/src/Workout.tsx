@@ -131,7 +131,7 @@ export function Workout({work,run,rows,commit,close,busy,error}:{
 }
 export function History({work,rows,remove}:{work:Work,rows:Exercise[],remove?:(position:number)=>void}){
   return <details><summary>سوابق تمرین · {fa(work.history.length)}</summary>
-    {work.history.map((h,i)=><details key={i}><summary>{h.date} · {h.done?'کامل':'ناتمام'} · {fa(h.log.length)} از {fa(h.total)}</summary>
+    {work.history.map((h,i)=>({h,i})).sort((a,b)=>b.h.date.localeCompare(a.h.date)).map(({h,i})=><details key={i}><summary>{h.date} · {h.done?'کامل':'ناتمام'} · {fa(h.log.length)} از {fa(h.total)}</summary>
       <time dir="ltr">{clock(h.sec)}</time>
       {h.log.map((x,j)=><p key={j}>{lookup(rows,x.id)?.title??String(x.id)} · {x.time?fa(typeof x.actual==='number'?x.actual:x.time)+' ثانیه':fa(x.reps!)+' تکرار'+(x.assistKg!==undefined?' · کمک دستگاه (کیلوگرم) '+fa(x.assistKg):assistance(x.id)&&!x.kg?'':' · '+fa(x.kg!)+' کیلوگرم')}{x.rir!==undefined?' · '+fa(x.rir)+' تکرار ذخیره':''}</p>)}
       {remove&&<button type="button" className="text-btn" onClick={()=>remove(i)}>حذف این جلسه</button>}

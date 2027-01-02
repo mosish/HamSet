@@ -1,3 +1,4 @@
+import {equipmentMix,styleMatch} from './equipmentMix.ts'
 import {assistance,sessionReserve} from './coaching.ts'
 import {summarize,matchedPerformance} from './analytics.ts'
 import type {Exercise,ExerciseKey} from './catalog'
@@ -68,12 +69,13 @@ export function foundation(work:Work,today:string,row:Slot,rows:Slot[],choices:G
   // Time-limited sessions keep compound lifts first and prioritize selected groups.
   list.sort((a,b)=>Number(b.compound)-Number(a.compound)||Number(p.focus.includes(b.g))-Number(p.focus.includes(a.g)))
   let budget=p.min*60-120
-  const matches=(gear:number[])=>[false,gear.some(x=>x<6),gear.some(x=>x>=12&&x<50),!gear.length][p.style??0]
+  const kits=new Map(choices.flat().map(([id,,...gear])=>[id,gear]))
+  const mix=equipmentMix(work.history,row.date,id=>kits.get(id)??[])
   const familiar=new Set(work.history.filter(h=>h.date>=from&&h.date<=today&&h.done)
     .flatMap(h=>h.log.filter(s=>s.j).map(s=>s.id)))
   const rank=([k,,...gear]:Movement,preferred:number)=>
     Number(p.likes?.includes(Number(k)))*10+Number(k===preferred)*3+
-    Number(!!matches(gear))*4+Number(familiar.has(k))*(returning?4:1)+
+    Number(styleMatch(p.style,gear))*4+(p.home||returning||p.style===3?0:mix.score(gear))+Number(familiar.has(k))*(returning?4:1)+
     Number(p.goal===4&&!gear.length)*4+Number(p.goal===1&&gear.length>0)*2
   const swaps=work.program?.swaps?.[row.id]
   const chosen=new Set<ExerciseKey>()
@@ -98,6 +100,7 @@ export function foundation(work:Work,today:string,row:Slot,rows:Slot[],choices:G
     if(cost>budget)continue
     if(g===4)firstPull=pullDirection(id)
     chosen.add(id)
+    mix.include(gear)
     budget-=cost
     const [last,prior,third]=performance(work,id,today,from)
     const comparable=last&&prior&&last.date!==prior.date&&third?.date!==prior.date&&last.count===prior.count&&
@@ -136,7 +139,7 @@ export function foundation(work:Work,today:string,row:Slot,rows:Slot[],choices:G
     if(hold&&last)reasons.push(!last.done?'جلسهٔ قبل ناقص بود':last.rir===0?'تکرار ذخیره نداشتی':last.min<base?'تکرار قبلی کمتر از هدف پایه بود':'حجم ثبت‌شده در وزنهٔ یکسان کمتر بود')
     if(p.focus.includes(g))reasons.push('عضلهٔ اولویت‌دار')
     if(p.likes?.includes(Number(id)))reasons.push('حرکت مورد علاقه')
-    if(matches(gear))reasons.push('سبک دلخواه')
+    if(styleMatch(p.style,gear))reasons.push('سبک دلخواه')
     if(familiar.has(id))reasons.push('سابقهٔ اجرای کامل جلسه')
     if(returning)reasons.push('شروع دوباره پس از وقفه')
     if(picked)reasons.push('انتخاب تو برای این جلسه')

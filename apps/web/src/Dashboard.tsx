@@ -6,6 +6,7 @@ import {eligibleSlot,perSide} from './foundation'
 import {feedback} from './feedback'
 import {replaceInSlot} from './program'
 import {ProgramPanel,CycleHistory} from './ProgramPanel'
+import {PastSession} from './PastSession'
 import {Month} from './Month'
 import {Muscles} from './Muscles'
 import {moderate,recoveryGuard,readiness,movementGroups,easeToday} from './readiness'
@@ -28,10 +29,10 @@ const fa=(n:number)=>n.toLocaleString('fa-IR')
 const date=(d:Date,month=true)=>d.toLocaleDateString('fa-IR-u-ca-persian',month?{day:'numeric',month:'long'}:{day:'numeric'})
 const short=['ش','ی','د','س','چ','پ','ج']
 const muscles=['سینه','سرشانه','پشت بازو','شکم','پشت','جلو بازو','چهارسر','پشت ران','باسن','ساق']
-type Props={error:string,saveStudio:(date:string,p:Plan)=>Promise<boolean>,saveProgram:(next:Work)=>void,remove:(position:number)=>void,saveDay:(key:string,plan:Plan)=>void,policy:Policy,rows:Exercise[],work:Work,config:ReturnType<typeof preparePlan>|undefined,saved?:Answers,
+type Props={savePast:(next:Work)=>Promise<boolean>,error:string,saveStudio:(date:string,p:Plan)=>Promise<boolean>,saveProgram:(next:Work)=>void,remove:(position:number)=>void,saveDay:(key:string,plan:Plan)=>void,policy:Policy,rows:Exercise[],work:Work,config:ReturnType<typeof preparePlan>|undefined,saved?:Answers,
   select:(item:Exercise)=>void,start:(plan:Plan)=>void,resume:()=>void,busy:boolean,
   edit:(key:string,plan?:Plan)=>void,tab:Tab,go:(tab:Tab)=>void,signup:()=>void}
-export function Dashboard({error,saveStudio,saveProgram,remove,saveDay,policy,rows,work,config,saved,select,start,resume,busy,tab,go,signup,edit}:Props){
+export function Dashboard({savePast,error,saveStudio,saveProgram,remove,saveDay,policy,rows,work,config,saved,select,start,resume,busy,tab,go,signup,edit}:Props){
   const [opened,setOpened]=useState<string>()
   const [now,setNow]=useState(()=>new Date())
   const [studio,open]=useState<'create'|'edit'|'preview'>()
@@ -133,7 +134,8 @@ export function Dashboard({error,saveStudio,saveProgram,remove,saveDay,policy,ro
       {calendar&&current.history.length>0&&<div className="day-history" key={current.key}>
         <History work={{...work,history:current.history}} rows={rows} remove={i=>remove(work.history.indexOf(current.history[i]!))}/>
       </div>}
-      {calendar&&past&&!plan&&!current.history.length&&work.run?.date!==current.key&&<p>تمرینی برای این روز ثبت نشده است.</p>}
+      {calendar&&past&&!current.history.length&&work.run?.date!==current.key&&
+        (saved?<PastSession key={current.key} date={current.key} today={today} work={work} rows={rows} busy={busy} save={savePast}/>:<p>تمرینی برای این روز ثبت نشده است.</p>)}
       {saved&&!work.run&&!past&&!deferred&&config&&<div className="studio-launch">
         <div><h2>تمرین دلخواه</h2><small>کل بدن یا عضلات منتخب</small></div>
         <button type="button" aria-label="ساخت تمرین" disabled={busy} onClick={()=>open('create')}>ساخت تمرین</button>

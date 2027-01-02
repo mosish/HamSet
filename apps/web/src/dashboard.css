@@ -151,3 +151,18 @@ fieldset.day-extras,.extras-actions{display:grid;gap:10px;background:#211c19;bor
 .cycle-suggestion,.last-set{display:grid;gap:6px;border-inline-start:3px solid #ff9858;border-radius:12px;padding:12px;margin:12px 0;background:#ff985810;line-height:1.75}
 .cycle-suggestion small,.last-set small{font-size:.875rem;color:#ded6cf}
 .last-set strong{color:#ffb482}
+
+.past-log{border:1px solid #ff874555;background:#1b1b1f;padding:14px;border-radius:16px;margin:12px 0}
+.past-log summary{color:#ffad7a;font-weight:700;cursor:pointer;padding:6px}
+.past-log form,.past-log label{display:grid;gap:8px}
+.past-log form{margin-top:12px;gap:16px}
+.past-log label,.past-log small{min-width:0;font-size:14px;line-height:1.7}
+.past-log label{align-content:end}
+.past-log input{font:inherit;font-size:16px;min-width:0;width:100%;min-height:46px;background:#101014;color:white;border:1px solid #ffffff40;border-radius:10px;padding:8px}
+.past-log fieldset{margin:0;padding:12px;border:1px solid #ffffff26;border-radius:12px;min-width:0}
+.past-log legend{color:#ffb184;max-width:100%;overflow-wrap:anywhere}
+.past-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.past-results{max-height:220px;overflow:auto}
+.past-results button{width:100%;text-align:start;min-height:46px;color:white;background:#2c2c32}
+.past-log [role=alert]{color:#ffc09c}
+.past-save{background:#ff8745;color:#171214;min-height:48px}

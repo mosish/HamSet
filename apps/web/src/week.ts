@@ -30,7 +30,7 @@ function pilot(now:Date,work:Work,config?:Config|null){
     if(!row||!config||locked(work,key))return
     const prefs={...config.prefs,days:p.days}
     if(p.id==='foundation')return foundation(work,today,row,rows,config.choices,prefs)
-    const draft=planDay(config.choices,prefs,row.weekday)
+    const draft=planDay(config.choices,prefs,row.weekday,{history:work.history,date:key})
     if(draft.ids.length)return {...draft,rest:prefs.rest}
   }
   const keys=new Set([...Object.keys(work.plans),...rows.flatMap(s=>s.date?[s.date]:[])])
@@ -45,10 +45,12 @@ function pilot(now:Date,work:Work,config?:Config|null){
 export function upcoming(now:Date,work:Work,config?:Config|null){
   if(work.program&&dateKey(now)>=work.program.start&&dateKey(now)<=endOf(work.program))return pilot(now,work,config)
   const today=dateKey(now),plans=new Map<string,Plan>()
-  const slots=new Map<number,Plan>()
-  if(config)for(const i of config.prefs.days){
-    const draft=planDay(config.choices,config.prefs,i)
-    if(draft.ids.length)slots.set(i,{...draft,rest:config.prefs.rest})
+  const slots=new Set(config?.prefs.days.filter(i=>planDay(config.choices,config.prefs,i).ids.length))
+  function scheduled(day:Date,key:string){
+    const i=(day.getDay()+1)%7
+    if(!config||!slots.has(i))return
+    const draft=planDay(config.choices,config.prefs,i,{history:work.history,date:key})
+    return {...draft,rest:config.prefs.rest}
   }
   const keys=Object.keys(work.plans).filter(k=>k>today).sort()
   if(!slots.size){
@@ -59,7 +61,7 @@ export function upcoming(now:Date,work:Work,config?:Config|null){
     }
   }else for(let i=1;plans.size<4&&i<=7*(4+keys.length);i++){
     const day=shift(now,i),key=dateKey(day)
-    const p=(work.plans[key]??slots.get((day.getDay()+1)%7)) as (Plan&{off?:boolean})|undefined
+    const p=(work.plans[key]??scheduled(day,key)) as (Plan&{off?:boolean})|undefined
     if(p&&!p.off&&p.ids.length)plans.set(key,p)
   }
   return {today,plans,until:[...plans.keys()].at(-1)}
@@ -70,7 +72,7 @@ export function weekOf(date:Date,work:Work,config?:Config|null,limit=upcoming(da
   return Array.from({length:7},(_,i)=>{
     const day=shift(first,i),key=dateKey(day)
     const saved=work.plans[key] as (Plan&{off?:boolean})|undefined
-    const draft='currentPilot' in limit?(key===limit.today?limit.currentPilot:undefined):config&&key===limit.today?planDay(config.choices,config.prefs,i):undefined
+    const draft='currentPilot' in limit?(key===limit.today?limit.currentPilot:undefined):config&&key===limit.today?planDay(config.choices,config.prefs,i,{history:work.history,date:key}):undefined
     const plan=key>limit.today?limit.plans.get(key):saved?saved.off?undefined:saved:draft&&!('off' in draft&&draft.off)?{...draft,rest:'rest' in draft?draft.rest:config!.prefs.rest}:undefined
     const history=work.history.filter(h=>h.date===key)
     return {day,key,plan,scheduled:scheduled.has(key),custom:!!saved,history,complete:history.some(h=>h.done),trained:history.some(h=>h.log.length>0)}

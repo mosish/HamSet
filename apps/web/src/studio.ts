@@ -1,3 +1,4 @@
+import {equipmentMix,styleMatch} from './equipmentMix.ts'
 import {assistance} from './coaching.ts'
 import {availableAt} from './review.ts'
 import {levelFor,rule,holdSeconds,homeGear,sameAction,swapAction} from './coaching.ts'
@@ -149,8 +150,7 @@ export function generateSession(s:Settings,c:Context,previous?:Plan){
     const rank=(id:Key)=>{
       const kit=needs(id,p)
       const row=p.byId.get(id)!
-      const style=[false,['barbell','dumbbell','plate','kettlebell'].includes(row.equipment),
-        ['machine','cable'].includes(row.equipment),!kit.length||!!rule(id)?.bodyweight][prefs.style??0]
+      const style=styleMatch(prefs.style,kit)||prefs.style===3&&rule(id)?.bodyweight
       const kind=pattern(id,g,p)
       const grip=swapAction(id)
       const reverseCurl=grip==='reversePreacher'||grip==='reverseCurl'
@@ -191,6 +191,20 @@ export function generateSession(s:Settings,c:Context,previous?:Plan){
     const list=options.map(id=>({id,rank:rank(id)})).sort((a,b)=>b.rank-a.rank)
     return {g,list}
   })
+  const mix=equipmentMix(c.work.history,c.date,id=>needs(id,p))
+  function ranked(list:{id:Key,rank:number}[]){
+    if(s.home||previous||prefs.returning||prefs.style===3||c.tired.length||groups.length===1&&prefs.style!==2)return list
+    // Keep each movement pattern in its original position. Only reorder peers.
+    const peers=new Map<string,typeof list>()
+    const key=(x:typeof list[number])=>x.rank+':'+pattern(x.id,groupFor(x.id,p)!,p)
+    for(const x of list){
+      const k=key(x)
+      if(!peers.has(k))peers.set(k,[])
+      peers.get(k)!.push(x)
+    }
+    for(const group of peers.values())group.sort((a,b)=>mix.score(needs(b.id,p))-mix.score(needs(a.id,p)))
+    return list.map(x=>peers.get(key(x))!.shift()!)
+  }
   // Give each target an opportunity before assigning extra sets or accessories.
   function add(id:Key,first:boolean){
     if(rule(id)?.optIn&&(fatigued(id)||s.rest<120||c.tired.includes(-1)))return false
@@ -204,10 +218,11 @@ export function generateSession(s:Settings,c:Context,previous?:Plan){
     if(sets<1){ids.pop();return false}
     budget=available-cost*sets
     remainingSets-=sets
+    mix.include(needs(id,p))
     targetsById[id]={...t,sets}
     return true
   }
-  for(const {g,list} of lists)if(!list.some(({id})=>!ids.includes(id)&&add(id,true)))missing.push(g)
+  for(const {g,list} of lists)if(!ranked(list).some(({id})=>!ids.includes(id)&&add(id,true)))missing.push(g)
   if(!ids.length)return {missing,plan:undefined}
   for(let n=2;n<=4;n++)for(const id of ids){
     const cost=exerciseSeconds(id,seed,p)+s.rest
@@ -225,7 +240,7 @@ export function generateSession(s:Settings,c:Context,previous?:Plan){
     const kinds=primary.map(id=>pattern(id,g,p))
     const complementary=g===3&&kinds.some(dynamicCore)
       ?[...list].sort((a,b)=>Number(['stability','hold'].includes(pattern(b.id,g,p)))-Number(['stability','hold'].includes(pattern(a.id,g,p))))
-      :list
+      :ranked(list)
     complementary.some(({id})=>{
       const kind=pattern(id,g,p)
       if(fatigued(id)||kinds.some(other=>overlaps(kind,other))||!p.byId.get(id)?.hd)return false

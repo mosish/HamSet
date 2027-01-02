@@ -1,4 +1,6 @@
-import {homeGear,levelFor} from './coaching.ts'
+import {equipmentMix,styleMatch} from './equipmentMix.ts'
+import type {Result} from './migration'
+import {homeGear,levelFor,sameAction} from './coaching.ts'
 import type {ExerciseKey} from './catalog'
 // Compatibility engine for existing Saturday-first profiles. No storage or UI dependencies.
 export type Movement = readonly [id:ExerciseKey,title:string,...equipment:number[]]
@@ -33,7 +35,7 @@ const split=[[0,1,2,3],[4,5,3],[6,7,8,9]]
 const fullBody=[0,4,6,3,8,1,5,2,7,9]
 const repsByGoal=[12,10,10,12,8] as const
 
-export function planDay(groups:Groups,p:Preferences,weekday:number):SessionDraft{
+export function planDay(groups:Groups,p:Preferences,weekday:number,context?:{history:Result[],date:string}):SessionDraft{
   const slot=[...p.days].sort((a,b)=>a-b).indexOf(weekday)
   const base=p.days.length<3?fullBody:split[Math.max(0,slot)%3]!
   const targets=[...base].sort((a,b)=>Number(p.focus.includes(b))-Number(p.focus.includes(a)))
@@ -47,10 +49,31 @@ export function planDay(groups:Groups,p:Preferences,weekday:number):SessionDraft
   const sets=p.min<=15?1:p.level+2
   const max=Math.max(1,Math.floor((p.min*60+p.rest)/(sets*(50+p.rest)+30)))
   const ids:ExerciseKey[]=[]
+  const vary=context&&!p.home&&!p.returning&&p.style!==3
+  const kits=new Map(vary?options.flat().map(([id,,...gear])=>[id,gear] as const):[])
+  const mix=vary?equipmentMix(context.history,context.date,id=>kits.get(id)??[]):undefined
+  const tracked=new Set(vary?context.history.filter(h=>{
+    const days=(Date.parse(context.date)-Date.parse(h.date))/86400000
+    return days>=0&&days<=28
+  }).flatMap(h=>h.log.filter(s=>s.j).map(s=>s.id)):[])
   for(let rank=0;rank<10;rank++){
     for(const list of options){
       const choice=list[rank]
-      if(choice && ids.length<max)ids.push(choice[0])
+      if(!choice||ids.length>=max)continue
+      const [id,,...gear]=choice
+      // Preserve the action, preferred style, favorite and tracked load.
+      if(mix&&!tracked.has(id)&&!p.likes?.includes(Number(id))){
+        let best=rank,score=mix.score(gear)
+        for(let i=rank+1;i<list.length;i++){
+          const [other,,...kit]=list[i]!
+          if(!sameAction(id,other)||tracked.has(other)||styleMatch(p.style,kit)!==styleMatch(p.style,gear))continue
+          if(mix.score(kit)>score){best=i;score=mix.score(kit)}
+        }
+        if(best!==rank){list[rank]=list[best]!;list[best]=choice}
+      }
+      const [selected,,...items]=list[rank]!
+      ids.push(selected)
+      mix?.include(items)
     }
   }
   const upper=targets.some(group=>group<6)

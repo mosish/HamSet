@@ -12,6 +12,7 @@ export function begin(w:Work,p:Plan,timed:(id:ExerciseKey)=>boolean,now:number):
   if(w.run)throw Error('Already running')
   const q:Step[]=[]
   const date=new Date(now-new Date(now).getTimezoneOffset()*60000).toISOString().slice(0,10)
+  const recent=w.history.filter(h=>h.date<=date).sort((a,b)=>b.date.localeCompare(a.date))
   const spec=p.foundation?.date===date&&w.program?.id==='foundation'?p.foundation:undefined
   const stretch=(id:ExerciseKey)=>q.push({id,time:duration(p,id)})
   p.before.forEach(stretch)
@@ -19,7 +20,7 @@ export function begin(w:Work,p:Plan,timed:(id:ExerciseKey)=>boolean,now:number):
   for(const id of p.ids){
     const target=p.targetsById?.[id]
     let kg=0
-    for(const h of spec||p.creator?w.history.filter(h=>h.date<=date).sort((a,b)=>b.date.localeCompare(a.date)):w.history){
+    for(const h of recent){
       const last=[...h.log].reverse().find(x=>x.id===id&&x.kg!==undefined)
       if(last){kg=last.kg!;break}
     }
